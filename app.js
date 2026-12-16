@@ -6,6 +6,24 @@
   "use strict";
 
   const CFG = window.TUNNEL_CONFIG;
+
+  // ---------------------------------------------------------------- language (ROADMAP 18: English / Spanish)
+  // Text lives in i18n.js. The choice is saved; with none, a Spanish phone gets Spanish.
+  const I18N = window.TUNNEL_I18N || { en: {} };
+  const LANG = (() => {
+    const saved = localStorage.getItem("lang");
+    if (saved === "en" || saved === "es") return saved;
+    return /^es\b/i.test(navigator.language || "") ? "es" : "en";
+  })();
+  const tr = (key, ...args) => { const v = I18N[LANG]?.[key] ?? I18N.en[key] ?? key; return typeof v === "function" ? v(...args) : v; };
+  function applyStaticText() {
+    document.documentElement.lang = LANG;
+    for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = tr(el.dataset.i18n);
+    for (const el of document.querySelectorAll("[data-i18n-html]")) el.innerHTML = tr(el.dataset.i18nHtml); // trusted text from i18n.js
+    for (const el of document.querySelectorAll("[data-i18n-ph]")) el.placeholder = tr(el.dataset.i18nPh);
+    for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = tr(el.dataset.i18nTitle);
+    for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", tr(el.dataset.i18nAria));
+  }
   const $ = (id) => document.getElementById(id);
   const state = {
     data: null, places: [], photos: {}, surveyPhotos: new Map(), surveyPlaces: [],
@@ -33,7 +51,7 @@
   function fmtFeet(m) {
     const f = m * 3.281;
     const r = f < 100 ? Math.max(10, Math.round(f / 10) * 10) : Math.round(f / 50) * 50;
-    return `${r.toLocaleString()} ft`;
+    return tr("ft", r.toLocaleString());
   }
   const minutes = (m) => Math.max(1, Math.round(m / CFG.walkMetersPerMinute));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -48,7 +66,6 @@
 
   // ---------------------------------------------------------------- hours (Central time)
   const DAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  const DAY_NAME = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const clockFmt = new Intl.DateTimeFormat("en-US", { timeZone: CFG.timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   function nowParts() {
     const p = Object.fromEntries(clockFmt.formatToParts(new Date()).map((x) => [x.type, x.value]));
@@ -58,7 +75,7 @@
   function fmtClock(hhmm) {
     const [h, m] = hhmm.split(":").map(Number);
     const hh = ((h + 11) % 12) + 1;
-    return `${hh}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? "PM" : "AM"}`;
+    return `${hh}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? tr("pm") : tr("am")}`;
   }
   function isOpen(h) {
     if (!h) return null;
@@ -70,7 +87,7 @@
     for (let i = 0; i < 8; i++) {
       const d = (n.day + i) % 7;
       if (!h.days.includes(d) || (i === 0 && n.min >= toMin(h.open))) continue;
-      return `${i === 0 ? "today" : i === 1 ? "tomorrow" : DAY_NAME[d]} ${fmtClock(h.open)}`;
+      return `${i === 0 ? tr("today") : i === 1 ? tr("tomorrow") : tr("days")[d]} ${fmtClock(h.open)}`;
     }
     return "";
   }
@@ -78,10 +95,10 @@
     const h = CFG.hours, el = $("hours");
     if (isOpen(h)) {
       const left = toMin(h.close) - nowParts().min;
-      el.textContent = left <= 45 ? `Tunnels close in ${left} min` : `Tunnels open · close ${fmtClock(h.close)}`;
+      el.textContent = left <= 45 ? tr("tunnelsCloseIn", left) : tr("tunnelsOpen", fmtClock(h.close));
       el.className = `pill ${left <= 45 ? "closed" : "open"}`;
     } else {
-      el.textContent = `Tunnels closed · open ${nextOpen(h)}`;
+      el.textContent = tr("tunnelsClosed", nextOpen(h));
       el.className = "pill closed";
     }
   }
@@ -257,7 +274,7 @@
   }
   function landmarkOf(n) {
     const w = whereIs(n);
-    return !w ? "" : w.kind === "under" ? `you're under ${w.name}` : w.kind === "next" ? `next to ${w.name}` : `near ${w.name}`;
+    return !w ? "" : w.kind === "under" ? tr("under", w.name) : w.kind === "next" ? tr("nextTo", w.name) : tr("near", w.name);
   }
   // ---------------------------------------------------------------- street overhead
   // Rival-app scan 12/16: people who know downtown think in street corners (Calgary's +15 consultation;
@@ -293,7 +310,7 @@
     if (!s1 || s1.d > 60) return "";
     const crossing = rest.find((s) => s.d <= 80 && Math.abs(Math.abs(turnOf(s1.brg, s.brg)) - 90) <= 40);
     // Alphabetical, so the same corner always reads the same ("McKinney & Travis", never "Travis & McKinney").
-    return crossing ? `nearest corner: ${[s1.name, crossing.name].sort().join(" & ")}` : `nearest street: ${s1.name}`;
+    return crossing ? tr("corner", [s1.name, crossing.name].sort().join(" & ")) : tr("street", s1.name);
   }
   const streetCache = new Map();
   function streetOf(n) {
@@ -305,8 +322,8 @@
   // "the red arrow signs for Downtown Tunnel Loop" / "the signs for North Travis Tunnel"
   function followPhrase(name) {
     const s = signOf(name);
-    if (s) return `the ${s.color ? s.color + " arrow " : ""}signs for ${s.sign}`;
-    return `the signs for ${name}`;
+    if (s) return s.color ? tr("signsColor", s.color, s.sign) : tr("signsFor", s.sign);
+    return tr("signsFor", name);
   }
   // Field test 12/16: every tunnel has its own arrow color on the signs (blue Lamar, red Loop, yellow
   // S. Louisiana, teal W. Dallas). Each step gets a chip in that color with the turn drawn as an arrow,
@@ -314,7 +331,7 @@
   const ARROW_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 8h-4.5v10h-5V11H5z"/></svg>`;
   function chipFor(s) {
     if (s.seg == null) return ""; // the "go down" and "arrive" steps
-    const special = s.kind === "stairs" ? "Stairs" : s.kind === "elevator" ? "Elevator" : "";
+    const special = s.kind === "stairs" ? tr("stairs") : s.kind === "elevator" ? tr("elevator") : "";
     const sign = special ? null : signOf(s.seg);
     const color = /^[a-z]+$/.test(sign?.color || "") ? sign.color : "";
     const label = special || sign?.sign || s.seg;
@@ -352,12 +369,12 @@
 
     const steps = [fromB.here ? {
       node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
-      text: `New route from where you are${fromB.name ? ` (near ${fromB.name})` : ""}.`,
-      meta: "Your live location put you off the old route.",
+      text: tr("newRouteHere", fromB.name),
+      meta: tr("newRouteMeta"),
     } : {
       node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
-      text: `Go down to the tunnel level in ${fromB.name}.`,
-      meta: "Use the stairs, escalator or elevator in the lobby.",
+      text: tr("goDown", fromB.name),
+      meta: tr("goDownMeta"),
     }];
     // Underground, compass directions don't help (field test 12/16). Name what the person will
     // see instead: the tunnel signs (with their arrow color) and the building they're heading to.
@@ -366,24 +383,24 @@
     legs.forEach((leg, i) => {
       const prevLeg = legs[i - 1], nextLeg = legs[i + 1];
       const t = prevLeg ? turnOf(prevLeg.lastBrg, leg.firstBrg) : 0;
-      const turn = Math.abs(t) < 40 ? "Keep straight" : Math.abs(t) < 125 ? (t > 0 ? "Turn right" : "Turn left") : (t > 0 ? "Make a sharp right" : "Make a sharp left");
       const turnKey = !prevLeg ? "" : Math.abs(t) < 40 ? "straight" : Math.abs(t) < 125 ? (t > 0 ? "right" : "left") : (t > 0 ? "sharp-right" : "sharp-left");
+      const turn = tr(`turn_${turnKey || "straight"}`);
       const here = whereIs(leg.start)?.name, ahead = whereIs(leg.end)?.name;
       if (here) passed.add(here);
-      const toward = ahead && !passed.has(ahead) ? ` toward ${ahead}` : "";
+      const toward = ahead && !passed.has(ahead) ? tr("toward", ahead) : "";
       let text, seg = leg.name; // seg: the tunnel whose signs this step follows (for the colored chip)
       if (!prevLeg) {
         // At the bottom of the escalator the signs list where each hallway goes. If the first
         // stretch is short, point to the tunnel you're about to switch onto.
         const target = nextLeg && nextLeg.name && nextLeg.name !== leg.name && leg.len < 60 ? nextLeg.name : leg.name;
         seg = target;
-        text = target ? `Follow ${followPhrase(target)}${toward}.` : `Walk away from the lobby${toward}.`;
-      } else if (leg.kind === "stairs") text = `${turn} and take the stairs${toward}.`;
-      else if (leg.kind === "elevator") text = `${turn} and take the elevator.`;
-      else if (leg.name && leg.name !== prevLeg.name) text = `${turn} and follow ${followPhrase(leg.name)}${toward}.`;
-      else text = `${turn}${toward}.`;
+        text = target ? tr("follow", followPhrase(target), toward) : tr("walkAway", toward);
+      } else if (leg.kind === "stairs") text = tr("takeStairs", turn, toward);
+      else if (leg.kind === "elevator") text = tr("takeElevator", turn);
+      else if (leg.name && leg.name !== prevLeg.name) text = tr("turnFollow", turn, followPhrase(leg.name), toward);
+      else text = tr("turnOnly", turn, toward);
       const where = landmarkOf(leg.start);
-      const metaBits = [`Walk ${fmtFeet(leg.len)}`];
+      const metaBits = [tr("walkFt", fmtFeet(leg.len))];
       if (where) metaBits.push(where);
       const street = streetOf(leg.start);
       if (street && street !== lastStreet) metaBits.push(street); // only when the corner changes
@@ -393,9 +410,9 @@
     const place = dest && dest.type === "place" ? allPlaces().find((p) => p.name === dest.label && p.building === toB.name) : null;
     steps.push({
       node: path[path.length - 1], brg: legs[legs.length - 1]?.lastBrg ?? 0, kind: "arrive",
-      text: place ? `Arrive under ${toB.name}: ${place.name}${place.spot ? ` is spot ${place.spot}` : " is here"}.` : `Arrive under ${toB.name}.`,
-      meta: place ? [place.note, place.checked ? `Checked in person ${fmtDate(place.checked)}` : "Not confirmed in person yet"].filter(Boolean).join(" · ")
-        : "Take the stairs, escalator or elevator up to the lobby.",
+      text: place ? (place.spot ? tr("arriveSpot", toB.name, place.name, place.spot) : tr("arriveHere", toB.name, place.name)) : tr("arrive", toB.name),
+      meta: place ? [place.note, place.checked ? tr("checkedInPerson", fmtDate(place.checked)) : tr("notConfirmedInPerson")].filter(Boolean).join(" · ")
+        : tr("arriveMeta"),
     });
     return steps;
   }
@@ -476,10 +493,10 @@
   }
   // Posted hours (data/places.json, from each business's page or Downtown Houston+), Central time.
   function placeStatus(p) {
-    if (!p.hours) return { cls: "muted", text: "hours unknown", open: null };
-    if (!isOpen(p.hours)) return { cls: "closed", text: `closed · opens ${nextOpen(p.hours)}`, open: false };
+    if (!p.hours) return { cls: "muted", text: tr("hoursUnknown"), open: null };
+    if (!isOpen(p.hours)) return { cls: "closed", text: tr("closedOpens", nextOpen(p.hours)), open: false };
     const left = toMin(p.hours.close) - nowParts().min;
-    return left <= 30 ? { cls: "soon", text: `closes in ${left} min`, open: true } : { cls: "open", text: `open · closes ${fmtClock(p.hours.close)}`, open: true };
+    return left <= 30 ? { cls: "soon", text: tr("closesIn", left), open: true } : { cls: "open", text: tr("openCloses", fmtClock(p.hours.close)), open: true };
   }
   // Rival-app scan 12/16: stale listings sank the old Houston Tunnels app (its reviews are mostly
   // "this place closed"). Say plainly what someone has checked in person, and when.
@@ -487,7 +504,7 @@
     const [y, m, d] = String(iso).split("-").map(Number);
     return `${m}/${d}${y !== new Date().getFullYear() ? `/${String(y).slice(2)}` : ""}`;
   }
-  const checkedText = (p) => (p.checked ? `✓ checked ${fmtDate(p.checked)}` : "not confirmed");
+  const checkedText = (p) => (p.checked ? tr("checked", fmtDate(p.checked)) : tr("notConfirmed"));
   const checkedSpan = (p) => `<span class="tag ${p.checked ? "ok" : "muted"}">${esc(checkedText(p))}</span>`;
   function photoFor(step) {
     const key = `${step.node}:${SHORT[dirIndex(step.brg)]}`;
@@ -498,9 +515,9 @@
   function fillFrom() {
     const sel = $("from");
     const main = state.tunnelBuildings.filter((b) => b.main), other = state.tunnelBuildings.filter((b) => !b.main);
-    sel.innerHTML = `<option value="">Pick the building you're in…</option>` +
-      `<optgroup label="Connected tunnel network">${main.map((b) => `<option>${esc(b.name)}</option>`).join("")}</optgroup>` +
-      (other.length ? `<optgroup label="Separate tunnel pieces (not linked yet)">${other.map((b) => `<option>${esc(b.name)}</option>`).join("")}</optgroup>` : "");
+    sel.innerHTML = `<option value="">${esc(tr("pickBuilding"))}</option>` +
+      `<optgroup label="${esc(tr("groupMain"))}">${main.map((b) => `<option>${esc(b.name)}</option>`).join("")}</optgroup>` +
+      (other.length ? `<optgroup label="${esc(tr("groupOther"))}">${other.map((b) => `<option>${esc(b.name)}</option>`).join("")}</optgroup>` : "");
     const last = localStorage.getItem("from");
     if (last && state.tunnelBuildings.some((b) => b.name === last)) setFrom(last);
   }
@@ -533,7 +550,7 @@
     }
     return walkCache.get(key);
   }
-  const walkLabel = (c) => (c == null ? "" : c === 0 ? "in this building · " : `${minutes(c)} min walk · `);
+  const walkLabel = (c) => (c == null ? "" : c === 0 ? tr("inThisBuilding") : tr("minWalk", minutes(c)));
 
   // ---------------------------------------------------------------- search: typos, everyday words, recents
   // Search used to need exact spelling. Now "chikfila", "starbuks" and "cafe basil" work, everyday words
@@ -557,8 +574,17 @@
     sandwich: ["deli", "subs", "wich", "potbelly", "jimmy john", "schlotzsky", "subway"], sub: ["subs", "subway", "potbelly", "wich"],
     salad: ["salata", "salad", "farro", "snap kitchen"], healthy: ["salata", "snap kitchen", "farro", "smoothie", "poke"],
     dessert: ["cookie", "cupcake"], sweets: ["cookie", "cupcake", "donut"], chicken: ["chicken", "chick fil a"],
+    // Spanish everyday words (accents are stripped before matching: "cajero", "almuerzo", "peluqueria")
+    comida: ["food"], comer: ["food"], almuerzo: ["food"], desayuno: ["bagel", "kolache", "donut", "taco", "coffee"], cafeteria: ["coffee", "cafe"],
+    cajero: ["bank", "credit union"], banco: ["bank", "credit union"], dinero: ["bank", "credit union"], efectivo: ["bank", "credit union"],
+    corte: ["hair", "barber", "salon"], barberia: ["barber"], peluqueria: ["hair", "salon", "beauty"], zapatos: ["shoe"],
+    imprenta: ["print", "copy"], copias: ["copy", "print"], dentista: ["dental", "dentistry"], medico: ["clinic", "chiropractor"], clinica: ["clinic"],
+    lentes: ["eye", "vision"], gimnasio: ["fitness"], tintoreria: ["cleaners"], lavanderia: ["cleaners"], regalos: ["gift"], tarjetas: ["cards"],
+    joyeria: ["jewel"], periodico: ["news"], revistas: ["news"], estacionamiento: ["parking"], hamburguesa: ["burger", "patties"],
+    mexicana: ["mexican", "taco", "tex mex", "bullritos", "taquiza"], china: ["china", "wok", "asian"], ensalada: ["salata", "salad", "farro"],
+    postre: ["cookie", "cupcake"], pollo: ["chicken", "chick fil a"],
   };
-  const RESTROOM_WORDS = new Set(["restroom", "restrooms", "bathroom", "bathrooms", "toilet", "toilets", "washroom", "washrooms"]);
+  const RESTROOM_WORDS = new Set(["restroom", "restrooms", "bathroom", "bathrooms", "toilet", "toilets", "washroom", "washrooms", "bano", "banos", "sanitario", "sanitarios"]);
   // Optimal-string-alignment distance (Levenshtein plus swapped letters), stopping early past `max`.
   function editDistance(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -607,11 +633,11 @@
     const onMap = state.tunnelBuildings.some((b) => b.name === p.building);
     const cost = onMap ? walkCost(p.building) : null;
     return { type: "place", name: p.building, label: p.name, cost, ok: onMap,
-      sub: `${walkLabel(cost)}${p.category} · ${p.building}${p.spot ? " " + p.spot : ""}${onMap ? "" : " (not on the map yet)"}${p.hours ? ` · ${placeStatus(p).text}` : ""} · ${checkedText(p)}` };
+      sub: `${walkLabel(cost)}${tr(`cat_${p.category}`)} · ${p.building}${p.spot ? " " + p.spot : ""}${onMap ? "" : tr("notOnMapYet")}${p.hours ? ` · ${placeStatus(p).text}` : ""} · ${checkedText(p)}` };
   }
   function buildingItem(b) {
     const cost = walkCost(b.name);
-    return { type: "building", name: b.name, label: b.name, cost, ok: true, sub: `${walkLabel(cost)}${b.address || "Building"}` };
+    return { type: "building", name: b.name, label: b.name, cost, ok: true, sub: `${walkLabel(cost)}${b.address || tr("buildingWord")}` };
   }
   function searchItems(q) {
     const words = norm(q).split(" ").filter(Boolean);
@@ -648,9 +674,9 @@
     const items = words.length ? searchItems(q) : recentItems();
     state.suggest = items;
     const notes = [];
-    if (words.some((w) => RESTROOM_WORDS.has(w))) notes.push("Restrooms aren't on the map yet. Most building lobbies have one; ask at the desk.");
-    else if (words.length && !items.length) notes.push("No match. Try a name, a building, or a word like coffee, ATM or haircut.");
-    const head = !words.length && items.length ? `<li class="suggest-head" role="presentation">Recent</li>` : "";
+    if (words.some((w) => RESTROOM_WORDS.has(w))) notes.push(tr("restroomNote"));
+    else if (words.length && !items.length) notes.push(tr("noMatch"));
+    const head = !words.length && items.length ? `<li class="suggest-head" role="presentation">${esc(tr("recent"))}</li>` : "";
     list.innerHTML = head + notes.map((n) => `<li class="suggest-note" role="presentation">${esc(n)}</li>`).join("") +
       items.map((it, i) => `<li role="option" data-i="${i}" aria-disabled="${!it.ok}">${esc(it.label)}<small>${esc(it.sub)}</small></li>`).join("");
     list.hidden = !items.length && !notes.length;
@@ -660,21 +686,21 @@
     if (!state.from || !state.to) return;
     rememberDest(state.to);
     const toB = state.tunnelBuildings.find((b) => b.name === state.to.name);
-    if (!toB) { toast("That place isn't on the tunnel map yet."); return; }
+    if (!toB) { toast(tr("placeNotOnMap")); return; }
     state.layers.route.clearLayers();
     $("routeNote").hidden = true;
     const startNodes = state.from.nodes.map(String), endNodes = toB.nodes.map(String);
     let steps, path, total;
     if (state.from.name === toB.name) {
       state.routeOpts = null;
-      steps = [{ node: startNodes[0], brg: 0, kind: "arrive", text: `You're already in ${toB.name}.`, meta: "Check the lobby directory or the tunnel level of this building." }];
+      steps = [{ node: startNodes[0], brg: 0, kind: "arrive", text: tr("alreadyIn", toB.name), meta: tr("alreadyInMeta") }];
       path = [startNodes[0]];
       total = 0;
     } else {
       const res = shortestPath(startNodes, endNodes);
       if (!res) {
         const m = meters(P(startNodes[0]), P(endNodes[0]));
-        $("routeNote").textContent = `We don't have a tunnel connection between these two yet. Walking outside is about ${minutes(m * 1.3)} min. If you find a tunnel route, tap "Report it" below.`;
+        $("routeNote").textContent = tr("noConnection", minutes(m * 1.3));
         $("routeNote").hidden = false;
         L.polyline([P(startNodes[0]), P(endNodes[0])], { color: "#ffb547", weight: 4, dashArray: "2 8" }).addTo(state.layers.route);
         stopLive();
@@ -704,8 +730,8 @@
   function renderModes() {
     const box = $("routeModes"), o = state.routeOpts;
     if (!o || !state.route || state.route.fromNode) { box.hidden = true; return; }
-    const label = (k, name) => `<button class="mode" data-mode="${k}" aria-pressed="${routeMode() === k}"><b>${name}</b><small>${minutes(o[k].total)} min · ${turnsIn(o[k].steps)} turns</small></button>`;
-    box.innerHTML = label("fastest", "Fastest") + label("simplest", "Simplest");
+    const label = (k) => `<button class="mode" data-mode="${k}" aria-pressed="${routeMode() === k}"><b>${esc(tr(k))}</b><small>${esc(tr("modeMeta", minutes(o[k].total), turnsIn(o[k].steps)))}</small></button>`;
+    box.innerHTML = label("fastest") + label("simplest");
     box.hidden = false;
   }
 
@@ -733,25 +759,25 @@
     $("planner").hidden = true;
     $("result").hidden = false;
     $("walk").hidden = true;
-    $("sumTime").textContent = steps.length ? `${minutes(total)} min` : "No tunnel route";
+    $("sumTime").textContent = steps.length ? tr("min", minutes(total)) : tr("noTunnelRoute");
     $("sumDist").textContent = steps.length ? fmtFeet(total) : "";
     $("startWalk").hidden = !steps.length;
     const unverified = steps.some((s) => s.verified === false);
     if (unverified) {
-      $("routeNote").textContent = "Part of this route uses a connection we haven't checked in person yet (dashed on the map). If it's blocked, use Report it.";
+      $("routeNote").textContent = tr("unverified");
       $("routeNote").hidden = false;
     }
     const toB = state.route?.toB;
     const destLabel = state.to?.type === "place" ? state.to.label : null;
     const here = toB ? placesIn(toB.name).sort((a, b) => (b.name === destLabel) - (a.name === destLabel) || !!b.checked - !!a.checked) : [];
     const SHOW = 3; // keep the directions near the top; the rest of the building's shops fold away
-    $("placesHere").innerHTML = here.length ? `<div class="places"><h3>In ${esc(toB.name)}</h3>${here.map((p, i) => {
+    $("placesHere").innerHTML = here.length ? `<div class="places"><h3>${esc(tr("inBuilding", toB.name))}</h3>${here.map((p, i) => {
       const st = placeStatus(p);
       const tags = `${p.spot ? ` <small class="muted">${esc(p.spot)}</small>` : ""} <small>· ${checkedSpan(p)}</small>`;
       return `<div class="place${p.name === destLabel ? " dest" : ""}"${i >= SHOW ? " hidden" : ""}><span>${esc(p.name)}${tags}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
-    }).join("")}${here.length > SHOW ? `<button class="link more" data-more>Show all ${here.length} places</button>` : ""}</div>` : "";
+    }).join("")}${here.length > SHOW ? `<button class="link more" data-more>${esc(tr("showAllPlaces", here.length))}</button>` : ""}</div>` : "";
     $("steps").innerHTML = steps.map((s, i) => `<li data-i="${i}">
-      <div>${chipFor(s)}<p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p></div></li>`).join("");
+      <div>${chipFor(s)}<p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ` · <span class="unverified">${esc(tr("notCheckedYet"))}</span>` : ""}</p></div></li>`).join("");
     $("sheet").classList.add("tall");
     renderOutside();
     renderTimes();
@@ -775,15 +801,15 @@
     focusStep(i);
     const photo = photoFor(s);
     const surveyBtns = state.survey ? `<div class="survey-row">
-        <button class="btn ghost small" data-survey="photo">📷 ${photo ? "Replace" : "Add"} photo of this turn</button>
-        <button class="btn ghost small" data-survey="place">＋ Place here</button></div>
-        <p class="step-meta">Photo key: ${esc(`${s.node}:${SHORT[dirIndex(s.brg)]}`)}</p>` : "";
-    $("walkCount").textContent = `Step ${i + 1} of ${steps.length}`;
+        <button class="btn ghost small" data-survey="photo">${esc(tr(photo ? "replacePhoto" : "addPhoto"))}</button>
+        <button class="btn ghost small" data-survey="place">${esc(tr("placeHere"))}</button></div>
+        <p class="step-meta">${esc(tr("photoKey", `${s.node}:${SHORT[dirIndex(s.brg)]}`))}</p>` : "";
+    $("walkCount").textContent = tr("stepOf", i + 1, steps.length);
     $("walkCard").innerHTML = `<div class="card">
-      <div class="photo" ${photo ? `style="background-image:url('${photo}')"` : ""}>${photo ? "" : "No photo of this turn yet.<br>Look for the building name signs."}</div>
-      <div class="body">${chipFor(s)}<p class="big">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p>${surveyBtns}</div></div>`;
+      <div class="photo" ${photo ? `style="background-image:url('${photo}')"` : ""}>${photo ? "" : tr("noPhoto")}</div>
+      <div class="body">${chipFor(s)}<p class="big">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ` · <span class="unverified">${esc(tr("notCheckedYet"))}</span>` : ""}</p>${surveyBtns}</div></div>`;
     $("prevStep").disabled = i === 0;
-    $("nextStep").textContent = i === steps.length - 1 ? "Done ✓" : "I'm here →";
+    $("nextStep").textContent = i === steps.length - 1 ? tr("done") : tr("imHere");
     if (i !== speech.last) speakStep(i);
   }
 
@@ -799,8 +825,8 @@
     speech.last = i;
     const s = state.route?.steps[i];
     if (!speech.on || !speech.ok || !s) return;
-    const u = new SpeechSynthesisUtterance(forSpeech(`${s.text}${s.len ? ` Walk about ${fmtFeet(s.len)}.` : ""}`));
-    u.lang = "en-US";
+    const u = new SpeechSynthesisUtterance(forSpeech(`${s.text}${s.len ? tr("speakWalk", fmtFeet(s.len)) : ""}`));
+    u.lang = LANG === "es" ? "es-US" : "en-US";
     speech.utt = u; // keep a reference: Safari can drop an utterance that gets garbage-collected
     const synth = window.speechSynthesis;
     // Cut off the previous step instead of queueing behind it. Chrome can drop a speak() made in
@@ -813,7 +839,7 @@
     const b = $("speakToggle");
     b.hidden = !speech.ok;
     b.setAttribute("aria-pressed", String(speech.on));
-    b.textContent = speech.on ? "🔊 Read aloud: on" : "🔈 Read aloud";
+    b.textContent = speech.on ? tr("readAloudOn") : tr("readAloud");
   }
 
   // ---------------------------------------------------------------- live "you are here" (walk mode)
@@ -848,9 +874,9 @@
     if (!navigator.geolocation || live.watch !== null) return;
     state.layers.me?.remove(); // the one-time "Locate me" dot gives way to the live one
     live.off = 0;
-    liveStatus("Finding your location…", "fuzzy");
+    liveStatus(tr("liveFinding"), "fuzzy");
     live.watch = navigator.geolocation.watchPosition(onFix,
-      () => liveStatus("Live location is off. Follow the signs and tap “I'm here” at each turn.", "fuzzy"),
+      () => liveStatus(tr("liveOff"), "fuzzy"),
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   }
   function stopLive() {
@@ -864,7 +890,7 @@
   }
   function onFix(pos) {
     if (!state.route || ($("walk").hidden && $("result").hidden)) return;
-    const p = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy, ft = Math.round(acc * 3.281);
+    const p = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy, ft = tr("ft", Math.round(acc * 3.281));
     live.fix = { p, acc };
     if (!live.layer) live.layer = L.layerGroup().addTo(map);
     live.layer.clearLayers();
@@ -873,19 +899,19 @@
     if (acc > GOOD_ACC || state.route.path.length < 2) {
       live.off = 0;
       $("reroute").hidden = true;
-      liveStatus(`Location is fuzzy here (±${ft} ft). Follow the signs and tap “I'm here”.`, "fuzzy");
+      liveStatus(tr("liveFuzzy", ft), "fuzzy");
       return;
     }
     const r = onRoute(p);
     if (r.off > Math.max(35, acc + 10)) {
       // two fixes in a row, so one bad reading doesn't cry wolf
-      if (++live.off >= 2) { const st = streetPhrase(p); liveStatus(`Live location ±${ft} ft · you look off the route${st ? ` · ${st}` : ""}.`, "warn"); $("reroute").hidden = false; }
+      if (++live.off >= 2) { const st = streetPhrase(p); liveStatus(tr("liveOffRoute", ft, st), "warn"); $("reroute").hidden = false; }
       return;
     }
     live.off = 0;
     $("reroute").hidden = true;
     const st = streetPhrase(p);
-    liveStatus(`Live location ±${ft} ft · on route${st ? ` · ${st}` : ""}`, "good");
+    liveStatus(tr("liveOnRoute", ft, st), "good");
     // Move forward to the step you've reached; never backward on its own (your taps still win).
     const { steps, stepPos, cumTotal } = state.route;
     let reached = state.step;
@@ -897,7 +923,7 @@
       state.step = reached;
       if (!$("walk").hidden) renderWalk();
       else { focusStep(reached); $("steps").children[reached]?.scrollIntoView({ block: "nearest", behavior: "smooth" }); speakStep(reached); }
-      toast(`Step ${reached + 1}: ${steps[reached].text}`, 2500);
+      toast(tr("stepToast", reached + 1, steps[reached].text), 2500);
     }
     map.panTo(p, { animate: true }); // keep the dot in view while it's trustworthy
   }
@@ -916,12 +942,12 @@
     let best = null, bd = Infinity;
     for (const n of state.adj.keys()) { const d = meters(live.fix.p, P(n)); if (d < bd) { bd = d; best = n; } }
     const walking = !$("walk").hidden;
-    if (!best || !routeFromNode(best, state.route.toB)) { toast("No tunnel route from here in our map. Head back toward the last building you passed."); return; }
+    if (!best || !routeFromNode(best, state.route.toB)) { toast(tr("noRouteHere")); return; }
     state.step = 0;
     live.off = 0;
     $("reroute").hidden = true;
     if (walking) { $("result").hidden = true; $("walk").hidden = false; renderWalk(); } else focusStep(0);
-    toast("New route from where you are.");
+    toast(tr("newRouteToast"));
   }
 
   // ---------------------------------------------------------------- survey: photos + places captured on the walk
@@ -937,7 +963,7 @@
     await db.put("photos", { id: key, node: s.node, facing: SHORT[dirIndex(s.brg)], blob, taken: new Date().toISOString() });
     state.surveyPhotos.set(key, URL.createObjectURL(blob));
     renderWalk();
-    toast("Photo saved on this phone.");
+    toast(tr("photoSaved"));
   }
   async function savePlace() {
     const s = state.route.steps[state.step];
@@ -950,7 +976,7 @@
     if (!p.name) return;
     await db.put("places", p);
     state.surveyPlaces.push(p);
-    toast(`Saved ${p.name} in ${building}.`);
+    toast(tr("placeSaved", p.name, building));
   }
   async function exportAll() {
     const [photos, places, reports] = await Promise.all([db.all("photos"), db.all("places"), db.all("reports")]);
@@ -961,7 +987,7 @@
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
     a.download = `tunnel-survey-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    toast(`Exported ${places.length} places, ${photos.length} photos, ${reports.length} reports.`);
+    toast(tr("exported", places.length, photos.length, reports.length));
   }
 
   // ---------------------------------------------------------------- tunnel vs. outside
@@ -973,16 +999,16 @@
     if (!r || !state.from || state.from.name === r.toB.name) { el.textContent = ""; return; }
     const outMin = minutes(meters(P(String(state.from.entry)), P(String(r.toB.entry))) * 1.25);
     if (!isOpen(CFG.hours)) {
-      el.innerHTML = `<b>Tunnels are closed now.</b> Walk outside: about ${outMin} min.`;
+      el.innerHTML = tr("outsideClosed", outMin);
       el.className = "outside warn";
       return;
     }
     const tunMin = r.steps.length ? minutes(r.total) : null;
     if (tunMin != null && tunMin - outMin >= 2) {
-      el.innerHTML = `Outside is faster: about <b>${outMin} min</b> on the street.`;
+      el.innerHTML = tr("outsideFaster", outMin);
       el.className = "outside faster";
     } else {
-      el.textContent = `Outside: about ${outMin} min on the street.`;
+      el.textContent = tr("outside", outMin);
     }
   }
 
@@ -990,7 +1016,7 @@
   // Rival-app scan 12/16: SkyMap shows arrival times. At lunch the real question is "when am I back?",
   // so show the round trip with a stop you can change (15–60 min), and warn if the tunnels close first.
   const STAYS = [15, 30, 45, 60];
-  const timeFmt = new Intl.DateTimeFormat("en-US", { timeZone: CFG.timeZone, hour: "numeric", minute: "2-digit" });
+  const timeFmt = new Intl.DateTimeFormat(LANG === "es" ? "es-US" : "en-US", { timeZone: CFG.timeZone, hour: "numeric", minute: "2-digit" });
   const clockIn = (min) => timeFmt.format(new Date(Date.now() + min * 60000));
   const stayMin = () => { const v = +localStorage.getItem("stay"); return STAYS.includes(v) ? v : 30; };
   function renderTimes() {
@@ -998,15 +1024,15 @@
     if (!r || !r.steps.length || r.total <= 0) { box.hidden = true; $("destHours").hidden = true; return; }
     const walk = minutes(r.total), stay = stayMin(), h = CFG.hours, n = nowParts();
     const shut = (extra) => isOpen(h) && n.min + extra > toMin(h.close);
-    $("sumDist").textContent = `${fmtFeet(r.total)} · arrive ${clockIn(walk)}`;
+    $("sumDist").textContent = `${fmtFeet(r.total)} · ${tr("arriveAt", clockIn(walk))}`;
     renderDestHours(walk);
     // A re-route starts from where you stood, not from your building, so a round trip doesn't apply.
     if (r.fromNode || !state.from) { box.hidden = true; return; }
     const back = walk * 2 + stay;
-    box.innerHTML = `Back at ${esc(state.from.name)} by <b>${esc(clockIn(back))}</b> with a ` +
-      `<button class="chip stay" data-stay aria-label="Time there: ${stay} minutes. Tap to change.">${stay} min</button> stop` +
-      (shut(walk) ? ` · <span class="warn-text">tunnels close at ${esc(fmtClock(h.close))} before you arrive</span>`
-        : shut(back) ? ` · <span class="warn-text">tunnels close at ${esc(fmtClock(h.close))}</span>` : "");
+    const chip = `<button class="chip stay" data-stay aria-label="${esc(tr("stayAria", stay))}">${esc(tr("min", stay))}</button>`;
+    box.innerHTML = tr("backBy", esc(state.from.name), esc(clockIn(back)), chip) +
+      (shut(walk) ? ` · <span class="warn-text">${esc(tr("closeBeforeArrive", fmtClock(h.close)))}</span>`
+        : shut(back) ? ` · <span class="warn-text">${esc(tr("closeAt", fmtClock(h.close)))}</span>` : "");
     box.hidden = false;
   }
 
@@ -1017,9 +1043,9 @@
     if (!p?.hours) return;
     const h = p.hours, n = nowParts(), arrive = n.min + walk, today = h.days.includes(n.day);
     let msg = "";
-    if (!isOpen(h) && !(today && n.min < toMin(h.open) && arrive >= toMin(h.open))) msg = `${p.name} is closed now · opens ${nextOpen(h)}.`;
-    else if (today && arrive >= toMin(h.close)) msg = `${p.name} closes at ${fmtClock(h.close)}, before you'd get there.`;
-    else if (today && toMin(h.close) - arrive <= 20) msg = `${p.name} closes at ${fmtClock(h.close)}, ${toMin(h.close) - arrive} min after you'd arrive.`;
+    if (!isOpen(h) && !(today && n.min < toMin(h.open) && arrive >= toMin(h.open))) msg = tr("destClosedNow", p.name, nextOpen(h));
+    else if (today && arrive >= toMin(h.close)) msg = tr("destClosesBefore", p.name, fmtClock(h.close));
+    else if (today && toMin(h.close) - arrive <= 20) msg = tr("destClosesAfter", p.name, fmtClock(h.close), toMin(h.close) - arrive);
     if (msg) { el.textContent = msg; el.hidden = false; }
   }
 
@@ -1040,7 +1066,7 @@
       const q = window.qrcode(0, "M");
       q.addData(state.shareUrl);
       q.make();
-      $("qr").innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: "QR code for this route" });
+      $("qr").innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: tr("qrAlt") });
     }
     $("shareNative").hidden = !navigator.share;
     $("shareDlg").showModal();
@@ -1054,7 +1080,7 @@
     const fromB = state.tunnelBuildings.find((b) => b.name === from);
     const toB = state.tunnelBuildings.find((b) => b.name === (inB || to));
     const place = inB ? allPlaces().find((p) => p.name === to && p.building === inB) : null;
-    if (!fromB || !toB) { toast("That shared route isn't on this version of the map."); return true; }
+    if (!fromB || !toB) { toast(tr("sharedMissing")); return true; }
     setFrom(fromB.name);
     setTo(place ? { type: "place", name: toB.name, label: place.name } : { type: "building", name: toB.name, label: toB.name });
     plan();
@@ -1087,14 +1113,13 @@
     speech.last = state.step; // don't talk on reload; the next step you reach is read as usual
     if (t.walk) { $("result").hidden = true; $("walk").hidden = false; renderWalk(); }
     else focusStep(state.step);
-    toast("Picked up your trip where you left off.");
+    toast(tr("tripResumed"));
     return true;
   }
 
   // ---------------------------------------------------------------- browse by category, closest first
   // Routes get learned in a few weeks; "what's open and close" is why office workers come back.
   // Category chips under the search box (the Google Maps pattern) replace the single food button.
-  const CAT_LABEL = { Food: "Food", Coffee: "Coffee", Shop: "Shops", Service: "Services" };
   const SHOW_NEARBY = 12;
   function renderCats() {
     document.querySelectorAll("#cats [data-cat]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === state.nearCat)));
@@ -1102,7 +1127,7 @@
   }
   function nearbyList(cat, all = false) {
     const box = $("nearby");
-    if (!state.from) { toast("Pick your building, or tap 📍 Locate me, first."); $("from").focus(); return; }
+    if (!state.from) { toast(tr("pickFirst")); $("from").focus(); return; }
     state.nearCat = cat;
     renderCats();
     const onMap = new Set(state.tunnelBuildings.map((b) => b.name));
@@ -1117,12 +1142,12 @@
     const items = all ? found : found.slice(0, SHOW_NEARBY);
     state.nearby = items;
     const hidden = inCat.length - found.length;
-    const head = `<h3>${esc(CAT_LABEL[cat] || cat)} from ${esc(state.from.name)} · ${state.openNow ? "open now, " : ""}closest first${isOpen(CFG.hours) ? "" : " · tunnels are closed now"}</h3>` +
-      (state.openNow && hidden ? `<p class="muted small">${hidden} closed or with unknown hours hidden.</p>` : "");
+    const head = `<h3>${esc(tr("nearbyHead", tr(`plural_${cat}`), state.from.name, state.openNow, !isOpen(CFG.hours)))}</h3>` +
+      (state.openNow && hidden ? `<p class="muted small">${esc(tr("hiddenCount", hidden))}</p>` : "");
     box.innerHTML = head + (items.length
       ? `<ul class="list">${items.map((x, i) => `<li data-i="${i}"${x.st.open === false ? ' class="is-closed"' : ""}><span>${esc(x.p.name)}<small>${esc(walkLabel(x.cost))}${esc(x.p.building)}${x.p.spot ? " " + esc(x.p.spot) : ""} · ${checkedSpan(x.p)}</small></span><span class="status ${x.st.cls}">${esc(x.st.text)}</span></li>`).join("")}</ul>` +
-        (found.length > items.length ? `<button class="link more" data-all>Show all ${found.length}</button>` : "")
-      : `<p class="muted small">${state.openNow ? "Nothing open right now by posted hours." : "Nothing listed near here yet. Add places in survey mode."}</p>`);
+        (found.length > items.length ? `<button class="link more" data-all>${esc(tr("showAll", found.length))}</button>` : "")
+      : `<p class="muted small">${esc(state.openNow ? tr("nothingOpen") : tr("nothingListed"))}</p>`);
     box.hidden = false;
   }
   function closeNearby() { state.nearCat = null; renderCats(); $("nearby").hidden = true; }
@@ -1136,7 +1161,7 @@
     if (CFG.reportEmail) {
       location.href = `mailto:${CFG.reportEmail}?subject=${encodeURIComponent("Tunnel Guide: " + r.type)}&body=${encodeURIComponent(`${r.text}\n\n${r.context}`)}`;
     } else {
-      toast("Thanks — saved on this phone. Export it from the menu.");
+      toast(tr("reportThanks"));
     }
   }
 
@@ -1148,7 +1173,7 @@
       if (!name) return;
       setFrom(name);
       $("altFrom").hidden = true;
-      toast(`Starting from ${name}.`);
+      toast(tr("startingFrom", name));
     });
     $("to").addEventListener("input", () => { state.to = null; updateGo(); renderSuggest(); });
     $("to").addEventListener("focus", () => { if (!state.to) renderSuggest(); });
@@ -1156,14 +1181,14 @@
       const li = e.target.closest("li[data-i]");
       if (!li) return;
       const it = state.suggest[+li.dataset.i];
-      if (!it.ok) { toast("That building isn't on the tunnel map yet."); return; }
+      if (!it.ok) { toast(tr("buildingNotOnMap")); return; }
       setTo(it);
     });
     document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) $("suggest").hidden = true; });
     $("go").addEventListener("click", plan);
     $("nearMe").addEventListener("click", () => {
-      if (!navigator.geolocation) { toast("Location isn't available on this device."); return; }
-      toast("Finding the closest tunnel building… (works best outside)");
+      if (!navigator.geolocation) { toast(tr("noGeo")); return; }
+      toast(tr("findingClosest"));
       navigator.geolocation.getCurrentPosition((pos) => {
         const me = [pos.coords.latitude, pos.coords.longitude], acc = Math.round(pos.coords.accuracy);
         // Show where the phone thinks it is and how sure it is (the blue circle), so we can see how
@@ -1179,18 +1204,18 @@
         // then the nearest outline, and offers the runner-up when the two are within the GPS margin.
         const cands = buildingsNear(me);
         const best = cands[0];
-        if (!best || (!best.inside && best.d > 300)) { toast(`You don't seem to be downtown (±${acc} m). Pick your building from the list.`); return; }
+        if (!best || (!best.inside && best.d > 300)) { toast(tr("notDowntown", acc)); return; }
         setFrom(best.name);
         const bestD = best.inside ? 0 : best.d, alt = cands[1];
         // Indoors the phone's own margin is often too optimistic, so be generous: if the dot isn't
         // inside any building, or the next building is within ~2× the margin, offer it.
         const close = alt && (!best.inside || alt.d - bestD <= Math.max(acc * 2, 25));
-        $("altFrom").innerHTML = close ? `Not right? <button class="chip" data-alt="${esc(alt.name)}">${esc(alt.name)}</button>` : "";
+        $("altFrom").innerHTML = close ? `${esc(tr("notRight"))} <button class="chip" data-alt="${esc(alt.name)}">${esc(alt.name)}</button>` : "";
         $("altFrom").hidden = !close;
-        const ft = Math.round(acc * 3.281);
-        toast(best.inside ? `You're in ${best.name} (±${ft} ft).` : `Closest: ${best.name} (±${ft} ft). Change it if that's wrong.`, 5000);
+        const ft = tr("ft", Math.round(acc * 3.281));
+        toast(best.inside ? tr("youreIn", best.name, ft) : tr("closestB", best.name, ft), 5000);
         console.info("location test", { acc, building: best.name, inside: best.inside, runnerUp: alt?.name });
-      }, () => toast("Couldn't get your location. Pick your building from the list."), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+      }, () => toast(tr("noLocation")), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
     });
     $("clearRoute").addEventListener("click", () => {
       stopLive();
@@ -1203,6 +1228,12 @@
     $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) focusStep(+li.dataset.i); });
     $("startWalk").addEventListener("click", () => { $("result").hidden = true; $("walk").hidden = false; renderWalk(); startLive(); });
     $("exitWalk").addEventListener("click", () => { $("walk").hidden = true; $("result").hidden = false; focusStep(state.step); });
+    $("langSel").value = LANG;
+    $("langSel").addEventListener("change", (e) => {
+      localStorage.setItem("lang", e.target.value);
+      saveTrip(); // the trip comes back after the reload, in the new language
+      location.reload();
+    });
     renderSpeakToggle();
     $("speakToggle").addEventListener("click", () => {
       speech.on = !speech.on;
@@ -1220,7 +1251,7 @@
       if (!mode || mode === routeMode()) return;
       localStorage.setItem("routeMode", mode);
       plan();
-      toast(mode === "simplest" ? "Simplest route: fewer turns, a little longer." : "Fastest route.");
+      toast(mode === "simplest" ? tr("toastSimplest") : tr("toastFastest"));
     });
     $("backBy").addEventListener("click", (e) => {
       if (!e.target.closest("[data-stay]")) return;
@@ -1229,11 +1260,11 @@
       $("backBy").querySelector("[data-stay]")?.focus();
     });
     $("shareNative").addEventListener("click", () => {
-      navigator.share?.({ title: "Tunnel directions", text: `Directions: ${$("shareWhat").textContent}`, url: state.shareUrl }).catch(() => {});
+      navigator.share?.({ title: tr("shareTitleText"), text: tr("shareText", $("shareWhat").textContent), url: state.shareUrl }).catch(() => {});
     });
     $("copyLink").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(state.shareUrl); toast("Link copied."); }
-      catch { prompt("Copy this link:", state.shareUrl); }
+      try { await navigator.clipboard.writeText(state.shareUrl); toast(tr("linkCopied")); }
+      catch { prompt(tr("copyPrompt"), state.shareUrl); }
     });
     $("cats").addEventListener("click", (e) => {
       if (e.target.closest("#openNow")) {
@@ -1273,14 +1304,14 @@
     $("prevStep").addEventListener("click", () => { if (state.step > 0) { state.step--; renderWalk(); } });
     $("nextStep").addEventListener("click", () => {
       if (state.step < state.route.steps.length - 1) { state.step++; renderWalk(); }
-      else { stopLive(); clearTrip(); toast(`You made it to ${state.route.toB.name}.`); $("walk").hidden = true; $("result").hidden = false; }
+      else { stopLive(); clearTrip(); toast(tr("madeIt", state.route.toB.name)); $("walk").hidden = true; $("result").hidden = false; }
     });
     $("walkCard").addEventListener("click", (e) => {
       const act = e.target.closest("[data-survey]")?.dataset.survey;
       if (act === "photo") $("photoInput").click();
       if (act === "place") {
         const s = state.route.steps[state.step];
-        $("placeWhere").textContent = `Saved at step ${state.step + 1}, under ${underOf(s.node) || state.route.toB.name}.`;
+        $("placeWhere").textContent = tr("savedAtStep", state.step + 1, underOf(s.node) || state.route.toB.name);
         $("addPlace").showModal();
       }
     });
@@ -1308,7 +1339,7 @@
     $("installHelp").addEventListener("click", () => {
       if (installEvt) { installEvt.prompt(); return; }
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-      toast(ios ? "In Safari: tap Share, then Add to Home Screen. Open it once with signal so it works offline." : "Use your browser menu: Install app / Add to Home screen.", 6000);
+      toast(ios ? tr("installIos") : tr("installOther"), 6000);
     });
   }
 
@@ -1328,6 +1359,7 @@
 
   // ---------------------------------------------------------------- start
   async function main() {
+    applyStaticText();
     startAnalytics();
     renderHours();
     setInterval(() => { renderHours(); if (state.route && !$("result").hidden) renderTimes(); }, 60000);
@@ -1360,13 +1392,13 @@
       for (const b of d.buildings) if (b.name) state.buildingName.set(b.id, b.name);
       prepStreets(d);
       state.tunnelBuildings = d.tunnelBuildings.map((b) => ({ ...b, nodes: b.nodes.map(String).filter((n) => state.adj.has(n)) })).filter((b) => b.nodes.length);
-      $("buildInfo").textContent = `Map data built ${d.built} · ${state.tunnelBuildings.length} tunnel buildings · ${state.places.length} places.`;
+      $("buildInfo").textContent = tr("buildInfo", d.built, state.tunnelBuildings.length, state.places.length);
       drawMap(d);
       fillFrom();
       state.shared = applyShareLink();
     } catch (err) {
       console.error(err);
-      toast("Couldn't load the map data. Connect once to download it.", 8000);
+      toast(tr("loadFail"), 8000);
     }
     try {
       const [photos, places] = await Promise.all([db.all("photos"), db.all("places")]);

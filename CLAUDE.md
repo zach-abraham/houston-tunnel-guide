@@ -10,6 +10,7 @@ An offline walking-directions web app (PWA) for Houston's downtown pedestrian tu
 | Path | What it is |
 |---|---|
 | `index.html`, `style.css`, `app.js`, `config.js` | The whole app, plain JS with no build step. `window.__tunnel` exposes state for tests. `config.js` holds `analyticsToken` (Cloudflare Web Analytics; empty = off). |
+| `i18n.js` | English and Spanish interface text. app.js uses `tr("key", ...)`; index.html uses `data-i18n*` attributes. Add every new string to both languages (the Spanish test fails on leftover English). Never translate sign, building or business names. |
 | `sw.js` | Offline cache. **Bump `VERSION` whenever app files or data change**, or installed phones keep the old copy. |
 | `_headers` | Cloudflare headers. The CSP allows `'self'` scripts only (plus Cloudflare's analytics beacon), so put libraries in `vendor/`, never a CDN. |
 | `data/houston.json` | Tunnel graph, buildings and streets, built from OpenStreetMap by `tools/fetch_osm.py` and `tools/build_data.py`. |

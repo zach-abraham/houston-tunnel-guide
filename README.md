@@ -15,6 +15,7 @@ Walking directions through Houston's downtown tunnels that work **without GPS**.
 - Posted hours for about 80 places (from each business's own page or its Downtown Houston+ listing; see `hoursSource`). Lists show open, closing soon, closed or unknown; an **Open now** chip filters them, and a route warns when the place will be closed by the time you arrive.
 - Search handles typos ("chikfila") and everyday words ("atm", "haircut", "lunch"), and the empty To box shows recent places.
 - A **Fastest | Simplest** choice appears when a route with fewer turns exists.
+- English and Spanish (Menu → Language). Spanish phones get Spanish automatically; directions, hours, search words and the voice all switch. Sign text and building and business names stay as posted.
 - An open trip survives closing the app (for 3 hours). When a new version is deployed, the app shows an **Update** button instead of needing a close and reopen.
 - Tunnel hours banner (weekdays 6 AM–6 PM, Central) and open/closed status for businesses with known hours.
 - **Survey mode** (Menu): add a photo of each turn and add businesses as you walk. Photos are shrunk, and their location data is stripped when they're saved.

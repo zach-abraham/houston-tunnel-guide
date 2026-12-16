@@ -16,53 +16,53 @@
 </head>
 <body>
   <header class="topbar">
-    <button id="menuBtn" class="icon-btn" aria-label="Menu" aria-haspopup="dialog">☰</button>
+    <button id="menuBtn" class="icon-btn" aria-label="Menu" data-i18n-aria="menu" aria-haspopup="dialog">☰</button>
     <div class="brand">
       <span class="logo" aria-hidden="true"></span>
       <div>
         <h1>Tunnel Guide</h1>
-        <p class="sub">Downtown Houston · pilot</p>
+        <p class="sub" data-i18n="sub">Downtown Houston · pilot</p>
       </div>
     </div>
     <span id="hours" class="pill" role="status"></span>
   </header>
 
-  <main id="map" aria-label="Map of the downtown tunnels"></main>
+  <main id="map" aria-label="Map of the downtown tunnels" data-i18n-aria="mapLabel"></main>
 
-  <section id="sheet" class="sheet" aria-label="Directions">
+  <section id="sheet" class="sheet" aria-label="Directions" data-i18n-aria="sheetLabel">
     <div class="grip" id="grip" aria-hidden="true"></div>
 
     <div id="planner">
       <label class="field">
-        <span>From</span>
+        <span data-i18n="from">From</span>
         <div class="row">
-          <select id="from" aria-label="Start building"></select>
-          <button id="nearMe" class="btn ghost" title="Find which tunnel building you're in using your phone's location">📍 Locate me</button>
+          <select id="from" aria-label="Start building" data-i18n-aria="startBuilding"></select>
+          <button id="nearMe" class="btn ghost" title="Find which tunnel building you're in using your phone's location" data-i18n="locateMe" data-i18n-title="locateTitle">📍 Locate me</button>
         </div>
       </label>
       <p id="altFrom" class="alt-from" hidden></p>
       <div class="field">
-        <span><label for="to">To</label></span>
+        <span><label for="to" data-i18n="to">To</label></span>
         <div class="search-wrap">
-          <input id="to" type="search" placeholder="Building or business (e.g. Chick-fil-A)" autocomplete="off" aria-autocomplete="list" aria-controls="suggest">
+          <input id="to" type="search" placeholder="Building or business (e.g. Chick-fil-A)" data-i18n-ph="toPh" autocomplete="off" aria-autocomplete="list" aria-controls="suggest">
           <ul id="suggest" class="suggest" role="listbox" hidden></ul>
         </div>
       </div>
-      <button id="go" class="btn primary" disabled>Get directions</button>
-      <div id="cats" class="cats" role="group" aria-label="Browse places near you">
-        <button id="openNow" class="chip cat open-now" aria-pressed="false">Open now</button>
-        <button class="chip cat" data-cat="Food" aria-pressed="false">🍔 Food</button>
-        <button class="chip cat" data-cat="Coffee" aria-pressed="false">☕ Coffee</button>
-        <button class="chip cat" data-cat="Shop" aria-pressed="false">🛍️ Shops</button>
-        <button class="chip cat" data-cat="Service" aria-pressed="false">✂️ Services</button>
+      <button id="go" class="btn primary" disabled data-i18n="go">Get directions</button>
+      <div id="cats" class="cats" role="group" aria-label="Browse places near you" data-i18n-aria="browseLabel">
+        <button id="openNow" class="chip cat open-now" aria-pressed="false" data-i18n="openNow">Open now</button>
+        <button class="chip cat" data-cat="Food" aria-pressed="false" data-i18n="chipFood">🍔 Food</button>
+        <button class="chip cat" data-cat="Coffee" aria-pressed="false" data-i18n="chipCoffee">☕ Coffee</button>
+        <button class="chip cat" data-cat="Shop" aria-pressed="false" data-i18n="chipShop">🛍️ Shops</button>
+        <button class="chip cat" data-cat="Service" aria-pressed="false" data-i18n="chipService">✂️ Services</button>
       </div>
       <div id="nearby" class="nearby" hidden></div>
     </div>
 
     <p id="liveStatus" class="live" role="status" hidden></p>
     <div id="reroute" class="note row" hidden>
-      <span>You look off the route.</span>
-      <button id="rerouteBtn" class="btn small">Re-route from here</button>
+      <span data-i18n="offRoute">You look off the route.</span>
+      <button id="rerouteBtn" class="btn small" data-i18n="rerouteBtn">Re-route from here</button>
     </div>
 
     <div id="result" hidden>
@@ -72,14 +72,14 @@
           <span id="sumDist" class="muted"></span>
         </div>
         <div class="row">
-          <button id="startWalk" class="btn primary small">Start</button>
-          <button id="clearRoute" class="btn ghost small">New route</button>
+          <button id="startWalk" class="btn primary small" data-i18n="start">Start</button>
+          <button id="clearRoute" class="btn ghost small" data-i18n="newRoute">New route</button>
         </div>
       </div>
-      <div id="routeModes" class="modes" role="group" aria-label="Route type" hidden></div>
+      <div id="routeModes" class="modes" role="group" aria-label="Route type" data-i18n-aria="routeType" hidden></div>
       <div class="route-extras">
         <p id="outside" class="outside"></p>
-        <button id="shareRoute" class="btn ghost small">Share</button>
+        <button id="shareRoute" class="btn ghost small" data-i18n="share">Share</button>
       </div>
       <p id="backBy" class="backby" hidden></p>
       <p id="destHours" class="outside warn" hidden></p>
@@ -93,95 +93,99 @@
         <span id="walkCount" class="muted"></span>
         <div class="row">
           <button id="speakToggle" class="btn ghost small" aria-pressed="false" hidden>🔈 Read aloud</button>
-          <button id="exitWalk" class="btn ghost small">List view</button>
+          <button id="exitWalk" class="btn ghost small" data-i18n="listView">List view</button>
         </div>
       </div>
       <div id="walkCard"></div>
       <div class="row walk-nav">
-        <button id="prevStep" class="btn ghost">Back</button>
+        <button id="prevStep" class="btn ghost" data-i18n="back">Back</button>
         <button id="nextStep" class="btn primary">I'm here →</button>
       </div>
     </div>
 
-    <button id="reportBtn" class="link">Something wrong? Report it</button>
+    <button id="reportBtn" class="link" data-i18n="reportBtn">Something wrong? Report it</button>
   </section>
 
-  <dialog id="menu" aria-label="Menu">
+  <dialog id="menu" aria-label="Menu" data-i18n-aria="menu">
     <h2>Tunnel Guide (pilot)</h2>
-    <p>Directions through Houston's downtown tunnels that work without GPS: pick the building you're in, then follow the steps and tap <b>I'm here</b> at each turn.</p>
-    <label class="toggle"><input id="surveyMode" type="checkbox"> Survey mode (add photos and places while you walk)</label>
+    <p data-i18n-html="menuIntro">Directions through Houston's downtown tunnels that work without GPS: pick the building you're in, then follow the steps and tap <b>I'm here</b> at each turn.</p>
+    <label class="toggle"><input id="surveyMode" type="checkbox"> <span data-i18n="surveyMode">Survey mode (add photos and places while you walk)</span></label>
+    <label class="field"><span data-i18n="language">Language / Idioma</span>
+      <select id="langSel"><option value="en">English</option><option value="es">Español</option></select>
+    </label>
     <div class="menu-actions">
-      <button id="exportData" class="btn ghost">Export my reports, photos and places</button>
-      <button id="installHelp" class="btn ghost">Add to Home Screen</button>
+      <button id="exportData" class="btn ghost" data-i18n="exportBtn">Export my reports, photos and places</button>
+      <button id="installHelp" class="btn ghost" data-i18n="installBtn">Add to Home Screen</button>
     </div>
-    <p class="muted small">Tunnel and building outlines: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL). Most tunnels are open weekdays only and close by about 6 PM; each building sets its own hours. Some connections haven't been checked in person yet and are drawn dashed.</p>
-    <p class="muted small" id="statsNote" hidden>Visit counts use Cloudflare Web Analytics: no cookies, no personal data.</p>
+    <p class="muted small" data-i18n-html="credits">Tunnel and building outlines: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL). Most tunnels are open weekdays only and close by about 6 PM; each building sets its own hours. Some connections haven't been checked in person yet and are drawn dashed.</p>
+    <p class="muted small" id="statsNote" data-i18n="statsNote" hidden>Visit counts use Cloudflare Web Analytics: no cookies, no personal data.</p>
     <p class="muted small" id="buildInfo"></p>
-    <form method="dialog"><button class="btn primary">Close</button></form>
+    <form method="dialog"><button class="btn primary" data-i18n="close">Close</button></form>
   </dialog>
 
-  <dialog id="report" aria-label="Report a problem">
+  <dialog id="report" aria-label="Report a problem" data-i18n-aria="reportTitle">
     <form id="reportForm" method="dialog">
-      <h2>Report a problem</h2>
-      <label class="field"><span>What's wrong?</span>
+      <h2 data-i18n="reportTitle">Report a problem</h2>
+      <label class="field"><span data-i18n="whatsWrong">What's wrong?</span>
         <select id="reportType">
-          <option>A business closed or moved</option>
-          <option>Wrong hours</option>
-          <option>A door or passage is blocked or locked</option>
-          <option>The directions were wrong here</option>
-          <option>Something new to add</option>
-          <option>Other</option>
+          <option value="A business closed or moved" data-i18n="rClosed">A business closed or moved</option>
+          <option value="Wrong hours" data-i18n="rHours">Wrong hours</option>
+          <option value="A door or passage is blocked or locked" data-i18n="rBlocked">A door or passage is blocked or locked</option>
+          <option value="The directions were wrong here" data-i18n="rDirections">The directions were wrong here</option>
+          <option value="Something new to add" data-i18n="rNew">Something new to add</option>
+          <option value="Other" data-i18n="rOther">Other</option>
         </select>
       </label>
-      <label class="field"><span>Details</span>
-        <textarea id="reportText" rows="3" placeholder="Where, what you saw"></textarea>
+      <label class="field"><span data-i18n="details">Details</span>
+        <textarea id="reportText" rows="3" placeholder="Where, what you saw" data-i18n-ph="detailsPh"></textarea>
       </label>
-      <p class="muted small">Please don't include photos of people, security desks or badge readers.</p>
-      <p class="muted small">Is the map itself wrong, like a tunnel that's missing or in the wrong place? <a id="osmNote" href="https://www.openstreetmap.org/note/new" target="_blank" rel="noopener">Leave a note on OpenStreetMap</a>. Volunteer mappers fix it there, and this app picks the fix up on its next map refresh.</p>
+      <p class="muted small" data-i18n="noFaces">Please don't include photos of people, security desks or badge readers.</p>
+      <p class="muted small" data-i18n-html="osmNote">Is the map itself wrong, like a tunnel that's missing or in the wrong place? <a id="osmNote" href="https://www.openstreetmap.org/note/new" target="_blank" rel="noopener">Leave a note on OpenStreetMap</a>. Volunteer mappers fix it there, and this app picks the fix up on its next map refresh.</p>
       <div class="row">
-        <button value="cancel" class="btn ghost">Cancel</button>
-        <button id="sendReport" value="send" class="btn primary">Send</button>
+        <button value="cancel" class="btn ghost" data-i18n="cancel">Cancel</button>
+        <button id="sendReport" value="send" class="btn primary" data-i18n="send">Send</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="addPlace" aria-label="Add a place">
+  <dialog id="addPlace" aria-label="Add a place" data-i18n-aria="addPlaceTitle">
     <form id="placeForm" method="dialog">
-      <h2>Add a place here</h2>
-      <label class="field"><span>Name</span><input id="placeName" required></label>
-      <label class="field"><span>Type</span>
-        <select id="placeCat"><option>Food</option><option>Coffee</option><option>Shop</option><option>Service</option><option>Restroom</option><option>Entrance / exit</option><option>Other</option></select>
+      <h2 data-i18n="addPlaceTitle">Add a place here</h2>
+      <label class="field"><span data-i18n="name">Name</span><input id="placeName" required></label>
+      <label class="field"><span data-i18n="type">Type</span>
+        <select id="placeCat"><option value="Food" data-i18n="cat_Food">Food</option><option value="Coffee" data-i18n="cat_Coffee">Coffee</option><option value="Shop" data-i18n="cat_Shop">Shop</option><option value="Service" data-i18n="cat_Service">Service</option><option value="Restroom" data-i18n="cat_Restroom">Restroom</option><option value="Entrance / exit" data-i18n="cat_Entrance / exit">Entrance / exit</option><option value="Other" data-i18n="cat_Other">Other</option></select>
       </label>
-      <label class="field"><span>Hours (optional)</span><input id="placeHours" placeholder="e.g. Mon–Fri 6:30–3"></label>
+      <label class="field"><span data-i18n="hoursOpt">Hours (optional)</span><input id="placeHours" placeholder="e.g. Mon–Fri 6:30–3" data-i18n-ph="hoursPh"></label>
       <p class="muted small" id="placeWhere"></p>
       <div class="row">
-        <button value="cancel" class="btn ghost">Cancel</button>
-        <button value="save" class="btn primary">Save</button>
+        <button value="cancel" class="btn ghost" data-i18n="cancel">Cancel</button>
+        <button value="save" class="btn primary" data-i18n="save">Save</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="shareDlg" aria-label="Share this route">
-    <h2>Share this route</h2>
+  <dialog id="shareDlg" aria-label="Share this route" data-i18n-aria="shareTitle">
+    <h2 data-i18n="shareTitle">Share this route</h2>
     <p id="shareWhat" class="muted small"></p>
-    <div id="qr" class="qr" aria-label="QR code for this route"></div>
-    <p class="muted small">Have them point their camera at this. It opens the same directions on their phone.</p>
+    <div id="qr" class="qr" aria-label="QR code for this route" data-i18n-aria="qrAlt"></div>
+    <p class="muted small" data-i18n="shareHelp">Have them point their camera at this. It opens the same directions on their phone.</p>
     <div class="menu-actions">
-      <button id="shareNative" class="btn primary">Share link…</button>
-      <button id="copyLink" class="btn ghost">Copy link</button>
+      <button id="shareNative" class="btn primary" data-i18n="shareLink">Share link…</button>
+      <button id="copyLink" class="btn ghost" data-i18n="copyLink">Copy link</button>
     </div>
-    <form method="dialog"><button class="btn ghost">Close</button></form>
+    <form method="dialog"><button class="btn ghost" data-i18n="close">Close</button></form>
   </dialog>
 
   <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
   <div id="toast" class="toast" role="status" hidden></div>
   <div id="updateBar" class="update-bar" role="status" hidden>
-    <span>A new version is ready.</span>
-    <button id="updateBtn" class="btn primary small">Update</button>
+    <span data-i18n="updateReady">A new version is ready.</span>
+    <button id="updateBtn" class="btn primary small" data-i18n="update">Update</button>
   </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/qrcode/qrcode.js"></script>
+  <script src="i18n.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
