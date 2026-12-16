@@ -1354,14 +1354,14 @@
     });
   }
 
-  // ---------------------------------------------------------------- usage stats (off until a token is set)
+  // ---------------------------------------------------------------- usage stats (live site only)
   // ROADMAP 5: Cloudflare Web Analytics counts visits without cookies or personal data. It's how the
   // 3-month "is anyone using it?" checkpoint gets measured. Turn it on with analyticsToken in config.js.
   function startAnalytics() {
     const token = CFG.analyticsToken;
-    if (!token || !/^[\w-]{8,64}$/.test(token)) return;
+    if (!token || !/^[\w-]{8,64}$/.test(token) || location.hostname !== CFG.analyticsHost) return;
     const s = document.createElement("script");
-    s.defer = true;
+    s.type = "module"; // as in Cloudflare's own snippet; also keeps it from blocking the page
     s.src = "https://static.cloudflareinsights.com/beacon.min.js";
     s.dataset.cfBeacon = JSON.stringify({ token });
     document.head.appendChild(s);

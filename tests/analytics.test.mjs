@@ -1,5 +1,5 @@
-// Usage stats: off without a token; with one, the Cloudflare beacon loads (answered locally here,
-// so the test never reaches the internet) and the menu says what's counted.
+// Usage stats: only with a token and only on the live address, so test runs aren't counted as visitors.
+// The Cloudflare beacon is answered locally here, so the test never reaches the internet.
 import { STUBS } from "./helpers.mjs";
 
 export default async function (t) {
@@ -7,25 +7,29 @@ export default async function (t) {
   const beaconHits = [];
   t.on("Fetch.requestPaused", (p) => {
     beaconHits.push(p.request.url);
-    t.send("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/javascript" }], body: Buffer.from("/* beacon stub */").toString("base64") });
+    t.send("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/javascript" }, { name: "Access-Control-Allow-Origin", value: "*" }], body: Buffer.from("/* beacon stub */").toString("base64") });
   });
   await t.send("Fetch.enable", { patterns: [{ urlPattern: "*cloudflareinsights.com*" }] });
 
   await t.size(1280, 800);
-  await t.goto();
-  t.ok(!(await t.eval(`!!document.querySelector('script[src*="cloudflareinsights"]')`)), "no token: no analytics script");
-  t.ok(await t.eval(`document.getElementById("statsNote").hidden`), "no token: no stats note in the menu");
-  t.ok(beaconHits.length === 0, "no token: no requests to Cloudflare");
+  const config = (token, host) => t.override("/config.js", t.read("config.js").replace(/analyticsToken: "[^"]*"/, `analyticsToken: "${token}"`).replace(/analyticsHost: "[^"]*"/, `analyticsHost: "${host}"`));
+  const off = async (why) => {
+    await t.goto();
+    t.ok(!(await t.eval(`!!document.querySelector('script[src*="cloudflareinsights"]')`)) && (await t.eval(`document.getElementById("statsNote").hidden`)) && beaconHits.length === 0, `${why}: no script, no request, no note`);
+  };
+  await off("real config on a test address");
+  config("", "127.0.0.1");
+  await off("no token");
 
-  t.override("/config.js", t.read("config.js").replace(/analyticsToken: "[^"]*"/, 'analyticsToken: "0123456789abcdef0123456789abcdef"'));
+  config("0123456789abcdef0123456789abcdef", "127.0.0.1");
   await t.goto();
-  const s = await t.eval(`(() => { const s = document.querySelector('script[src*="cloudflareinsights"]'); return s && { src: s.src, beacon: s.dataset.cfBeacon, defer: s.defer }; })()`);
-  t.ok(s && s.src === "https://static.cloudflareinsights.com/beacon.min.js" && s.defer, "token set: beacon script added (deferred)");
+  const s = await t.eval(`(() => { const s = document.querySelector('script[src*="cloudflareinsights"]'); return s && { src: s.src, beacon: s.dataset.cfBeacon, type: s.type }; })()`);
+  t.ok(s && s.src === "https://static.cloudflareinsights.com/beacon.min.js" && s.type === "module", "token set, right address: beacon script added, as in Cloudflare's snippet");
   t.ok(JSON.parse(s.beacon).token === "0123456789abcdef0123456789abcdef", "token passed in data-cf-beacon");
   t.ok(beaconHits.some((u) => u.includes("beacon.min.js")), "the beacon was requested");
   t.ok(!(await t.eval(`document.getElementById("statsNote").hidden`)), "menu says visits are counted, no cookies");
 
-  t.override("/config.js", t.read("config.js").replace(/analyticsToken: "[^"]*"/, 'analyticsToken: "x\\"><img src=x onerror=alert(1)>"'));
+  config('x\\"><img src=x onerror=alert(1)>', "127.0.0.1");
   await t.goto();
   t.ok(!(await t.eval(`!!document.querySelector('script[src*="cloudflareinsights"]')`)), "a malformed token is ignored");
 

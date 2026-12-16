@@ -21,7 +21,9 @@ window.TUNNEL_CONFIG = {
   // Cloudflare Web Analytics token (Cloudflare dashboard → Analytics & Logs → Web Analytics → the
   // site's JS snippet). Empty = no analytics. It counts visits without cookies or personal data.
   // Not a secret: it ships inside the page. Bump VERSION in sw.js after changing it.
-  analyticsToken: "",
+  analyticsToken: "593c044eb38f48f8b6e9bc623ea027ef",
+  // Count visits on the live site only, not tests, local copies or forks.
+  analyticsHost: "houston-tunnel-guide.htxautomations.workers.dev",
 
   // Sign-in and shared reports (supabase/README.md has the setup steps). Empty = off.
   // The anon (publishable) key is meant to be public: the rules in supabase/schema.sql decide what it

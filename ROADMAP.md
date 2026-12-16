@@ -7,7 +7,7 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 - Share a route (link and QR code), Food open near me, and the tunnel-vs-outside time comparison (items 1–3 below).
 - Colored arrow chips and spoken steps (item 4): each step shows a chip in its tunnel's sign color with the turn as an arrow, and **Read aloud** in walk view speaks each step as you reach it.
 - "📍 Locate me" (was "Near me"), and Food, Coffee, Shops and Services chips under the search box, listed closest first (this replaces the single food button).
-- Posted business hours (81 of 106 places) with an Open now filter and "closes before you arrive" warnings (part of item 6; building tunnel-door hours still need walks), smarter search with recents, the simplest-route option (item 17), browser tests in `tests/`, and usage stats wiring (item 5, waiting on a token).
+- Posted business hours (81 of 106 places) with an Open now filter and "closes before you arrive" warnings (part of item 6; building tunnel-door hours still need walks), smarter search with recents, the simplest-route option (item 17), browser tests in `tests/`, and usage stats on the live site (item 5, Cloudflare Web Analytics).
 - Spanish (item 18), a "Leave a note on OpenStreetMap" link with a map-refresh safety check (part of item 11), and the code for sign-in, shared reports and a moderator queue (item 10: built, off until a Supabase project is connected).
 - Items 13–16 below: nearest street corner on each step and the live dot, "✓ checked" or "not confirmed" on every place, arrival and "back by" times with a changeable stop length (and a warning when the tunnels close first), and trips that survive a reload, plus an "A new version is ready · Update" banner.
 
