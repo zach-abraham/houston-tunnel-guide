@@ -79,12 +79,13 @@ async function runFile(file) {
   const ws = new WebSocket(browser.ws);
   await new Promise((r, j) => { ws.addEventListener("open", r, { once: true }); ws.addEventListener("error", j, { once: true }); });
   let id = 0;
-  const pending = new Map(), logs = [];
+  const pending = new Map(), logs = [], listeners = [];
   ws.addEventListener("message", (ev) => {
     const m = JSON.parse(ev.data);
     if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result); }
     if (m.method === "Runtime.consoleAPICalled") logs.push({ type: m.params.type, text: m.params.args.map((a) => a.value ?? a.description ?? "").join(" ") });
     if (m.method === "Runtime.exceptionThrown") logs.push({ type: "exception", text: m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text });
+    for (const l of listeners) if (l.method === m.method) l.fn(m.params);
     if (m.method === "Log.entryAdded") logs.push({ type: `log:${m.params.entry.level}`, text: `${m.params.entry.text} ${m.params.entry.url || ""}` });
   });
   const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
@@ -114,6 +115,7 @@ async function runFile(file) {
       writeFileSync(join(OUT, `${name}-${label}.png`), Buffer.from(r.data, "base64"));
     },
     preload: (source) => send("Page.addScriptToEvaluateOnNewDocument", { source }),
+    on: (method, fn) => listeners.push({ method, fn }), // DevTools protocol events, e.g. "Fetch.requestPaused"
     click: (sel) => t.eval(`document.querySelector(${JSON.stringify(sel)}).click()`),
     text: (sel) => t.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent ?? null`),
     visible: (sel) => t.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && !e.hidden && !e.closest("[hidden]"); })()`),

@@ -17,4 +17,9 @@ window.TUNNEL_CONFIG = {
 
   // A small penalty so routes avoid stairs when a flat path is about as short.
   stairsPenaltyMeters: 15,
+
+  // Cloudflare Web Analytics token (Cloudflare dashboard → Analytics & Logs → Web Analytics → the
+  // site's JS snippet). Empty = no analytics. It counts visits without cookies or personal data.
+  // Not a secret: it ships inside the page. Bump VERSION in sw.js after changing it.
+  analyticsToken: "",
 };

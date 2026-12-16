@@ -9,9 +9,9 @@ An offline walking-directions web app (PWA) for Houston's downtown pedestrian tu
 
 | Path | What it is |
 |---|---|
-| `index.html`, `style.css`, `app.js`, `config.js` | The whole app, plain JS with no build step. `window.__tunnel` exposes state for tests. |
+| `index.html`, `style.css`, `app.js`, `config.js` | The whole app, plain JS with no build step. `window.__tunnel` exposes state for tests. `config.js` holds `analyticsToken` (Cloudflare Web Analytics; empty = off). |
 | `sw.js` | Offline cache. **Bump `VERSION` whenever app files or data change**, or installed phones keep the old copy. |
-| `_headers` | Cloudflare headers. The CSP allows `'self'` scripts only, so put libraries in `vendor/`, never a CDN. |
+| `_headers` | Cloudflare headers. The CSP allows `'self'` scripts only (plus Cloudflare's analytics beacon), so put libraries in `vendor/`, never a CDN. |
 | `data/houston.json` | Tunnel graph, buildings and streets, built from OpenStreetMap by `tools/fetch_osm.py` and `tools/build_data.py`. |
 | `data/signs.json` | Sign text and arrow color per tunnel, OSM-to-sign building renames, landmarks. |
 | `data/places.json` | Businesses. Every entry has `checked: null` until someone confirms it in person. `tools/import_directory.py` imports the Downtown Houston+ listing. |
