@@ -765,7 +765,9 @@
       .filter((p) => ["Food", "Coffee"].includes(p.category) && onMap.has(p.building))
       .map((p) => ({ p, cost: walkCost(p.building), open: isOpen(p.hours) }))
       .filter((x) => x.cost != null && x.open !== false) // hide places we know are closed right now
-      .sort((a, b) => (b.open === true) - (a.open === true) || a.cost - b.cost)
+      // Closest first. (It used to put "open now" first, which put a 10-min Chick-fil-A above a
+      // 3-min one only because we knew one's hours. Open/hours is shown as a label instead.)
+      .sort((a, b) => a.cost - b.cost || (b.open === true) - (a.open === true))
       .slice(0, 12);
     state.nearby = items;
     const head = `<h3>Food from ${esc(state.from.name)}${isOpen(CFG.hours) ? "" : " · tunnels are closed now"}</h3>`;

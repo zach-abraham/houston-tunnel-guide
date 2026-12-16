@@ -50,6 +50,16 @@ python tools/build_data.py            # rebuild data/houston.json
 
 `build_data.py` reports how many miles are mapped and which pieces aren't connected. Dashed lines are joins the script guessed (dead ends within 25 m of another tunnel). Confirm them on a walk. If a tunnel is missing or wrong, fix it in OpenStreetMap: it's free, the whole community benefits, and the next `--refresh` picks it up.
 
+## Business directory
+
+`data/places.json` holds every tunnel business. Entries come from three places:
+
+- Downtown Houston+'s public tunnel listing: `python tools/import_directory.py` downloads it, matches each street address to a tunnel building using OSM address tags plus a short table of known addresses, and adds anything new. Addresses it can't match keep their street address and show as "not on the map yet".
+- Directory signs photographed on walks.
+- Survey mode.
+
+Everything stays marked "not confirmed" until someone sees it in person.
+
 ## Sign names, colors and landmarks
 
 `data/signs.json` makes the directions match the real signs:
