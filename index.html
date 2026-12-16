@@ -79,6 +79,7 @@
         <p id="outside" class="outside"></p>
         <button id="shareRoute" class="btn ghost small">Share</button>
       </div>
+      <p id="backBy" class="backby" hidden></p>
       <p id="routeNote" class="note" hidden></p>
       <div id="placesHere"></div>
       <ol id="steps" class="steps"></ol>
@@ -169,6 +170,10 @@
 
   <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
   <div id="toast" class="toast" role="status" hidden></div>
+  <div id="updateBar" class="update-bar" role="status" hidden>
+    <span>A new version is ready.</span>
+    <button id="updateBtn" class="btn primary small">Update</button>
+  </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/qrcode/qrcode.js"></script>

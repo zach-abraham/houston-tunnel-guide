@@ -108,6 +108,18 @@ textarea { resize: vertical; }
 .outside { margin: 0; font-size: 13px; color: var(--muted); }
 .outside.faster { color: var(--accent); }
 .outside.warn { color: var(--warn); }
+.ok { color: var(--ok); }
+.tag { white-space: nowrap; }
+.warn-text { color: var(--warn); }
+/* "Back at 1000 Main by 12:58 with a [30 min] stop" */
+.backby { margin: 0 0 8px; font-size: 13px; color: var(--muted); line-height: 2; }
+.backby b { color: var(--ink); }
+.chip.stay { min-height: 30px; padding: 3px 10px; font-size: 13px; margin: 0 2px; }
+/* shown when a new version has taken over; one tap reloads (the open trip comes back) */
+.update-bar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 70px); z-index: 2500;
+  display: flex; align-items: center; gap: 12px; white-space: nowrap; background: var(--panel-2); border: 1px solid var(--accent);
+  border-radius: 12px; padding: 6px 6px 6px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.45); font-size: 14px; }
+.update-bar .btn.primary { width: auto; }
 .qr { background: #fff; padding: 10px; border-radius: 12px; width: min(70vw, 260px); margin: 8px auto; }
 .qr svg { width: 100%; height: auto; display: block; }
 .summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
