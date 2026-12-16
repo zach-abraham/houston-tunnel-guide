@@ -64,6 +64,8 @@ python tools/fetch_osm.py --refresh   # download tunnels, buildings and streets 
 python tools/build_data.py            # rebuild data/houston.json
 ```
 
+`python tools/check_map.py` then compares the new build with the last commit and lists anything that would break: places whose building dropped out, step photos or landmarks whose tunnel point vanished, sign colors for renamed tunnels. In the app, **Report it** links to a new OpenStreetMap note at the spot you're looking at.
+
 `build_data.py` reports how many miles are mapped and which pieces aren't connected. Dashed lines are joins the script guessed (dead ends within 25 m of another tunnel). Confirm them on a walk. If a tunnel is missing or wrong, fix it in OpenStreetMap: it's free, the whole community benefits, and the next `--refresh` picks it up.
 
 ## Business directory

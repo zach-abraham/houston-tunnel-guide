@@ -1288,7 +1288,13 @@
     $("placeForm").addEventListener("submit", (e) => { if (e.submitter?.value === "save") savePlace(); });
     $("grip").addEventListener("click", () => $("sheet").classList.toggle("tall"));
     $("menuBtn").addEventListener("click", () => $("menu").showModal());
-    $("reportBtn").addEventListener("click", () => $("report").showModal());
+    $("reportBtn").addEventListener("click", () => {
+      // ROADMAP 11: map mistakes get fixed upstream in OpenStreetMap. Open a note right where the
+      // person is looking (the current step, or the middle of the map).
+      const at = state.route ? P(state.route.steps[state.step]?.node ?? state.route.path[0]) : [map.getCenter().lat, map.getCenter().lng];
+      $("osmNote").href = `https://www.openstreetmap.org/note/new#map=19/${at[0].toFixed(5)}/${at[1].toFixed(5)}`;
+      $("report").showModal();
+    });
     $("reportForm").addEventListener("submit", (e) => { if (e.submitter?.value === "send") sendReport(); });
     $("surveyMode").checked = state.survey = localStorage.getItem("survey") === "1";
     $("surveyMode").addEventListener("change", (e) => {
