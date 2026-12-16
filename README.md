@@ -45,6 +45,14 @@ git push
 
 When the data or app files change, also bump `VERSION` in `sw.js` so installed copies update.
 
+## Tests
+
+```
+node tests/run.mjs
+```
+
+This runs the app in headless Chrome at desktop and phone size, with fake location, speech and clock, and checks directions, voice, categories, trip resume and the update banner. It needs Node 22+ and Chrome or Edge; there's nothing to install. Screenshots land in `tests/out/`.
+
 ## Update the map data
 
 ```

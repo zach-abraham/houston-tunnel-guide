@@ -7,3 +7,6 @@ tunnel-survey-*.json
 
 # personal walk notes stay on this PC
 data/field-notes.md
+
+# test screenshots
+tests/out/

@@ -16,6 +16,7 @@ An offline walking-directions web app (PWA) for Houston's downtown pedestrian tu
 | `data/signs.json` | Sign text and arrow color per tunnel, OSM-to-sign building renames, landmarks. |
 | `data/places.json` | Businesses. Every entry has `checked: null` until someone confirms it in person. `tools/import_directory.py` imports the Downtown Houston+ listing. |
 | `data/photos.json`, `photos/` | Step photos keyed `node:FACING`. Add them with `tools/add_photo.py`. |
+| `tests/` | Browser tests: `node tests/run.mjs` (all) or `node tests/run.mjs trip` (one file). |
 | `ROADMAP.md` | Ranked next features. |
 | `data/field-notes.md` | Walk notes. **Gitignored on purpose**: it shows where the owner works. Never commit it. |
 
@@ -23,5 +24,6 @@ An offline walking-directions web app (PWA) for Houston's downtown pedestrian tu
 
 - **Privacy:** photos must not show faces, security desks or badge readers. Crop them, and `add_photo.py` strips metadata. Keep personal details (workplace, schedule) out of anything committed.
 - **Map data:** OpenStreetMap, ODbL. Keep the "© OpenStreetMap contributors" credit. Don't trace the Downtown District's PDF map.
-- **Before pushing:** test in the browser, at desktop and mobile size, with no console errors. Simulate geolocation by overriding `navigator.geolocation` and feeding positions along `state.route.coords`.
+- **Before pushing:** run `node tests/run.mjs` (headless Chrome, desktop and phone size, fails on console errors). Add or extend a `tests/*.test.mjs` for each feature; `tests/helpers.mjs` fakes geolocation (`__geo.push`), speech (`__spoken`) and the clock (`sessionStorage.__shift`). The runner starts its own Chrome on a free port: never attach to a fixed debugging port, since another Chrome on this PC uses 9333.
+- **Trip resume:** an open route comes back after a reload (localStorage `trip`, 3 hours). Tests that reload to see the planner must tap New route first.
 - **Commit messages:** explain the why (cite the field test when relevant) and end with the Co-Authored-By line.
