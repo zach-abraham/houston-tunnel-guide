@@ -4,3 +4,6 @@ __pycache__/
 data/raw/
 .claude/
 tunnel-survey-*.json
+
+# personal walk notes stay on this PC
+data/field-notes.md

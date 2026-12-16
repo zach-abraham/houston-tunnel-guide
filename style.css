@@ -113,6 +113,8 @@ textarea { resize: vertical; }
 .places { margin: 4px 0 6px; padding: 10px; border-radius: 10px; background: var(--panel-2); font-size: 14px; }
 .places h3 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
 .place { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.place.dest > span:first-child { color: var(--accent); font-weight: 700; }
+.place small { font-size: 11px; }
 .place .open { color: var(--ok); white-space: nowrap; }
 .place .closed { color: var(--warn); white-space: nowrap; }
 

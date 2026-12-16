@@ -1,25 +1,37 @@
 {
-  "note": "Businesses in the tunnels. 'building' must match a building name in houston.json. 'checked' is the date someone confirmed it in person; null means not yet confirmed on a walk.",
+  "note": "Businesses in the tunnels. 'building' must match a building name in houston.json (after signs.json renames). 'checked' is the date someone confirmed it in person; null means not confirmed yet. 'spot' is the number on the tunnel directory sign.",
   "places": [
-    {
-      "id": "cfa-one-allen-center",
-      "name": "Chick-fil-A (Express)",
-      "category": "Food",
-      "building": "One Allen Center",
+    { "id": "cfa-one-allen-center", "name": "Chick-fil-A (Express)", "category": "Food", "building": "One Allen Center", "spot": "D-18",
       "hours": { "days": [1, 2, 3, 4, 5], "open": "06:30", "close": "16:00" },
-      "note": "Smaller menu; reviewers say the app and coupons aren't accepted here.",
-      "source": "https://www.chick-fil-a.com/locations/tx/one-allen-center",
-      "checked": null
-    },
-    {
-      "id": "cfa-houston-center",
-      "name": "Chick-fil-A",
-      "category": "Food",
-      "building": "The Shops at Houston Center",
-      "hours": null,
-      "note": "Hours not confirmed yet.",
-      "source": "https://www.chick-fil-a.com/locations/tx/houston-center",
-      "checked": null
-    }
+      "note": "Far end of the One Allen Center food court. Smaller menu; reviewers say the app and coupons aren't accepted here.",
+      "source": "https://www.chick-fil-a.com/locations/tx/one-allen-center", "checked": "2026-12-16" },
+    { "id": "cfa-houston-center", "name": "Chick-fil-A", "category": "Food", "building": "The Shops at Houston Center",
+      "hours": null, "note": "Hours not confirmed yet.",
+      "source": "https://www.chick-fil-a.com/locations/tx/houston-center", "checked": null },
+
+    { "id": "dir-a1", "name": "Subway", "category": "Food", "building": "Total Plaza", "spot": "A-1", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-a2", "name": "Copy Con", "category": "Service", "building": "Total Plaza", "spot": "A-2", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-a3", "name": "La Dolce Vita", "category": "Food", "building": "Total Plaza", "spot": "A-3", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+
+    { "id": "dir-b1", "name": "Billy Davis & Sons Shoeshine Club", "category": "Service", "building": "Hyatt Regency Houston", "spot": "B-1", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-b2", "name": "Einstein Bros. Bagels", "category": "Food", "building": "Hyatt Regency Houston", "spot": "B-2", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-b3", "name": "Mendota's Gifts", "category": "Shop", "building": "Hyatt Regency Houston", "spot": "B-3", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-b5", "name": "Shula's Steak House", "category": "Food", "building": "Hyatt Regency Houston", "spot": "B-5", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-b6", "name": "Revivance Hair Salon", "category": "Service", "building": "Hyatt Regency Houston", "spot": "B-6", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+
+    { "id": "dir-d1", "name": "Café Basil", "category": "Food", "building": "One Allen Center", "spot": "D-1", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d2", "name": "The Smoothie Place", "category": "Food", "building": "One Allen Center", "spot": "D-2", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d3", "name": "Jimmy John's", "category": "Food", "building": "One Allen Center", "spot": "D-3", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d4", "name": "Jewelry and More", "category": "Shop", "building": "One Allen Center", "spot": "D-4", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d5", "name": "Murphy's Deli", "category": "Food", "building": "One Allen Center", "spot": "D-5", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d7", "name": "Gateway Newsstands", "category": "Shop", "building": "One Allen Center", "spot": "D-7", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d8", "name": "Houston Shoe Hospital", "category": "Service", "building": "One Allen Center", "spot": "D-8", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d9", "name": "Snap Kitchen", "category": "Food", "building": "One Allen Center", "spot": "D-9", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d10", "name": "Coffee Bar", "category": "Coffee", "building": "One Allen Center", "spot": "D-10", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d12", "name": "Yum Yum's Asian Hip", "category": "Food", "building": "One Allen Center", "spot": "D-12", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d13", "name": "Sophia's Tex-Mex", "category": "Food", "building": "One Allen Center", "spot": "D-13", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d14", "name": "Salata", "category": "Food", "building": "One Allen Center", "spot": "D-14", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d15", "name": "Simon's Homestyle Café", "category": "Food", "building": "One Allen Center", "spot": "D-15", "hours": null, "source": "directory-sign-2026-12-16", "checked": null },
+    { "id": "dir-d17", "name": "Otto's Barbeque", "category": "Food", "building": "One Allen Center", "spot": "D-17", "hours": null, "source": "directory-sign-2026-12-16", "checked": null }
   ]
 }

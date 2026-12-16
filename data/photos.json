@@ -1,4 +1,11 @@
 {
   "note": "Turn photos. Key = tunnel node id (from houston.json) + ':' + the direction you were facing (N, NE, E, SE, S, SW, W, NW). Value = path under photos/. Add them after a walk with tools/import_survey.py.",
-  "photos": {}
+  "photos": {
+    "1409290692:NE": "1409290692-NE.jpg",
+    "1409290825:NE": "1409290825-NE.jpg",
+    "1409290737:SW": "1409290737-SW.jpg",
+    "1409290788:NW": "1409290788-NW.jpg",
+    "1409290789:NE": "1409290789-NE.jpg",
+    "1409290736:NW": "1409290736-NW.jpg"
+  }
 }

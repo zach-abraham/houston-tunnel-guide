@@ -1,0 +1,17 @@
+{
+  "note": "What the tunnel signs actually say, so directions can match them. Keys under 'segments' are the tunnel names in OpenStreetMap (houston.json ways). Add colors as they're confirmed on walks.",
+  "checked": "2026-12-16",
+  "segments": {
+    "Lamar Tunnel": { "sign": "Lamar Tunnel", "color": "blue" },
+    "Tunnel Loop": { "sign": "Downtown Tunnel Loop", "color": "red" },
+    "East McKinney Tunnel": { "sign": "McKinney Place Garage", "color": "green", "note": "At 1000 Main the green arrow is labeled McKinney Place Garage; the overhead sign at McKinney Place says East McKinney Tunnel." },
+    "South Louisiana Tunnel": { "sign": "S. Louisiana Tunnel", "color": "yellow" },
+    "West Dallas Tunnel": { "sign": "W. Dallas Tunnel", "color": "teal" }
+  },
+  "buildingNames": {
+    "McKinney Garage": "McKinney Place"
+  },
+  "landmarks": [
+    { "id": "w260514261", "name": "CenterPoint Energy Tower (1111 Louisiana)", "nodes": [1409290690, 1409290737], "note": "Tunnel signs call it CenterPoint Energy Tower; OSM says CenterPoint Energy Plaza. Seen on the 12/16 walk at the turn onto the S. Louisiana Tunnel." }
+  ]
+}

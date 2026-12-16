@@ -1,5 +1,5 @@
 // Service worker: keeps the app and the tunnel map on the phone so it works underground with no signal.
-const VERSION = "tg-pilot-3";
+const VERSION = "tg-pilot-4";
 const SHELL = [
   "./",
   "index.html",
@@ -10,6 +10,7 @@ const SHELL = [
   "data/houston.json",
   "data/places.json",
   "data/photos.json",
+  "data/signs.json",
   "vendor/leaflet/leaflet.js",
   "vendor/leaflet/leaflet.css",
   "vendor/leaflet/images/marker-icon.png",
@@ -20,7 +21,18 @@ const SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    await cache.addAll(SHELL);
+    // Also keep every turn photo on the phone, so step cards have pictures underground.
+    try {
+      const list = await (await fetch("data/photos.json", { cache: "no-cache" })).json();
+      await cache.addAll(Object.values(list.photos || {}).map((f) => `photos/${f}`));
+    } catch (err) {
+      console.warn("photo precache skipped", err);
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {

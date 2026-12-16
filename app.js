@@ -11,6 +11,7 @@
     data: null, places: [], photos: {}, surveyPhotos: new Map(), surveyPlaces: [],
     adj: null, edgeIndex: null, buildingName: new Map(), tunnelBuildings: [],
     from: null, to: null, route: null, step: 0, survey: false, layers: {},
+    signs: {}, landmarks: [],
   };
 
   // ---------------------------------------------------------------- small helpers
@@ -161,24 +162,61 @@
 
   const P = (n) => state.data.nodes[n];
   const underOf = (n) => state.buildingName.get(state.data.nodeBuilding[n]) || "";
-  // For turns between buildings: the closest building we know a tunnel point under, within ~40 m.
-  const nearCache = new Map();
-  function landmarkOf(n) {
+
+  // Distance in meters from a point to a building outline (flat-earth approximation, fine downtown).
+  function metersToPolygon(p, poly) {
+    const k = Math.cos(rad(p[0])) * 111320, ky = 110540;
+    let best = Infinity;
+    for (let i = 0; i < poly.length - 1; i++) {
+      const ax = (poly[i][1] - p[1]) * k, ay = (poly[i][0] - p[0]) * ky;
+      const bx = (poly[i + 1][1] - p[1]) * k, by = (poly[i + 1][0] - p[0]) * ky;
+      const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+      const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+      best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+    }
+    return best;
+  }
+
+  // What you'll see around a tunnel point: the building above you, a known landmark you pass
+  // (signs.json), or the closest building we have tunnel points under.
+  const placeCache = new Map();
+  function whereIs(n) {
+    if (placeCache.has(n)) return placeCache.get(n);
+    let out = null;
     const under = underOf(n);
-    if (under) return `you're under ${under}`;
-    if (!nearCache.has(n)) {
+    if (under) out = { kind: "under", name: under };
+    if (!out) {
+      // A landmark confirmed on a walk lists the exact tunnel points where you see it.
+      for (const lm of state.landmarks) {
+        const hit = lm.nodes ? lm.nodes.includes(String(n)) : metersToPolygon(P(n), lm.poly) < 35;
+        if (hit) { out = { kind: "next", name: lm.name }; break; }
+      }
+    }
+    if (!out) {
       let best = "", bd = 40;
       for (const [m, bid] of Object.entries(state.data.nodeBuilding)) {
         const d = meters(P(n), P(m));
         if (d < bd && state.buildingName.get(bid)) { bd = d; best = state.buildingName.get(bid); }
       }
-      nearCache.set(n, best);
+      if (best) out = { kind: "near", name: best };
     }
-    return nearCache.get(n) ? `near ${nearCache.get(n)}` : "";
+    placeCache.set(n, out);
+    return out;
+  }
+  function landmarkOf(n) {
+    const w = whereIs(n);
+    return !w ? "" : w.kind === "under" ? `you're under ${w.name}` : w.kind === "next" ? `next to ${w.name}` : `near ${w.name}`;
+  }
+  const signOf = (name) => (name && state.signs.segments?.[name]) || null;
+  // "the red arrow signs for Downtown Tunnel Loop" / "the signs for North Travis Tunnel"
+  function followPhrase(name) {
+    const s = signOf(name);
+    if (s) return `the ${s.color ? s.color + " arrow " : ""}signs for ${s.sign}`;
+    return `the signs for ${name}`;
   }
 
   // Turn a list of tunnel points into human steps: one per real turn, name change or stairs.
-  function directions(path, fromB, toB) {
+  function directions(path, fromB, toB, dest) {
     const segs = [];
     for (let i = 0; i < path.length - 1; i++) {
       const a = path[i], b = path[i + 1], e = state.edgeIndex.get(`${a}|${b}`);
@@ -209,26 +247,36 @@
       text: `Go down to the tunnel level in ${fromB.name}.`,
       meta: "Use the stairs, escalator or elevator in the lobby.",
     }];
+    // Underground, compass directions don't help (field test 12/16). Name what the person will
+    // see instead: the tunnel signs (with their arrow color) and the building they're heading to.
+    const passed = new Set([fromB.name]); // never say "toward" a building you've already walked past
     legs.forEach((leg, i) => {
-      const prevLeg = legs[i - 1];
+      const prevLeg = legs[i - 1], nextLeg = legs[i + 1];
       const t = prevLeg ? turnOf(prevLeg.lastBrg, leg.firstBrg) : 0;
-      const turn = Math.abs(t) < 40 ? "Continue straight" : Math.abs(t) < 125 ? (t > 0 ? "Turn right" : "Turn left") : (t > 0 ? "Make a sharp right" : "Make a sharp left");
-      const named = leg.name ? ` the ${leg.name}` : "";
+      const turn = Math.abs(t) < 40 ? "Keep straight" : Math.abs(t) < 125 ? (t > 0 ? "Turn right" : "Turn left") : (t > 0 ? "Make a sharp right" : "Make a sharp left");
+      const here = whereIs(leg.start)?.name, ahead = whereIs(leg.end)?.name;
+      if (here) passed.add(here);
+      const toward = ahead && !passed.has(ahead) ? ` toward ${ahead}` : "";
       let text;
-      if (!prevLeg) text = `Head ${COMPASS[dirIndex(leg.firstBrg)]}${leg.name ? ` along${named}` : ""}.`;
-      else if (leg.kind === "stairs") text = `${turn} and take the stairs.`;
+      if (!prevLeg) {
+        // At the bottom of the escalator the signs list where each hallway goes. If the first
+        // stretch is short, point to the tunnel you're about to switch onto.
+        const target = nextLeg && nextLeg.name && nextLeg.name !== leg.name && leg.len < 60 ? nextLeg.name : leg.name;
+        text = target ? `Follow ${followPhrase(target)}${toward}.` : `Walk away from the lobby${toward}.`;
+      } else if (leg.kind === "stairs") text = `${turn} and take the stairs${toward}.`;
       else if (leg.kind === "elevator") text = `${turn} and take the elevator.`;
-      else if (leg.name && leg.name !== prevLeg.name) text = `${turn} onto${named}.`;
-      else text = `${turn}.`;
+      else if (leg.name && leg.name !== prevLeg.name) text = `${turn} and follow ${followPhrase(leg.name)}${toward}.`;
+      else text = `${turn}${toward}.`;
       const where = landmarkOf(leg.start);
       const metaBits = [`Walk ${fmtFeet(leg.len)}`];
       if (where) metaBits.push(where);
       steps.push({ node: leg.start, brg: leg.firstBrg, kind: leg.kind, text, meta: metaBits.join(" · "), verified: leg.verified, len: leg.len });
     });
+    const place = dest && dest.type === "place" ? allPlaces().find((p) => p.name === dest.label && p.building === toB.name) : null;
     steps.push({
       node: path[path.length - 1], brg: legs[legs.length - 1]?.lastBrg ?? 0, kind: "arrive",
-      text: `Arrive under ${toB.name}.`,
-      meta: "Take the stairs, escalator or elevator up to the lobby.",
+      text: place ? `Arrive under ${toB.name}: ${place.name}${place.spot ? ` is spot ${place.spot}` : " is here"}.` : `Arrive under ${toB.name}.`,
+      meta: place?.note || "Take the stairs, escalator or elevator up to the lobby.",
     });
     return steps;
   }
@@ -339,15 +387,38 @@
   }
   const updateGo = () => ($("go").disabled = !(state.from && state.to));
 
+  // Walking cost from the chosen start to a building, so search can rank chains (two Chick-fil-As,
+  // three Starbucks...) by which one is actually closest. Field test 12/16: we walked to the far one.
+  const walkCache = new Map();
+  function walkCost(toName) {
+    if (!state.from) return null;
+    const key = `${state.from.name}→${toName}`;
+    if (!walkCache.has(key)) {
+      const toB = state.tunnelBuildings.find((b) => b.name === toName);
+      let v = null;
+      if (toB) v = toB.name === state.from.name ? 0 : shortestPath(state.from.nodes, toB.nodes)?.cost ?? null;
+      walkCache.set(key, v);
+    }
+    return walkCache.get(key);
+  }
+  const walkLabel = (c) => (c == null ? "" : c === 0 ? "in this building · " : `${minutes(c)} min walk · `);
+
   function searchItems(q) {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     const match = (s) => words.every((w) => s.toLowerCase().includes(w));
     const onMap = new Set(state.tunnelBuildings.map((b) => b.name));
+    const rank = (c) => (c == null ? Infinity : c);
     const places = allPlaces().filter((p) => match(`${p.name} ${p.category} ${p.building}`))
-      .map((p) => ({ type: "place", name: p.building, label: p.name, sub: `${p.category} · ${p.building}${onMap.has(p.building) ? "" : " (not on the map yet)"}`, ok: onMap.has(p.building) }));
+      .map((p) => {
+        const ok = onMap.has(p.building), cost = ok ? walkCost(p.building) : null;
+        return { type: "place", name: p.building, label: p.name, cost, ok,
+          sub: `${walkLabel(cost)}${p.category} · ${p.building}${p.spot ? " " + p.spot : ""}${ok ? "" : " (not on the map yet)"}` };
+      })
+      .sort((a, b) => rank(a.cost) - rank(b.cost));
     const blds = state.tunnelBuildings.filter((b) => match(`${b.name} ${b.address}`))
-      .map((b) => ({ type: "building", name: b.name, label: b.name, sub: b.address || "Building", ok: true }));
+      .map((b) => { const cost = walkCost(b.name); return { type: "building", name: b.name, label: b.name, cost, ok: true, sub: `${walkLabel(cost)}${b.address || "Building"}` }; })
+      .sort((a, b) => rank(a.cost) - rank(b.cost));
     return [...places, ...blds].slice(0, 12);
   }
   function renderSuggest() {
@@ -379,7 +450,7 @@
         showResult([], 0);
         return;
       }
-      steps = directions(res.path, state.from, toB);
+      steps = directions(res.path, state.from, toB, state.to);
       coords = res.path.map(P);
       total = steps.reduce((s, x) => s + (x.len || 0), 0);
     }
@@ -408,10 +479,12 @@
       $("routeNote").hidden = false;
     }
     const toB = state.route?.toB;
-    const here = toB ? placesIn(toB.name) : [];
+    const destLabel = state.to?.type === "place" ? state.to.label : null;
+    const here = toB ? placesIn(toB.name).sort((a, b) => (b.name === destLabel) - (a.name === destLabel) || !!b.checked - !!a.checked) : [];
     $("placesHere").innerHTML = here.length ? `<div class="places"><h3>In ${esc(toB.name)}</h3>${here.map((p) => {
       const st = placeStatus(p);
-      return `<div class="place"><span>${esc(p.name)}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
+      const tags = `${p.spot ? ` <small class="muted">${esc(p.spot)}</small>` : ""}${p.checked ? "" : ' <small class="muted">· not confirmed</small>'}`;
+      return `<div class="place${p.name === destLabel ? " dest" : ""}"><span>${esc(p.name)}${tags}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
     }).join("")}</div>` : "";
     $("steps").innerHTML = steps.map((s, i) => `<li data-i="${i}">
       <div><p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p></div></li>`).join("");
@@ -432,7 +505,8 @@
     const photo = photoFor(s);
     const surveyBtns = state.survey ? `<div class="survey-row">
         <button class="btn ghost small" data-survey="photo">📷 ${photo ? "Replace" : "Add"} photo of this turn</button>
-        <button class="btn ghost small" data-survey="place">＋ Place here</button></div>` : "";
+        <button class="btn ghost small" data-survey="place">＋ Place here</button></div>
+        <p class="step-meta">Photo key: ${esc(`${s.node}:${SHORT[dirIndex(s.brg)]}`)}</p>` : "";
     $("walkCount").textContent = `Step ${i + 1} of ${steps.length}`;
     $("walkCard").innerHTML = `<div class="card">
       <div class="photo" ${photo ? `style="background-image:url('${photo}')"` : ""}>${photo ? "" : "No photo of this turn yet.<br>Look for the building name signs."}</div>
@@ -570,10 +644,21 @@
     setInterval(renderHours, 60000);
     wire();
     try {
-      const [d, places, photos] = await Promise.all([loadJSON("data/houston.json"), loadJSON("data/places.json"), loadJSON("data/photos.json")]);
+      const [d, places, photos, signs] = await Promise.all([
+        loadJSON("data/houston.json"), loadJSON("data/places.json"), loadJSON("data/photos.json"),
+        loadJSON("data/signs.json").catch(() => ({})),
+      ]);
       state.data = d;
       state.places = places.places || [];
       state.photos = photos.photos || {};
+      state.signs = signs || {};
+      // Use the names on the signs, not OpenStreetMap's (e.g. "McKinney Garage" is signed "McKinney Place").
+      const rename = state.signs.buildingNames || {};
+      for (const b of d.buildings) if (b.name && rename[b.name]) b.name = rename[b.name];
+      for (const b of d.tunnelBuildings) if (rename[b.name]) b.name = rename[b.name];
+      state.landmarks = (state.signs.landmarks || [])
+        .map((l) => ({ name: l.name, nodes: l.nodes?.map(String), poly: d.buildings.find((b) => b.id === l.id)?.poly }))
+        .filter((l) => l.poly || l.nodes);
       ({ adj: state.adj, edgeIndex: state.edgeIndex } = buildGraph(d));
       for (const b of d.buildings) if (b.name) state.buildingName.set(b.id, b.name);
       state.tunnelBuildings = d.tunnelBuildings.map((b) => ({ ...b, nodes: b.nodes.map(String).filter((n) => state.adj.has(n)) })).filter((b) => b.nodes.length);

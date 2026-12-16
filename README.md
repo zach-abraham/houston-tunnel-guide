@@ -50,6 +50,16 @@ python tools/build_data.py            # rebuild data/houston.json
 
 `build_data.py` reports how many miles are mapped and which pieces aren't connected. Dashed lines are joins the script guessed (dead ends within 25 m of another tunnel). Confirm them on a walk. If a tunnel is missing or wrong, fix it in OpenStreetMap: it's free, the whole community benefits, and the next `--refresh` picks it up.
 
+## Sign names, colors and landmarks
+
+`data/signs.json` makes the directions match the real signs:
+
+- **Segments:** each tunnel's sign text and arrow color, keyed by its OpenStreetMap name. The steps then read like "Turn left and follow the red arrow signs for Downtown Tunnel Loop."
+- **Building names:** renames OSM names to what the signs say (for example, McKinney Garage becomes McKinney Place).
+- **Landmarks:** buildings you pass but don't walk under, for example CenterPoint Energy Tower.
+
+To add a single photo someone sent you, run `python tools/add_photo.py photo.jpg NODE:FACING --crop 0,0,1,0.6`. In survey mode, each step card shows its photo key.
+
 ## After a walk
 
 1. On the phone: Menu, then Export, to get `tunnel-survey-DATE.json`.
