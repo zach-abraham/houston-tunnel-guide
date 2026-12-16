@@ -160,6 +160,41 @@
     return null;
   }
 
+  // "Simplest route" (rival-app scan 12/16; Toronto's PATH map highlights main routes): the fewest turns
+  // and tunnel changes, even if it's a bit longer. Dijkstra over (point, where you came from), so each
+  // real turn (40°+, like directions() counts them) or switch to a differently named tunnel costs extra.
+  const TURN_COST = 45, RENAME_COST = 45; // meters, about half a minute each
+  function simplestPath(startNodes, endNodes) {
+    const goal = new Set(endNodes), dist = new Map(), prev = new Map(), done = new Set(), queue = [];
+    const key = (n, p) => `${n}<${p ?? ""}`;
+    for (const n of startNodes) { dist.set(key(n, null), 0); queue.push([0, n, null]); }
+    while (queue.length) {
+      queue.sort((x, y) => x[0] - y[0]);
+      const [du, u, p] = queue.shift();
+      const ku = key(u, p);
+      if (done.has(ku)) continue;
+      done.add(ku);
+      if (goal.has(u)) {
+        const path = [u];
+        for (let k = ku; prev.has(k); k = prev.get(k)[1]) path.unshift(prev.get(k)[0]);
+        return { path, cost: du };
+      }
+      for (const { to, w } of state.adj.get(u) || []) {
+        if (to === p) continue; // no doubling back
+        let extra = 0;
+        if (p != null) {
+          if (Math.abs(turnOf(bearing(P(p), P(u)), bearing(P(u), P(to)))) >= 40) extra += TURN_COST;
+          const was = state.edgeIndex.get(`${p}|${u}`).way.name, now = state.edgeIndex.get(`${u}|${to}`).way.name;
+          if (now && was && now !== was) extra += RENAME_COST;
+        }
+        const kv = key(to, u), nd = du + w + extra;
+        if (nd < (dist.get(kv) ?? Infinity)) { dist.set(kv, nd); prev.set(kv, [u, ku]); queue.push([nd, to, u]); }
+      }
+    }
+    return null;
+  }
+  const turnsIn = (steps) => steps.filter((x) => x.turn && x.turn !== "straight").length;
+
   const P = (n) => state.data.nodes[n];
   const underOf = (n) => state.buildingName.get(state.data.nodeBuilding[n]) || "";
 
@@ -629,6 +664,7 @@
     const startNodes = state.from.nodes.map(String), endNodes = toB.nodes.map(String);
     let steps, path, total;
     if (state.from.name === toB.name) {
+      state.routeOpts = null;
       steps = [{ node: startNodes[0], brg: 0, kind: "arrive", text: `You're already in ${toB.name}.`, meta: "Check the lobby directory or the tunnel level of this building." }];
       path = [startNodes[0]];
       total = 0;
@@ -641,17 +677,34 @@
         L.polyline([P(startNodes[0]), P(endNodes[0])], { color: "#ffb547", weight: 4, dashArray: "2 8" }).addTo(state.layers.route);
         stopLive();
         state.route = null; // nothing to follow (and no stale times from the previous route)
+        state.routeOpts = null;
         clearTrip();
         showResult([], 0);
         return;
       }
-      path = res.path;
-      steps = directions(path, state.from, toB, state.to);
-      total = steps.reduce((s, x) => s + (x.len || 0), 0);
+      const fast = optionFrom(res.path, toB);
+      // Offer the simplest route only when it's really simpler and not much longer.
+      const sp = simplestPath(startNodes, endNodes);
+      const simple = sp && sp.path.join() !== res.path.join() ? optionFrom(sp.path, toB) : null;
+      const worth = simple && turnsIn(simple.steps) < turnsIn(fast.steps) && simple.total <= fast.total * 1.4 && minutes(simple.total) - minutes(fast.total) <= 4;
+      state.routeOpts = worth ? { fastest: fast, simplest: simple } : null;
+      ({ path, steps, total } = state.routeOpts?.[routeMode()] || fast);
     }
     setRoute(path, steps, toB, total);
     map.fitBounds(L.latLngBounds(state.route.coords).pad(0.25), { maxZoom: 18 });
     showResult(steps, total);
+  }
+  function optionFrom(path, toB) {
+    const steps = directions(path, state.from, toB, state.to);
+    return { path, steps, total: steps.reduce((s, x) => s + (x.len || 0), 0) };
+  }
+  const routeMode = () => (localStorage.getItem("routeMode") === "simplest" ? "simplest" : "fastest");
+  function renderModes() {
+    const box = $("routeModes"), o = state.routeOpts;
+    if (!o || !state.route || state.route.fromNode) { box.hidden = true; return; }
+    const label = (k, name) => `<button class="mode" data-mode="${k}" aria-pressed="${routeMode() === k}"><b>${name}</b><small>${minutes(o[k].total)} min · ${turnsIn(o[k].steps)} turns</small></button>`;
+    box.innerHTML = label("fastest", "Fastest") + label("simplest", "Simplest");
+    box.hidden = false;
   }
 
   // Draw a route and remember where along it each step starts (for the live dot).
@@ -700,6 +753,7 @@
     $("sheet").classList.add("tall");
     renderOutside();
     renderTimes();
+    renderModes();
     $("shareRoute").hidden = !steps.length;
     if (steps.length) { startLive(); saveTrip(); } // show "you are here" as soon as there's a route to follow
   }
@@ -1144,6 +1198,13 @@
     $("rerouteBtn").addEventListener("click", rerouteFromHere);
     $("updateBtn").addEventListener("click", () => { saveTrip(); location.reload(); });
     $("shareRoute").addEventListener("click", openShare);
+    $("routeModes").addEventListener("click", (e) => {
+      const mode = e.target.closest("[data-mode]")?.dataset.mode;
+      if (!mode || mode === routeMode()) return;
+      localStorage.setItem("routeMode", mode);
+      plan();
+      toast(mode === "simplest" ? "Simplest route: fewer turns, a little longer." : "Fastest route.");
+    });
     $("backBy").addEventListener("click", (e) => {
       if (!e.target.closest("[data-stay]")) return;
       localStorage.setItem("stay", String(STAYS[(STAYS.indexOf(stayMin()) + 1) % STAYS.length]));

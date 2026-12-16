@@ -107,6 +107,13 @@ textarea { resize: vertical; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 4px; border-top: 1px solid var(--line); cursor: pointer; }
 .list li small { display: block; color: var(--muted); font-size: 12px; }
 .list .open { color: var(--ok); white-space: nowrap; font-size: 13px; }
+/* Fastest | Simplest, shown only when a simpler route exists */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; }
+.mode { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; text-align: left; min-height: 44px; }
+.mode b { display: block; font-size: 14px; }
+.mode small { color: var(--muted); font-size: 12px; }
+.mode[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.mode[aria-pressed="true"] b { color: var(--accent); }
 .route-extras { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px; }
 .outside { margin: 0; font-size: 13px; color: var(--muted); }
 .outside.faster { color: var(--accent); }
