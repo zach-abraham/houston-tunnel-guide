@@ -231,6 +231,20 @@
     if (s) return `the ${s.color ? s.color + " arrow " : ""}signs for ${s.sign}`;
     return `the signs for ${name}`;
   }
+  // Field test 12/16: every tunnel has its own arrow color on the signs (blue Lamar, red Loop, yellow
+  // S. Louisiana, teal W. Dallas). Each step gets a chip in that color with the turn drawn as an arrow,
+  // so you can match the step to the sign at a glance. Colors we haven't recorded yet show gray.
+  const ARROW_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 8h-4.5v10h-5V11H5z"/></svg>`;
+  function chipFor(s) {
+    if (s.seg == null) return ""; // the "go down" and "arrive" steps
+    const special = s.kind === "stairs" ? "Stairs" : s.kind === "elevator" ? "Elevator" : "";
+    const sign = special ? null : signOf(s.seg);
+    const color = /^[a-z]+$/.test(sign?.color || "") ? sign.color : "";
+    const label = special || sign?.sign || s.seg;
+    if (!label && !s.turn) return "";
+    const mark = s.turn ? ARROW_SVG : "";
+    return `<span class="sign-chip${color ? ` c-${color}` : ""}${s.turn ? ` t-${s.turn}` : ""}"><span class="mark">${mark}</span>${label ? `<span class="label">${esc(label)}</span>` : ""}</span>`;
+  }
 
   // Turn a list of tunnel points into human steps: one per real turn, name change or stairs.
   function directions(path, fromB, toB, dest) {
@@ -275,14 +289,16 @@
       const prevLeg = legs[i - 1], nextLeg = legs[i + 1];
       const t = prevLeg ? turnOf(prevLeg.lastBrg, leg.firstBrg) : 0;
       const turn = Math.abs(t) < 40 ? "Keep straight" : Math.abs(t) < 125 ? (t > 0 ? "Turn right" : "Turn left") : (t > 0 ? "Make a sharp right" : "Make a sharp left");
+      const turnKey = !prevLeg ? "" : Math.abs(t) < 40 ? "straight" : Math.abs(t) < 125 ? (t > 0 ? "right" : "left") : (t > 0 ? "sharp-right" : "sharp-left");
       const here = whereIs(leg.start)?.name, ahead = whereIs(leg.end)?.name;
       if (here) passed.add(here);
       const toward = ahead && !passed.has(ahead) ? ` toward ${ahead}` : "";
-      let text;
+      let text, seg = leg.name; // seg: the tunnel whose signs this step follows (for the colored chip)
       if (!prevLeg) {
         // At the bottom of the escalator the signs list where each hallway goes. If the first
         // stretch is short, point to the tunnel you're about to switch onto.
         const target = nextLeg && nextLeg.name && nextLeg.name !== leg.name && leg.len < 60 ? nextLeg.name : leg.name;
+        seg = target;
         text = target ? `Follow ${followPhrase(target)}${toward}.` : `Walk away from the lobby${toward}.`;
       } else if (leg.kind === "stairs") text = `${turn} and take the stairs${toward}.`;
       else if (leg.kind === "elevator") text = `${turn} and take the elevator.`;
@@ -291,7 +307,7 @@
       const where = landmarkOf(leg.start);
       const metaBits = [`Walk ${fmtFeet(leg.len)}`];
       if (where) metaBits.push(where);
-      steps.push({ node: leg.start, brg: leg.firstBrg, kind: leg.kind, text, meta: metaBits.join(" · "), verified: leg.verified, len: leg.len });
+      steps.push({ node: leg.start, brg: leg.firstBrg, kind: leg.kind, text, meta: metaBits.join(" · "), verified: leg.verified, len: leg.len, seg: seg || "", turn: turnKey });
     });
     const place = dest && dest.type === "place" ? allPlaces().find((p) => p.name === dest.label && p.building === toB.name) : null;
     steps.push({
@@ -499,6 +515,7 @@
     const stepPos = steps.map((s) => { const k = path.indexOf(String(s.node), from); if (k >= 0) from = k; return cum[Math.max(k, 0)]; });
     state.route = { steps, toB, total, path, coords, cum, cumTotal: cum[cum.length - 1], stepPos };
     state.step = 0;
+    speech.last = -1; // a new route reads from its first step
   }
 
   function showResult(steps, total) {
@@ -523,7 +540,7 @@
       return `<div class="place${p.name === destLabel ? " dest" : ""}"${i >= SHOW ? " hidden" : ""}><span>${esc(p.name)}${tags}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
     }).join("")}${here.length > SHOW ? `<button class="link more" data-more>Show all ${here.length} places</button>` : ""}</div>` : "";
     $("steps").innerHTML = steps.map((s, i) => `<li data-i="${i}">
-      <div><p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p></div></li>`).join("");
+      <div>${chipFor(s)}<p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p></div></li>`).join("");
     $("sheet").classList.add("tall");
     renderOutside();
     $("shareRoute").hidden = !steps.length;
@@ -550,9 +567,39 @@
     $("walkCount").textContent = `Step ${i + 1} of ${steps.length}`;
     $("walkCard").innerHTML = `<div class="card">
       <div class="photo" ${photo ? `style="background-image:url('${photo}')"` : ""}>${photo ? "" : "No photo of this turn yet.<br>Look for the building name signs."}</div>
-      <div class="body"><p class="big">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p>${surveyBtns}</div></div>`;
+      <div class="body">${chipFor(s)}<p class="big">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p>${surveyBtns}</div></div>`;
     $("prevStep").disabled = i === 0;
     $("nextStep").textContent = i === steps.length - 1 ? "Done ✓" : "I'm here →";
+    if (i !== speech.last) speakStep(i);
+  }
+
+  // ---------------------------------------------------------------- spoken steps
+  // W3C wayfinding guidance: give each instruction as text and audio, so you can keep your eyes on
+  // the signs. Off until you turn it on; the choice is remembered.
+  const speech = { on: localStorage.getItem("speak") === "1", last: -1, ok: "speechSynthesis" in window && "SpeechSynthesisUtterance" in window };
+  const DIRS = { N: "North", S: "South", E: "East", W: "West" };
+  const forSpeech = (text) => text
+    .replace(/\b([NSEW])\. (?=[A-Z])/g, (_, d) => `${DIRS[d]} `) // "S. Louisiana" → "South Louisiana"
+    .replace(/(\d) ft\b/g, "$1 feet");
+  function speakStep(i) {
+    speech.last = i;
+    const s = state.route?.steps[i];
+    if (!speech.on || !speech.ok || !s) return;
+    const u = new SpeechSynthesisUtterance(forSpeech(`${s.text}${s.len ? ` Walk about ${fmtFeet(s.len)}.` : ""}`));
+    u.lang = "en-US";
+    speech.utt = u; // keep a reference: Safari can drop an utterance that gets garbage-collected
+    const synth = window.speechSynthesis;
+    // Cut off the previous step instead of queueing behind it. Chrome can drop a speak() made in
+    // the same tick as cancel(), hence the short wait.
+    if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(() => synth.speak(u), 60); }
+    else synth.speak(u);
+  }
+  function stopSpeech() { if (speech.ok) window.speechSynthesis.cancel(); }
+  function renderSpeakToggle() {
+    const b = $("speakToggle");
+    b.hidden = !speech.ok;
+    b.setAttribute("aria-pressed", String(speech.on));
+    b.textContent = speech.on ? "🔊 Read aloud: on" : "🔈 Read aloud";
   }
 
   // ---------------------------------------------------------------- live "you are here" (walk mode)
@@ -599,6 +646,7 @@
     live.layer = null;
     $("liveStatus").hidden = true;
     $("reroute").hidden = true;
+    stopSpeech();
   }
   function onFix(pos) {
     if (!state.route || ($("walk").hidden && $("result").hidden)) return;
@@ -633,7 +681,7 @@
     if (reached !== state.step) {
       state.step = reached;
       if (!$("walk").hidden) renderWalk();
-      else { focusStep(reached); $("steps").children[reached]?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+      else { focusStep(reached); $("steps").children[reached]?.scrollIntoView({ block: "nearest", behavior: "smooth" }); speakStep(reached); }
       toast(`Step ${reached + 1}: ${steps[reached].text}`, 2500);
     }
     map.panTo(p, { animate: true }); // keep the dot in view while it's trustworthy
@@ -853,6 +901,15 @@
     $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) focusStep(+li.dataset.i); });
     $("startWalk").addEventListener("click", () => { $("result").hidden = true; $("walk").hidden = false; renderWalk(); startLive(); });
     $("exitWalk").addEventListener("click", () => { $("walk").hidden = true; $("result").hidden = false; focusStep(state.step); });
+    renderSpeakToggle();
+    $("speakToggle").addEventListener("click", () => {
+      speech.on = !speech.on;
+      localStorage.setItem("speak", speech.on ? "1" : "0");
+      renderSpeakToggle();
+      // Speaking right away, inside the tap, also unlocks speech on iPhone for the steps that follow.
+      if (speech.on) speakStep(state.step);
+      else stopSpeech();
+    });
     $("rerouteBtn").addEventListener("click", rerouteFromHere);
     $("shareRoute").addEventListener("click", openShare);
     $("shareNative").addEventListener("click", () => {

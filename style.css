@@ -126,7 +126,35 @@ textarea { resize: vertical; }
 .live.fuzzy { color: var(--muted); }
 .live.warn { color: var(--warn); }
 #reroute { justify-content: space-between; margin-bottom: 8px; }
-.walk-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.walk-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.walk-head .row { gap: 6px; }
+#speakToggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+/* Sign chips: each tunnel's arrow color from the real signs (data/signs.json), with the turn as an
+   arrow. The step text also names the color, so the chip is never the only cue. */
+.sign-chip { --c: #8a94a3; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; margin: 0 0 5px;
+  padding: 3px 11px 3px 3px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line);
+  border-color: color-mix(in srgb, var(--c) 60%, transparent); font-size: 12px; font-weight: 650; line-height: 1.2; }
+.sign-chip .mark { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: #14181f; display: grid; place-items: center; }
+.sign-chip .mark:empty { width: 14px; height: 14px; margin: 4px; } /* first stretch: no turn yet, just the color */
+.sign-chip svg { width: 15px; height: 15px; fill: currentColor; display: block; }
+.sign-chip .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sign-chip.t-right svg { transform: rotate(90deg); }
+.sign-chip.t-left svg { transform: rotate(-90deg); }
+.sign-chip.t-sharp-right svg { transform: rotate(135deg); }
+.sign-chip.t-sharp-left svg { transform: rotate(-135deg); }
+.sign-chip.c-red { --c: #ef5350; }
+.sign-chip.c-blue { --c: #4b8cf0; }
+.sign-chip.c-green { --c: #43c463; }
+.sign-chip.c-yellow { --c: #ffd23f; }
+.sign-chip.c-teal { --c: #26c6c6; }
+.sign-chip.c-orange { --c: #ff9d3d; }
+.sign-chip.c-purple { --c: #b388ff; }
+.sign-chip.c-pink { --c: #ff80b5; }
+.card .sign-chip { font-size: 14px; margin-bottom: 8px; }
+.card .sign-chip .mark { width: 30px; height: 30px; }
+.card .sign-chip .mark:empty { width: 18px; height: 18px; margin: 6px; }
+.card .sign-chip svg { width: 20px; height: 20px; }
 .walk-nav { margin-top: 10px; }
 .survey-row { display: flex; gap: 8px; margin-top: 10px; }
 

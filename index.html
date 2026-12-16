@@ -82,7 +82,10 @@
     <div id="walk" hidden>
       <div class="walk-head">
         <span id="walkCount" class="muted"></span>
-        <button id="exitWalk" class="btn ghost small">List view</button>
+        <div class="row">
+          <button id="speakToggle" class="btn ghost small" aria-pressed="false" hidden>🔈 Read aloud</button>
+          <button id="exitWalk" class="btn ghost small">List view</button>
+        </div>
       </div>
       <div id="walkCard"></div>
       <div class="row walk-nav">

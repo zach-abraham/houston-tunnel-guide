@@ -5,6 +5,7 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 ## Shipped 12/16
 
 - Share a route (link and QR code), Food open near me, and the tunnel-vs-outside time comparison (items 1–3 below).
+- Colored arrow chips and spoken steps (item 4): each step shows a chip in its tunnel's sign color with the turn as an arrow, and **Read aloud** in walk view speaks each step as you reach it.
 
 ## Next: quick wins, no new data needed
 

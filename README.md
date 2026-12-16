@@ -8,6 +8,7 @@ Walking directions through Houston's downtown tunnels that work **without GPS**.
 - "From" building picker, plus **Near me**, which uses GPS while you're still outside.
 - Search for a building or business. Routing finds the shortest tunnel path, prefers flat paths over stairs, and avoids unconfirmed links when it can.
 - Step-by-step directions with distances and landmarks, a list view and a one-step-at-a-time walk view.
+- Each step shows a chip in the arrow color of the tunnel's signs (red Loop, blue Lamar and so on), with the turn drawn as an arrow. **Read aloud** in walk view speaks each step as you reach it.
 - Tunnel hours banner (weekdays 6 AM–6 PM, Central) and open/closed status for businesses with known hours.
 - **Survey mode** (Menu): add a photo of each turn and add businesses as you walk. Photos are shrunk, and their location data is stripped when they're saved.
 - **Report a problem**: reports are saved on the phone and can be exported.
