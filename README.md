@@ -22,9 +22,10 @@ python -m http.server 8642
 
 Then open http://localhost:8642. To test on your phone on the same Wi-Fi, use your PC's address instead of localhost. Offline install needs HTTPS, so test that after you deploy.
 
-## Live site (GitHub Pages)
+## Live site
 
-**https://zach-abraham.github.io/houston-tunnel-guide/**
+- GitHub Pages: **https://zach-abraham.github.io/houston-tunnel-guide/**
+- Cloudflare Pages: **https://houston-tunnel-guide.pages.dev/** (once the repo is connected in the Cloudflare dashboard). `_headers` sets the cache rules and security headers (CSP, nosniff) there.
 
 Every push to `main` republishes the site in about a minute. On an iPhone, open the link in Safari, then tap Share and Add to Home Screen. Open it once with signal so it saves itself for offline use.
 
