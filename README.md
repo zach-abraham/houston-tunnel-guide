@@ -24,8 +24,8 @@ Then open http://localhost:8642. To test on your phone on the same Wi-Fi, use yo
 
 ## Live site
 
-- GitHub Pages: **https://zach-abraham.github.io/houston-tunnel-guide/**
-- Cloudflare Pages: **https://houston-tunnel-guide.pages.dev/** (once the repo is connected in the Cloudflare dashboard). `_headers` sets the cache rules and security headers (CSP, nosniff) there.
+- **Main link (Cloudflare):** https://houston-tunnel-guide.htxautomations.workers.dev/. It runs as a Cloudflare Worker with static assets, connected to this repo. `_headers` sets the cache rules and the security headers (CSP, nosniff, Permissions-Policy).
+- Backup (GitHub Pages): https://zach-abraham.github.io/houston-tunnel-guide/
 
 Every push to `main` republishes the site in about a minute. On an iPhone, open the link in Safari, then tap Share and Add to Home Screen. Open it once with signal so it saves itself for offline use.
 
