@@ -90,6 +90,8 @@ textarea { resize: vertical; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 
+.alt-from { margin: -4px 0 10px; font-size: 13px; color: var(--muted); }
+.chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 600; }
 .btn.wide { width: 100%; margin-top: 8px; }
 .nearby { margin-top: 12px; }
 .nearby h3 { font-size: 13px; color: var(--muted); margin: 0 0 4px; font-weight: 600; }

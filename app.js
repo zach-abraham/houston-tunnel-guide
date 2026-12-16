@@ -177,6 +177,23 @@
     return best;
   }
 
+  function insidePolygon(p, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [yi, xi] = poly[i], [yj, xj] = poly[j];
+      if ((yi > p[0]) !== (yj > p[0]) && p[1] < ((xj - xi) * (p[0] - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  // Tunnel buildings ranked for a street/indoor position: the one you're inside first, then by distance to the outline.
+  function buildingsNear(p) {
+    const usable = new Set(state.tunnelBuildings.map((b) => b.name));
+    return [...(state.tunnelShapes || new Map())]
+      .filter(([name]) => usable.has(name))
+      .map(([name, polys]) => ({ name, inside: polys.some((poly) => insidePolygon(p, poly)), d: Math.min(...polys.map((poly) => metersToPolygon(p, poly))) }))
+      .sort((a, b) => b.inside - a.inside || a.d - b.d);
+  }
+
   // What you'll see around a tunnel point: the building above you, a known landmark you pass
   // (signs.json), or the closest building we have tunnel points under.
   const placeCache = new Map();
@@ -773,7 +790,15 @@
 
   // ---------------------------------------------------------------- wiring
   function wire() {
-    $("from").addEventListener("change", (e) => setFrom(e.target.value));
+    $("from").addEventListener("change", (e) => { setFrom(e.target.value); $("altFrom").hidden = true; });
+    $("altFrom").addEventListener("click", (e) => {
+      const name = e.target.closest("[data-alt]")?.dataset.alt;
+      if (!name) return;
+      setFrom(name);
+      $("altFrom").hidden = true;
+      if (!$("nearby").hidden) foodNearMe(); // refresh walk times from the corrected building
+      toast(`Starting from ${name}.`);
+    });
     $("to").addEventListener("input", () => { state.to = null; updateGo(); renderSuggest(); });
     $("to").addEventListener("focus", () => { if (!state.to) renderSuggest(); });
     $("suggest").addEventListener("click", (e) => {
@@ -798,11 +823,22 @@
           L.circleMarker(me, { radius: 7, color: "#fff", weight: 2, fillColor: "#2f8cff", fillOpacity: 1 }),
         ]).addTo(map);
         map.setView(me, Math.max(map.getZoom(), 17));
-        const best = state.tunnelBuildings.map((b) => ({ b, d: meters(me, P(String(b.entry))) })).sort((x, y) => x.d - y.d)[0];
-        if (!best || best.d > 1500) { toast(`You don't seem to be downtown (±${acc} m). Pick your building from the list.`); return; }
-        setFrom(best.b.name);
-        toast(`Closest: ${best.b.name} (location accurate to about ±${Math.round(acc * 3.281)} ft). Change it if that's wrong.`, 6000);
-        console.info("location test", { acc, building: best.b.name });
+        // Field test 12/16: sitting in 1000 Main, this picked McKinney Place, because it compared you to
+        // each building's tunnel entrance point. Now it checks which building outline you're inside,
+        // then the nearest outline, and offers the runner-up when the two are within the GPS margin.
+        const cands = buildingsNear(me);
+        const best = cands[0];
+        if (!best || (!best.inside && best.d > 300)) { toast(`You don't seem to be downtown (±${acc} m). Pick your building from the list.`); return; }
+        setFrom(best.name);
+        const bestD = best.inside ? 0 : best.d, alt = cands[1];
+        // Indoors the phone's own margin is often too optimistic, so be generous: if the dot isn't
+        // inside any building, or the next building is within ~2× the margin, offer it.
+        const close = alt && (!best.inside || alt.d - bestD <= Math.max(acc * 2, 25));
+        $("altFrom").innerHTML = close ? `Not right? <button class="chip" data-alt="${esc(alt.name)}">${esc(alt.name)}</button>` : "";
+        $("altFrom").hidden = !close;
+        const ft = Math.round(acc * 3.281);
+        toast(best.inside ? `You're in ${best.name} (±${ft} ft).` : `Closest: ${best.name} (±${ft} ft). Change it if that's wrong.`, 5000);
+        console.info("location test", { acc, building: best.name, inside: best.inside, runnerUp: alt?.name });
       }, () => toast("Couldn't get your location. Pick your building from the list."), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
     });
     $("clearRoute").addEventListener("click", () => {
@@ -897,6 +933,14 @@
       const rename = state.signs.buildingNames || {};
       for (const b of d.buildings) if (b.name && rename[b.name]) b.name = rename[b.name];
       for (const b of d.tunnelBuildings) if (rename[b.name]) b.name = rename[b.name];
+      // Outlines of the tunnel buildings, by name (a tower can have several outlines in OSM).
+      state.tunnelShapes = new Map();
+      const tbNames = new Set(d.tunnelBuildings.map((b) => b.name));
+      for (const b of d.buildings) {
+        if (!b.tunnel || !b.name || !tbNames.has(b.name)) continue;
+        if (!state.tunnelShapes.has(b.name)) state.tunnelShapes.set(b.name, []);
+        state.tunnelShapes.get(b.name).push(b.poly);
+      }
       state.landmarks = (state.signs.landmarks || [])
         .map((l) => ({ name: l.name, nodes: l.nodes?.map(String), poly: d.buildings.find((b) => b.id === l.id)?.poly }))
         .filter((l) => l.poly || l.nodes);

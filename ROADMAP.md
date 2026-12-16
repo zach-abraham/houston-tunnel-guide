@@ -2,6 +2,10 @@
 
 Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (Toronto Path, Skyway.run and SkyMap in Minneapolis, HallWiz), and the W3C's cognitive-accessibility wayfinding guidance.
 
+## Shipped 12/16
+
+- Share a route (link and QR code), Food open near me, and the tunnel-vs-outside time comparison (items 1–3 below).
+
 ## Next: quick wins, no new data needed
 
 1. **Share a route.** A link or QR code that opens the same route on someone else's phone. On walk 1, two strangers asked for directions to Chick-fil-A, and this turns that moment into a new user.
