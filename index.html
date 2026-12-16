@@ -37,7 +37,7 @@
         <span>From</span>
         <div class="row">
           <select id="from" aria-label="Start building"></select>
-          <button id="nearMe" class="btn ghost" title="Pick the closest tunnel building using GPS (works best outside, before you go down)">Near me</button>
+          <button id="nearMe" class="btn ghost" title="Find which tunnel building you're in using your phone's location">📍 Locate me</button>
         </div>
       </label>
       <p id="altFrom" class="alt-from" hidden></p>
@@ -49,7 +49,12 @@
         </div>
       </div>
       <button id="go" class="btn primary" disabled>Get directions</button>
-      <button id="foodNear" class="btn ghost wide">🍔 Food open near me</button>
+      <div id="cats" class="cats" role="group" aria-label="Browse places near you">
+        <button class="chip cat" data-cat="Food" aria-pressed="false">🍔 Food</button>
+        <button class="chip cat" data-cat="Coffee" aria-pressed="false">☕ Coffee</button>
+        <button class="chip cat" data-cat="Shop" aria-pressed="false">🛍️ Shops</button>
+        <button class="chip cat" data-cat="Service" aria-pressed="false">✂️ Services</button>
+      </div>
       <div id="nearby" class="nearby" hidden></div>
     </div>
 

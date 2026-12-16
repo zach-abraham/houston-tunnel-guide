@@ -417,6 +417,7 @@
     $("from").value = state.from ? state.from.name : "";
     if (state.from) localStorage.setItem("from", state.from.name);
     updateGo();
+    if (state.nearCat && !$("nearby").hidden) nearbyList(state.nearCat); // walk times from the new start
   }
   function setTo(item) {
     state.to = item;
@@ -632,7 +633,7 @@
   }
   function startLive() {
     if (!navigator.geolocation || live.watch !== null) return;
-    state.layers.me?.remove(); // the one-time "Near me" dot gives way to the live one
+    state.layers.me?.remove(); // the one-time "Locate me" dot gives way to the live one
     live.off = 0;
     liveStatus("Finding your location…", "fuzzy");
     live.watch = navigator.geolocation.watchPosition(onFix,
@@ -803,27 +804,40 @@
     plan();
   }
 
-  // ---------------------------------------------------------------- food open near me
+  // ---------------------------------------------------------------- browse by category, closest first
   // Routes get learned in a few weeks; "what's open and close" is why office workers come back.
-  function foodNearMe() {
+  // Category chips under the search box (the Google Maps pattern) replace the single food button.
+  const CAT_LABEL = { Food: "Food", Coffee: "Coffee", Shop: "Shops", Service: "Services" };
+  const SHOW_NEARBY = 12;
+  function renderCats() {
+    document.querySelectorAll("#cats [data-cat]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === state.nearCat)));
+  }
+  function nearbyList(cat, all = false) {
     const box = $("nearby");
-    if (!state.from) { toast("Pick the building you're in first."); $("from").focus(); return; }
+    if (!state.from) { toast("Pick your building, or tap 📍 Locate me, first."); $("from").focus(); return; }
+    state.nearCat = cat;
+    renderCats();
     const onMap = new Set(state.tunnelBuildings.map((b) => b.name));
-    const items = allPlaces()
-      .filter((p) => ["Food", "Coffee"].includes(p.category) && onMap.has(p.building))
+    const found = allPlaces()
+      .filter((p) => p.category === cat && onMap.has(p.building))
       .map((p) => ({ p, cost: walkCost(p.building), open: isOpen(p.hours) }))
       .filter((x) => x.cost != null && x.open !== false) // hide places we know are closed right now
       // Closest first. (It used to put "open now" first, which put a 10-min Chick-fil-A above a
       // 3-min one only because we knew one's hours. Open/hours is shown as a label instead.)
-      .sort((a, b) => a.cost - b.cost || (b.open === true) - (a.open === true))
-      .slice(0, 12);
+      .sort((a, b) => a.cost - b.cost || (b.open === true) - (a.open === true) || a.p.name.localeCompare(b.p.name));
+    const items = all ? found : found.slice(0, SHOW_NEARBY);
     state.nearby = items;
-    const head = `<h3>Food from ${esc(state.from.name)}${isOpen(CFG.hours) ? "" : " · tunnels are closed now"}</h3>`;
+    // Hours are known for only a few places so far: say so once, instead of "hours?" on every row.
+    const unknown = items.some((x) => x.open == null);
+    const head = `<h3>${esc(CAT_LABEL[cat] || cat)} from ${esc(state.from.name)} · closest first${isOpen(CFG.hours) ? "" : " · tunnels are closed now"}</h3>` +
+      (unknown ? `<p class="muted small">Hours aren't checked for most places yet.</p>` : "");
     box.innerHTML = head + (items.length
-      ? `<ul class="list">${items.map((x, i) => `<li data-i="${i}"><span>${esc(x.p.name)}<small>${esc(walkLabel(x.cost))}${esc(x.p.building)}${x.p.spot ? " " + esc(x.p.spot) : ""}</small></span><span class="${x.open ? "open" : "muted"}">${x.open ? "open now" : "hours?"}</span></li>`).join("")}</ul>`
+      ? `<ul class="list">${items.map((x, i) => `<li data-i="${i}"><span>${esc(x.p.name)}<small>${esc(walkLabel(x.cost))}${esc(x.p.building)}${x.p.spot ? " " + esc(x.p.spot) : ""}</small></span>${x.open ? `<span class="open">open now</span>` : ""}</li>`).join("")}</ul>` +
+        (found.length > items.length ? `<button class="link more" data-all>Show all ${found.length}</button>` : "")
       : `<p class="muted small">Nothing listed near here yet. Add places in survey mode.</p>`);
     box.hidden = false;
   }
+  function closeNearby() { state.nearCat = null; renderCats(); $("nearby").hidden = true; }
 
   // ---------------------------------------------------------------- reports
   async function sendReport() {
@@ -846,7 +860,6 @@
       if (!name) return;
       setFrom(name);
       $("altFrom").hidden = true;
-      if (!$("nearby").hidden) foodNearMe(); // refresh walk times from the corrected building
       toast(`Starting from ${name}.`);
     });
     $("to").addEventListener("input", () => { state.to = null; updateGo(); renderSuggest(); });
@@ -919,18 +932,24 @@
       try { await navigator.clipboard.writeText(state.shareUrl); toast("Link copied."); }
       catch { prompt("Copy this link:", state.shareUrl); }
     });
-    $("foodNear").addEventListener("click", foodNearMe);
+    $("cats").addEventListener("click", (e) => {
+      const cat = e.target.closest("[data-cat]")?.dataset.cat;
+      if (!cat) return;
+      if (cat === state.nearCat && !$("nearby").hidden) closeNearby(); // tap the active chip again to close
+      else nearbyList(cat);
+    });
     $("placesHere").addEventListener("click", (e) => {
       if (!e.target.closest("[data-more]")) return;
       $("placesHere").querySelectorAll(".place[hidden]").forEach((el) => (el.hidden = false));
       e.target.remove();
     });
     $("nearby").addEventListener("click", (e) => {
+      if (e.target.closest("[data-all]")) { nearbyList(state.nearCat, true); return; }
       const li = e.target.closest("li");
       if (!li) return;
       const x = state.nearby[+li.dataset.i];
       setTo({ type: "place", name: x.p.building, label: x.p.name });
-      $("nearby").hidden = true;
+      closeNearby();
       plan();
     });
     // Save battery: stop tracking while the app is in the background, resume when it's back.

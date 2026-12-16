@@ -5,7 +5,8 @@ Walking directions through Houston's downtown tunnels that work **without GPS**.
 ## What's in the pilot
 
 - Offline map of about 4.5 miles of mapped tunnels and 50 tunnel-connected buildings (from OpenStreetMap).
-- "From" building picker, plus **Near me**, which uses GPS while you're still outside.
+- "From" building picker, plus **📍 Locate me**, which uses the phone's location (GPS outside, Wi-Fi underground) to pick the building you're in.
+- Category chips (Food, Coffee, Shops, Services) list places closest first by tunnel walking time from your building.
 - Search for a building or business. Routing finds the shortest tunnel path, prefers flat paths over stairs, and avoids unconfirmed links when it can.
 - Step-by-step directions with distances and landmarks, a list view and a one-step-at-a-time walk view.
 - Each step shows a chip in the arrow color of the tunnel's signs (red Loop, blue Lamar and so on), with the turn drawn as an arrow. **Read aloud** in walk view speaks each step as you reach it.

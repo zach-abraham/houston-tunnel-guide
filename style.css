@@ -92,8 +92,13 @@ textarea { resize: vertical; }
 
 .alt-from { margin: -4px 0 10px; font-size: 13px; color: var(--muted); }
 .chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 600; }
-.btn.wide { width: 100%; margin-top: 8px; }
+/* category chips under the search box; scrolls sideways when more categories are added */
+.cats { display: flex; gap: 8px; overflow-x: auto; margin: 10px -14px 0; padding: 0 14px 2px; scrollbar-width: none; }
+.cats::-webkit-scrollbar { display: none; }
+.chip.cat { flex: none; min-height: 40px; padding: 6px 14px; font-size: 14px; }
+.chip.cat[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .nearby { margin-top: 12px; }
+.nearby h3 + .small { margin: 0 0 6px; }
 .nearby h3 { font-size: 13px; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
 .list { list-style: none; padding: 0; margin: 0; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 4px; border-top: 1px solid var(--line); cursor: pointer; }
