@@ -481,6 +481,7 @@
     let from = 0;
     const stepPos = steps.map((s) => { const k = path.indexOf(String(s.node), from); if (k >= 0) from = k; return cum[Math.max(k, 0)]; });
     state.route = { steps, toB, total, path, coords, cum, cumTotal: cum[cum.length - 1], stepPos };
+    state.step = 0;
   }
 
   function showResult(steps, total) {
@@ -506,6 +507,7 @@
     $("steps").innerHTML = steps.map((s, i) => `<li data-i="${i}">
       <div><p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p></div></li>`).join("");
     $("sheet").classList.add("tall");
+    if (steps.length) startLive(); // show "you are here" as soon as there's a route to follow
   }
 
   function focusStep(i) {
@@ -563,6 +565,7 @@
   }
   function startLive() {
     if (!navigator.geolocation || live.watch !== null) return;
+    state.layers.me?.remove(); // the one-time "Near me" dot gives way to the live one
     live.off = 0;
     liveStatus("Finding your location…", "fuzzy");
     live.watch = navigator.geolocation.watchPosition(onFix,
@@ -578,7 +581,7 @@
     $("reroute").hidden = true;
   }
   function onFix(pos) {
-    if (!state.route || $("walk").hidden) return;
+    if (!state.route || ($("walk").hidden && $("result").hidden)) return;
     const p = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy, ft = Math.round(acc * 3.281);
     live.fix = { p, acc };
     if (!live.layer) live.layer = L.layerGroup().addTo(map);
@@ -609,7 +612,8 @@
     if (r.along >= cumTotal - 15) reached = steps.length - 1;
     if (reached !== state.step) {
       state.step = reached;
-      renderWalk();
+      if (!$("walk").hidden) renderWalk();
+      else { focusStep(reached); $("steps").children[reached]?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
       toast(`Step ${reached + 1}: ${steps[reached].text}`, 2500);
     }
     map.panTo(p, { animate: true }); // keep the dot in view while it's trustworthy
@@ -621,15 +625,14 @@
     const toB = state.route.toB;
     const res = best && shortestPath([best], toB.nodes);
     if (!res) { toast("No tunnel route from here in our map. Head back toward the last building you passed."); return; }
+    const walking = !$("walk").hidden;
     const steps = directions(res.path, { name: whereIs(best)?.name || "", here: true }, toB, state.to);
     setRoute(res.path, steps, toB, steps.reduce((s, x) => s + (x.len || 0), 0));
     showResult(steps, state.route.total);
     state.step = 0;
-    $("result").hidden = true;
-    $("walk").hidden = false;
     live.off = 0;
     $("reroute").hidden = true;
-    renderWalk();
+    if (walking) { $("result").hidden = true; $("walk").hidden = false; renderWalk(); } else focusStep(0);
     toast("New route from where you are.");
   }
 
@@ -728,13 +731,13 @@
       $("sheet").classList.remove("tall");
     });
     $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) focusStep(+li.dataset.i); });
-    $("startWalk").addEventListener("click", () => { state.step = 0; $("result").hidden = true; $("walk").hidden = false; renderWalk(); startLive(); });
-    $("exitWalk").addEventListener("click", () => { stopLive(); $("walk").hidden = true; $("result").hidden = false; });
+    $("startWalk").addEventListener("click", () => { $("result").hidden = true; $("walk").hidden = false; renderWalk(); startLive(); });
+    $("exitWalk").addEventListener("click", () => { $("walk").hidden = true; $("result").hidden = false; focusStep(state.step); });
     $("rerouteBtn").addEventListener("click", rerouteFromHere);
     // Save battery: stop tracking while the app is in the background, resume when it's back.
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { if (live.watch !== null) { stopLive(); live.resume = true; } }
-      else if (live.resume && !$("walk").hidden) { live.resume = false; startLive(); }
+      else if (live.resume && state.route) { live.resume = false; startLive(); }
     });
     $("prevStep").addEventListener("click", () => { if (state.step > 0) { state.step--; renderWalk(); } });
     $("nextStep").addEventListener("click", () => {
