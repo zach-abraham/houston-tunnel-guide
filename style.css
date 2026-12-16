@@ -17,6 +17,7 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); }
+body { height: 100dvh; } /* the real visible height, also in Home Screen (web app) mode */
 body { display: flex; flex-direction: column; overflow: hidden; }
 a { color: var(--accent); }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -25,8 +26,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* top bar */
 .topbar {
   display: flex; align-items: center; gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) 8px calc(env(safe-area-inset-left) + 6px);
   background: var(--panel); border-bottom: 1px solid var(--line); z-index: 1000;
+}
+/* Home Screen app on a wide screen: iOS draws the clock and battery over the top-right corner,
+   so keep that corner empty. */
+@media (display-mode: standalone) and (min-width: 700px) {
+  .topbar { padding-right: calc(env(safe-area-inset-right) + 120px); }
 }
 .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .logo { width: 28px; height: 28px; border-radius: 8px; background:
@@ -37,7 +43,7 @@ h1 { font-size: 17px; margin: 0; line-height: 1.1; }
 .pill { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: var(--panel-2); white-space: nowrap; }
 .pill.open { color: var(--ok); }
 .pill.closed { color: var(--warn); }
-.icon-btn { background: none; border: 0; font-size: 22px; width: 40px; height: 40px; border-radius: 10px; }
+.icon-btn { background: none; border: 0; font-size: 24px; width: 48px; height: 48px; border-radius: 12px; flex: none; touch-action: manipulation; }
 .icon-btn:hover { background: var(--panel-2); }
 
 /* map */
@@ -128,9 +134,10 @@ h1, .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .big { font-size: 17px; }
 }
 @media (min-width: 900px) {
-  body { flex-direction: row; flex-wrap: wrap; }
-  .topbar { width: 100%; }
-  #map { order: 2; height: calc(100% - 60px); }
-  .sheet { order: 1; width: 380px; max-height: none; height: calc(100% - 60px); margin-top: 0; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); }
+  /* side panel + map, filling the whole screen whatever the top bar's height */
+  body { display: grid; grid-template-columns: 380px 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .topbar { grid-column: 1 / -1; grid-row: 1; }
+  #map { grid-column: 2; grid-row: 2; height: auto; min-height: 0; }
+  .sheet { grid-column: 1; grid-row: 2; max-height: none; height: auto; min-height: 0; margin-top: 0; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); }
   .grip { display: none; }
 }
