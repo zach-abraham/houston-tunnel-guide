@@ -1,0 +1,81 @@
+# Every Monday: download the latest OpenStreetMap data, rebuild data/houston.json, and if the map
+# changed, open a pull request with a summary (tools/check_map.py) and the browser-test result.
+# Nothing reaches the live site until the pull request is merged.
+#
+# Repos don't let Actions open pull requests unless a setting allows it (Settings → Actions → General).
+# It's off here on purpose, since the same setting also lets Actions approve them. Instead, this opens
+# an issue with a one-click link to create the pull request.
+# GitHub pauses scheduled runs after 60 days without commits; "Run workflow" restarts it.
+name: Weekly map refresh
+
+on:
+  schedule:
+    - cron: "17 11 * * 1" # Mondays, early morning in Houston
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download from OpenStreetMap and rebuild
+        run: |
+          python tools/fetch_osm.py --refresh
+          python tools/build_data.py
+
+      - name: Compare with the last build
+        id: check
+        run: |
+          set +e
+          python tools/check_map.py > summary.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat summary.md
+
+      - name: Browser tests on the new map
+        id: tests
+        if: steps.check.outputs.status != '0'
+        run: |
+          set +e
+          node tests/run.mjs > tests.log 2>&1
+          code=$?
+          tail -n 40 tests.log
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          { echo; echo "### Browser tests"; echo; if [ "$code" = "0" ]; then echo "All passed: $(grep -o '[0-9]* checks passed' tests.log)."; else echo "**Failed.** See the run log."; fi; } >> summary.md
+
+      - name: Offer the new map
+        if: steps.check.outputs.status != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.check.outputs.status }}
+          TESTS: ${{ steps.tests.outputs.code }}
+        run: |
+          day=$(date -u +%Y-%m-%d)
+          branch="osm-refresh-$day"
+          # bump the service worker so installed phones pick up the new map
+          n=$(grep -oE 'tg-pilot-[0-9]+' sw.js | grep -oE '[0-9]+$')
+          sed -i -E "s/tg-pilot-[0-9]+/tg-pilot-$((n + 1))/" sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/houston.json sw.js
+          git commit -m "Weekly OpenStreetMap refresh ($day)" -m "Map data © OpenStreetMap contributors (ODbL)."
+          git push -f origin "$branch"
+          title="Map refresh $day"
+          if [ "$STATUS" = "2" ] || [ "$TESTS" != "0" ]; then title="$title (needs a look)"; fi
+          if ! gh pr create --base main --head "$branch" --title "$title" --body-file summary.md; then
+            { echo "**[Open the pull request](https://github.com/${{ github.repository }}/compare/main...$branch?expand=1)** to review and merge it."; echo; cat summary.md; } > issue.md
+            gh issue create --title "$title" --body-file issue.md
+          fi

@@ -55,7 +55,7 @@ When the data or app files change, also bump `VERSION` in `sw.js` so installed c
 node tests/run.mjs
 ```
 
-This runs the app in headless Chrome at desktop and phone size, with fake location, speech and clock, and checks directions, voice, categories, trip resume and the update banner. It needs Node 22+ and Chrome or Edge; there's nothing to install. Screenshots land in `tests/out/`.
+This runs the app in headless Chrome at desktop and phone size, with fake location, speech and clock, and checks directions, voice, categories, trip resume and the update banner. It needs Node 22+ and Chrome or Edge; there's nothing to install. Screenshots land in `tests/out/`. GitHub Actions runs it on every push (the "Tests" check).
 
 ## Update the map data
 
@@ -64,6 +64,8 @@ pip install truststore pillow
 python tools/fetch_osm.py --refresh   # download tunnels, buildings and streets from OpenStreetMap
 python tools/build_data.py            # rebuild data/houston.json
 ```
+
+GitHub does this every Monday (`.github/workflows/map-refresh.yml`) and offers any change as a pull request or an issue.
 
 `python tools/check_map.py` then compares the new build with the last commit and lists anything that would break: places whose building dropped out, step photos or landmarks whose tunnel point vanished, sign colors for renamed tunnels. In the app, **Report it** links to a new OpenStreetMap note at the spot you're looking at.
 

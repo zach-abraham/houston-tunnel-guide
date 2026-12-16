@@ -1,0 +1,54 @@
+# On every push and pull request: the browser tests (tests/run.mjs) in headless Chrome, and the sign-in
+# access rules (supabase/) on a real Postgres.
+# A red X on a commit means something broke. Cloudflare still deploys main on its own, so fix it fast
+# (or work on a branch and merge once this passes).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser tests (desktop and phone size)
+        run: node tests/run.mjs
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-screenshots
+          path: tests/out/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  access-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: throwaway # a database that lives for one minute on the runner
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: throwaway
+    steps:
+      - uses: actions/checkout@v4
+      - name: Act as each role and check what's allowed and refused
+        run: |
+          for f in ci-stub schema tests; do psql -v ON_ERROR_STOP=1 -q -f "supabase/$f.sql"; done

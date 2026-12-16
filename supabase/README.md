@@ -2,7 +2,7 @@
 
 Optional, and **off** until `supabaseUrl` and `supabaseAnonKey` are set in `config.js`. Without them the app works as before: reports stay on the phone.
 
-> **Status:** the app side is tested (`node tests/run.mjs account`, against a fake server). `schema.sql` and `tests.sql` haven't been run on a real database yet. Run both before turning this on.
+> **Tested:** GitHub runs `tests.sql` on a real Postgres on every push (`ci-stub.sql` stands in for Supabase's own parts), and `node tests/run.mjs account` checks the app against a fake server.
 
 ## Who can do what
 
