@@ -1168,7 +1168,7 @@
     // Signed in (and Supabase set up): share it with the moderators too.
     const [lat, lng] = lookingAt(), downtown = lat > 29.7 && lat < 29.8 && lng > -95.42 && lng < -95.32;
     const shared = await window.TunnelAccount?.share({ kind: r.type, details: r.text.slice(0, 2000), context: ctx.slice(0, 500), ...(downtown ? { lat, lng } : {}) });
-    if (shared) { toast(tr("reportSent")); return; }
+    if (shared) { toast(tr(shared === "sent" ? "reportSent" : "reportLimit"), 5000); return; }
     if (CFG.reportEmail) {
       location.href = `mailto:${CFG.reportEmail}?subject=${encodeURIComponent("Tunnel Guide: " + r.type)}&body=${encodeURIComponent(`${r.text}\n\n${r.context}`)}`;
     } else {

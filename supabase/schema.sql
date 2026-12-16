@@ -118,6 +118,47 @@ $$;
 create trigger reports_stamp before update on public.reports for each row execute function public.stamp_review();
 create trigger place_updates_stamp before update on public.place_updates for each row execute function public.stamp_review();
 
+-- At most 20 reports and 20 listing updates per person in any 24 hours, so one account can't bury the
+-- moderators. The lock makes simultaneous requests wait their turn instead of all slipping under the limit.
+create function public.limit_per_day()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  recent int;
+begin
+  perform pg_advisory_xact_lock(hashtextextended(tg_table_name::text || new.author::text, 0));
+  execute format('select count(*) from public.%I where author = $1 and created_at > now() - interval ''24 hours''', tg_table_name)
+    into recent using new.author;
+  if recent >= 20 then
+    -- The API turns a PT429 error into HTTP 429 (too many requests), which the app explains.
+    raise exception 'Daily limit reached. Please try again tomorrow.' using errcode = 'PT429';
+  end if;
+  return new;
+end;
+$$;
+create trigger reports_limit before insert on public.reports for each row execute function public.limit_per_day();
+create trigger place_updates_limit before insert on public.place_updates for each row execute function public.limit_per_day();
+
+-- ---------------------------------------------------------------- deleting your own account
+-- Removes the sign-in (and the email address with it). The profile, reports and listing updates go too,
+-- through "on delete cascade". It takes no argument, so it can only ever delete the caller.
+create function public.delete_my_account()
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in.' using errcode = '42501';
+  end if;
+  if public.has_role('admin') then
+    raise exception 'Admins can''t delete themselves. Ask another admin to change your role first.' using errcode = '42501';
+  end if;
+  insert into public.audit_log (actor, action, target) values (auth.uid(), 'account.delete', 'profiles:' || auth.uid()::text);
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
 -- ---------------------------------------------------------------- changing roles (admins only)
 create function public.set_user_role(target uuid, new_role public.app_role)
 returns void
@@ -165,10 +206,13 @@ grant update (status, moderator_note) on public.place_updates to authenticated;
 
 revoke all on function public.has_role(public.app_role[]) from public, anon;
 revoke all on function public.set_user_role(uuid, public.app_role) from public, anon;
+revoke all on function public.delete_my_account() from public, anon;
+revoke all on function public.limit_per_day() from public, anon, authenticated;
 revoke all on function public.handle_new_user() from public, anon, authenticated;
 revoke all on function public.stamp_review() from public, anon, authenticated;
 grant execute on function public.has_role(public.app_role[]) to authenticated;
 grant execute on function public.set_user_role(uuid, public.app_role) to authenticated;
+grant execute on function public.delete_my_account() to authenticated;
 
 -- ---------------------------------------------------------------- row-level security
 alter table public.profiles enable row level security;

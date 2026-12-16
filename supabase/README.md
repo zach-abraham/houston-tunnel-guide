@@ -13,6 +13,7 @@ Optional, and **off** until `supabaseUrl` and `supabaseAnonKey` are set in `conf
 | Read reports | | own | own | all | all |
 | Review reports (status and note only) | | | | ✓ | ✓ |
 | Propose changes to a listing | | | own listings | | |
+| Delete their own account | | ✓ | ✓ | ✓ | after a role change |
 | Link a business to its listings | | | | | ✓ |
 | Change someone's role | | | | | ✓ (not their own) |
 | Read the audit log | | | | | ✓ |
@@ -29,6 +30,9 @@ The app runs on people's phones, so nothing it does can be trusted. Postgres enf
 3. **Row-level security:** policies decide which rows each person can touch.
 4. **No self-promotion:** `role` can't be updated directly by anyone. `set_user_role()` is the only way. It checks that the caller is an admin and refuses to change the caller's own role.
 5. **Audit trail:** the database itself records reviews and role changes made through the app's API. App users can't write to or edit the log.
+
+6. **Limits:** 20 reports per person per day, counted by the database.
+7. **Privacy:** an account is an email address plus the reports sent from it. "Delete my account" erases both.
 
 `tests.sql` acts as each role in turn and checks both what must work and what must be refused.
 
@@ -48,5 +52,3 @@ The app runs on people's phones, so nothing it does can be trusted. Postgres enf
    ```
 
    Promote others the same way for now. The SQL Editor runs as the database owner, so it skips the rules *and* the audit log. `set_user_role()` is the audited route: it needs a signed-in admin, so it's for an admin screen in the app, which isn't built yet.
-
-Before opening this to the public: add a daily limit on reports per person, a short privacy note (accounts store an email address), and a way to delete an account.

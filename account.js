@@ -64,14 +64,15 @@
     if (session) {
       box.innerHTML = `<p>${esc(tr("acctAs", session.email))}${role ? ` · <b>${esc(tr(`role_${role}`))}</b>` : ""}</p>
         <div class="row">${isStaff() ? `<button id="acctReview" class="btn small">${esc(tr("acctReview", queue.length))}</button>` : ""}
-        <button id="acctOut" class="btn ghost small">${esc(tr("acctOut"))}</button></div>`;
+        <button id="acctOut" class="btn ghost small">${esc(tr("acctOut"))}</button></div>
+        ${role === "admin" ? "" : `<button id="acctDelete" class="link">${esc(tr("acctDelete"))}</button>`}`;
     } else if (pendingEmail) {
       box.innerHTML = `<p>${esc(tr("acctCodeHelp", pendingEmail))}</p>
         <div class="row"><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-label="${esc(tr("acctCodeLabel"))}">
         <button id="acctVerify" class="btn small">${esc(tr("acctSignIn"))}</button></div>
         <button id="acctOther" class="link">${esc(tr("acctOther"))}</button>`;
     } else {
-      box.innerHTML = `<p><b>${esc(tr("acctTitle"))}</b><br><span class="muted small">${esc(tr("acctHelp"))}</span></p>
+      box.innerHTML = `<p><b>${esc(tr("acctTitle"))}</b><br><span class="muted small">${esc(tr("acctHelp"))} ${esc(tr("acctPrivacy"))}</span></p>
         <div class="row"><input id="acctEmail" type="email" autocomplete="email" placeholder="${esc(tr("acctEmailPh"))}" aria-label="${esc(tr("acctEmailLabel"))}">
         <button id="acctSend" class="btn small">${esc(tr("acctSend"))}</button></div>`;
     }
@@ -107,6 +108,14 @@
     if (t) call("/auth/v1/logout", { method: "POST", token: t }).catch(() => {});
   }
 
+  async function deleteAccount() {
+    if (!confirm(tr("acctDeleteAsk", session.email))) return;
+    try { await rest("rpc/delete_my_account", { method: "POST", body: {} }); } catch { netError(); return; }
+    keep(null);
+    render();
+    toast(tr("acctDeleted"), 5000);
+  }
+
   // ---------------------------------------------------------------- moderator queue
   function renderQueue() {
     $("reviewList").innerHTML = queue.length ? queue.map((r) => `<article class="rev" data-id="${Number(r.id)}">
@@ -139,6 +148,7 @@
         if (id === "acctVerify") verify();
         if (id === "acctOther") { pendingEmail = ""; render(); }
         if (id === "acctOut") signOut();
+        if (id === "acctDelete") deleteAccount();
         if (id === "acctReview") { await loadQueue().catch(netError); render(); renderQueue(); $("reviewDlg").showModal(); }
       });
       $("account").addEventListener("keydown", (e) => {
@@ -154,11 +164,12 @@
       render();
       if (session) { await loadRole().catch(() => {}); render(); } // quiet when offline: you stay signed in
     },
-    // Share a report if signed in. true = the server has it; false = it's only on this phone.
+    // Share a report if signed in. "sent" = the server has it, "limit" = today's limit is used up,
+    // false = it's only on this phone.
     async share(report) {
       if (!cfg || !enabled() || !session) return false;
-      try { await rest("reports", { method: "POST", body: report, headers: { Prefer: "return=minimal" } }); return true; }
-      catch { return false; }
+      try { await rest("reports", { method: "POST", body: report, headers: { Prefer: "return=minimal" } }); return "sent"; }
+      catch (e) { return e instanceof ApiError && e.status === 429 ? "limit" : false; }
     },
   };
 })();

@@ -16,7 +16,7 @@ create function pg_temp.must_fail(stmt text, label text) returns void language p
 begin
   begin
     execute stmt;
-  exception when insufficient_privilege or check_violation then
+  exception when insufficient_privilege or check_violation or sqlstate 'PT429' then
     raise notice 'ok - % (%)', label, sqlerrm;
     return;
   end;
@@ -56,6 +56,8 @@ select pg_temp.must_fail($$update public.profiles set role = 'admin' where id = 
 select pg_temp.must_fail($$select public.set_user_role('00000000-0000-4000-8000-000000000001', 'admin')$$, 'user calls the role function');
 select pg_temp.must_touch($$select 1 from public.audit_log$$, 0, 'user reads the audit log (no rows)');
 select pg_temp.must_fail($$insert into public.audit_log (action, target) values ('x', 'y')$$, 'user writes to the audit log');
+select pg_temp.must_touch($$insert into public.reports (kind) select 'Other' from generate_series(1, 19)$$, 19, 'user files 20 reports in a day');
+select pg_temp.must_fail($$insert into public.reports (kind) values ('Other')$$, 'user files a 21st report');
 reset role;
 
 -- ---------------------------------------------------------------- a moderator
@@ -76,6 +78,7 @@ select pg_temp.must_touch($$select 1 from public.audit_log where action = 'role.
 select pg_temp.must_fail($$select public.set_user_role('00000000-0000-4000-8000-000000000003', 'user')$$, 'admin demotes themselves');
 select pg_temp.must_fail($$update public.audit_log set action = 'nothing happened'$$, 'admin edits the audit log');
 select pg_temp.must_fail($$delete from public.audit_log$$, 'admin deletes the audit log');
+select pg_temp.must_fail($$select public.delete_my_account()$$, 'the admin deletes their own account');
 select pg_temp.must_touch($$insert into public.place_owners (user_id, place_id) values ('00000000-0000-4000-8000-000000000004', 'cfa-one-allen-center')$$, 1, 'admin links an owner to a listing');
 reset role;
 
@@ -87,12 +90,23 @@ select pg_temp.must_touch($$select 1 from public.reports$$, 0, 'owner sees other
 select pg_temp.must_fail($$insert into public.place_owners (user_id, place_id) values ('00000000-0000-4000-8000-000000000004', 'dir-a1')$$, 'owner claims another listing');
 reset role;
 
+-- ---------------------------------------------------------------- deleting your account
+select pg_temp.act_as('00000000-0000-4000-8000-000000000001');
+select pg_temp.must_touch($$select public.delete_my_account()$$, 1, 'user deletes their account');
+reset role;
+select pg_temp.must_touch($$
+  select 1 from auth.users where id = '00000000-0000-4000-8000-000000000001'
+  union all select 1 from public.profiles where id = '00000000-0000-4000-8000-000000000001'
+  union all select 1 from public.reports where author = '00000000-0000-4000-8000-000000000001'$$, 0, 'their email, profile and reports are gone');
+select pg_temp.must_touch($$select 1 from public.profiles where id::text like '00000000-0000-4000-8000-00000000000_'$$, 3, 'and nobody else is');
+
 -- ---------------------------------------------------------------- signed out
 select set_config('request.jwt.claims', '', true), set_config('role', 'anon', true);
 select pg_temp.must_fail($$select 1 from public.reports$$, 'signed-out visitor reads reports');
 select pg_temp.must_fail($$insert into public.reports (kind) values ('Other')$$, 'signed-out visitor files a report');
 select pg_temp.must_fail($$select 1 from public.profiles$$, 'signed-out visitor reads profiles');
-select pg_temp.must_fail($$select public.set_user_role('00000000-0000-4000-8000-000000000001', 'admin')$$, 'signed-out visitor changes a role');
+select pg_temp.must_fail($$select public.set_user_role('00000000-0000-4000-8000-000000000002', 'admin')$$, 'signed-out visitor changes a role');
+select pg_temp.must_fail($$select public.delete_my_account()$$, 'signed-out visitor deletes an account');
 reset role;
 
 select 'all access checks passed' as result;

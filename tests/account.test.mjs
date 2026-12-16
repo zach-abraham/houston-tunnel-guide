@@ -25,7 +25,8 @@ function fakeSupabase() {
       if (!email) return send(401, {});
       const role = people[email].role;
       if (u.pathname === "/rest/v1/profiles") return send(200, [{ role }]);
-      if (u.pathname === "/rest/v1/reports" && req.method === "POST") return send(201);
+      if (u.pathname === "/rest/v1/rpc/delete_my_account") return send(204);
+      if (u.pathname === "/rest/v1/reports" && req.method === "POST") return db.limit ? send(429, {}) : send(201);
       if (u.pathname === "/rest/v1/reports" && req.method === "GET") return send(200, role === "moderator" ? db.reports.filter((r) => r.status === "new") : []);
       if (u.pathname === "/rest/v1/reports" && req.method === "PATCH") {
         const r = !db.refuse && role === "moderator" && db.reports.find((x) => `?id=eq.${x.id}&select=id` === u.search);
@@ -62,6 +63,7 @@ export default async function (t) {
     await t.goto();
     await t.click("#menuBtn");
     t.ok(await t.visible("#acctEmail"), "set up: the menu offers sign-in");
+    t.ok(/We store your email address and the reports you send/.test(await t.text("#account")), "and says what it stores before you sign in");
     await t.shot("mobile-signin");
     await report("signed out");
     t.ok(/saved on this phone/.test(await toast()) && !last("/rest/v1/reports"), "signed out: reports still stay on the phone");
@@ -87,6 +89,10 @@ export default async function (t) {
     await report("no signal");
     t.ok(/saved on this phone/.test(await toast()), "server down: falls back to the phone");
     db.down = false;
+    db.limit = true;
+    await report("number 21");
+    t.ok(/today's limit/.test(await toast()), "over the daily limit: says so, and keeps it on the phone");
+    db.limit = false;
     await t.click("#exitWalk"); await t.click("#clearRoute");
 
     // an expired token refreshes by itself, once, and you stay signed in
@@ -96,8 +102,18 @@ export default async function (t) {
     await t.click("#acctOut"); await t.sleep(200);
     t.ok(last("/auth/v1/logout") && (await t.eval(`!localStorage.getItem("account") && !!document.getElementById("acctEmail")`)), "sign out clears the phone and tells the server");
 
-    // moderator
+    // deleting your account: asks first, then signs out
     await t.click("#menuBtn");
+    await signIn("member@example.test");
+    await t.shot("mobile-signed-in");
+    await t.eval(`window.confirm = (m) => { window.__asked = m; return false; }`);
+    await t.click("#acctDelete"); await t.sleep(200);
+    t.ok(/can't be undone/.test(await t.eval(`window.__asked`)) && !last("/rest/v1/rpc/delete_my_account"), "Delete my account asks first, and Cancel keeps it");
+    await t.eval(`window.confirm = () => true`);
+    await t.click("#acctDelete"); await t.sleep(400);
+    t.ok(last("/rest/v1/rpc/delete_my_account").email === "member@example.test" && /are deleted/.test(await toast()) && (await t.eval(`!localStorage.getItem("account") && !!document.getElementById("acctEmail")`)), "confirming deletes the account and signs out");
+
+    // moderator
     await signIn("mod@example.test");
     t.ok(/Moderator/.test(await t.text("#account")) && (await t.text("#acctReview")) === "Review reports (2)", "a moderator sees the queue size");
     await t.click("#acctReview"); await t.sleep(400);
