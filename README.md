@@ -1,0 +1,76 @@
+# Tunnel Guide (pilot)
+
+Walking directions through Houston's downtown tunnels that work **without GPS**. You pick the building you're in, the app finds the route over the tunnel network, and you follow step cards ("Turn left onto the Tunnel Loop · near Commerce Towers"), tapping **I'm here** at each turn. Everything is stored on the phone, so it works underground with no signal.
+
+## What's in the pilot
+
+- Offline map of about 4.5 miles of mapped tunnels and 50 tunnel-connected buildings (from OpenStreetMap).
+- "From" building picker, plus **Near me**, which uses GPS while you're still outside.
+- Search for a building or business. Routing finds the shortest tunnel path, prefers flat paths over stairs, and avoids unconfirmed links when it can.
+- Step-by-step directions with distances and landmarks, a list view and a one-step-at-a-time walk view.
+- Tunnel hours banner (weekdays 6 AM–6 PM, Central) and open/closed status for businesses with known hours.
+- **Survey mode** (Menu): add a photo of each turn and add businesses as you walk. Photos are shrunk, and their location data is stripped when they're saved.
+- **Report a problem**: reports are saved on the phone and can be exported.
+- Installable to the home screen (PWA) and cached for offline use.
+
+## Run it on your computer
+
+```
+cd pilot
+python -m http.server 8642
+```
+
+Then open http://localhost:8642. To test on your phone on the same Wi-Fi, use your PC's address instead of localhost. Offline install needs HTTPS, so test that after you deploy.
+
+## Live site (GitHub Pages)
+
+**https://zach-abraham.github.io/houston-tunnel-guide/**
+
+Every push to `main` republishes the site in about a minute. On an iPhone, open the link in Safari, then tap Share and Add to Home Screen. Open it once with signal so it saves itself for offline use.
+
+To publish changes:
+
+```
+git add -A
+git commit -m "Describe the change"
+git push
+```
+
+When the data or app files change, also bump `VERSION` in `sw.js` so installed copies update.
+
+## Update the map data
+
+```
+pip install truststore pillow
+python tools/fetch_osm.py --refresh   # download tunnels, buildings and streets from OpenStreetMap
+python tools/build_data.py            # rebuild data/houston.json
+```
+
+`build_data.py` reports how many miles are mapped and which pieces aren't connected. Dashed lines are joins the script guessed (dead ends within 25 m of another tunnel). Confirm them on a walk. If a tunnel is missing or wrong, fix it in OpenStreetMap: it's free, the whole community benefits, and the next `--refresh` picks it up.
+
+## After a walk
+
+1. On the phone: Menu, then Export, to get `tunnel-survey-DATE.json`.
+2. `python tools/import_survey.py tunnel-survey-DATE.json`. This copies the photos into `photos/`, adds the new places to `data/places.json` and prints any reports.
+3. Bump `VERSION` in `sw.js` so phones pick up the new data.
+
+## First walk plan
+
+Start with the Tunnel Loop and the route from 1000 Main to One Allen Center.
+
+- Weekdays only, before 6 PM. Ask building security if photos are OK, and stop if asked.
+- Photograph each decision point while facing the way you'll walk. Never photograph security desks, badge readers or faces.
+- Add every business you pass, with its hours if posted.
+
+## Data and licenses
+
+- Tunnel, building and street outlines: © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright). Credit is shown on the map. If you publish improved tunnel geometry, share it back to OSM under the same license.
+- Businesses (`data/places.json`) and turn photos are this project's own data. Don't copy Google, Yelp or the Downtown District PDF map.
+- Leaflet 1.9.4 (BSD-2-Clause) is in `vendor/leaflet/`.
+
+## Next steps (from the research report)
+
+- Sign-in for contributors and moderators with Supabase. Use row-level security for user, moderator, admin and business roles, which is the IAM portfolio piece.
+- Shared reports and photos with a moderation queue.
+- Sponsored listings sold directly to businesses with Stripe Payment Links.
+- Per-building hours and closures, and routes that avoid buildings closing soon.

@@ -1,0 +1,600 @@
+/* Tunnel Guide (pilot) — offline walking directions for Houston's downtown tunnels.
+ * No GPS needed: the user picks the building they're in, then follows step cards and taps
+ * "I'm here" at each turn. Map data: © OpenStreetMap contributors (ODbL).
+ */
+(() => {
+  "use strict";
+
+  const CFG = window.TUNNEL_CONFIG;
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    data: null, places: [], photos: {}, surveyPhotos: new Map(), surveyPlaces: [],
+    adj: null, edgeIndex: null, buildingName: new Map(), tunnelBuildings: [],
+    from: null, to: null, route: null, step: 0, survey: false, layers: {},
+  };
+
+  // ---------------------------------------------------------------- small helpers
+  const R = 6371000;
+  const rad = (d) => (d * Math.PI) / 180;
+  function meters(a, b) {
+    const h = Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function bearing(a, b) {
+    const y = Math.sin(rad(b[1] - a[1])) * Math.cos(rad(b[0]));
+    const x = Math.cos(rad(a[0])) * Math.sin(rad(b[0])) - Math.sin(rad(a[0])) * Math.cos(rad(b[0])) * Math.cos(rad(b[1] - a[1]));
+    return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  }
+  const turnOf = (from, to) => ((to - from + 540) % 360) - 180; // + = right, - = left
+  const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+  const SHORT = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  const dirIndex = (b) => Math.round(b / 45) % 8;
+  function fmtFeet(m) {
+    const f = m * 3.281;
+    const r = f < 100 ? Math.max(10, Math.round(f / 10) * 10) : Math.round(f / 50) * 50;
+    return `${r.toLocaleString()} ft`;
+  }
+  const minutes = (m) => Math.max(1, Math.round(m / CFG.walkMetersPerMinute));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let toastTimer;
+  function toast(msg, ms = 3200) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (t.hidden = true), ms);
+  }
+
+  // ---------------------------------------------------------------- hours (Central time)
+  const DAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const DAY_NAME = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const clockFmt = new Intl.DateTimeFormat("en-US", { timeZone: CFG.timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  function nowParts() {
+    const p = Object.fromEntries(clockFmt.formatToParts(new Date()).map((x) => [x.type, x.value]));
+    return { day: DAY[p.weekday], min: (+p.hour % 24) * 60 + +p.minute };
+  }
+  const toMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+  function fmtClock(hhmm) {
+    const [h, m] = hhmm.split(":").map(Number);
+    const hh = ((h + 11) % 12) + 1;
+    return `${hh}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? "PM" : "AM"}`;
+  }
+  function isOpen(h) {
+    if (!h) return null;
+    const n = nowParts();
+    return h.days.includes(n.day) && n.min >= toMin(h.open) && n.min < toMin(h.close);
+  }
+  function nextOpen(h) {
+    const n = nowParts();
+    for (let i = 0; i < 8; i++) {
+      const d = (n.day + i) % 7;
+      if (!h.days.includes(d) || (i === 0 && n.min >= toMin(h.open))) continue;
+      return `${i === 0 ? "today" : i === 1 ? "tomorrow" : DAY_NAME[d]} ${fmtClock(h.open)}`;
+    }
+    return "";
+  }
+  function renderHours() {
+    const h = CFG.hours, el = $("hours");
+    if (isOpen(h)) {
+      const left = toMin(h.close) - nowParts().min;
+      el.textContent = left <= 45 ? `Tunnels close in ${left} min` : `Tunnels open · close ${fmtClock(h.close)}`;
+      el.className = `pill ${left <= 45 ? "closed" : "open"}`;
+    } else {
+      el.textContent = `Tunnels closed · open ${nextOpen(h)}`;
+      el.className = "pill closed";
+    }
+  }
+
+  // ---------------------------------------------------------------- local storage (IndexedDB) for survey + reports
+  const db = (() => {
+    let p;
+    const open = () => (p ??= new Promise((res, rej) => {
+      const r = indexedDB.open("tunnel-guide", 1);
+      r.onupgradeneeded = () => {
+        for (const s of ["photos", "places", "reports"]) r.result.createObjectStore(s, { keyPath: "id" });
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    }));
+    const tx = async (store, mode, fn) => {
+      const d = await open();
+      return new Promise((res, rej) => {
+        const t = d.transaction(store, mode);
+        const out = fn(t.objectStore(store));
+        t.oncomplete = () => res(out && "result" in out ? out.result : undefined);
+        t.onerror = () => rej(t.error);
+      });
+    };
+    return {
+      put: (store, value) => tx(store, "readwrite", (s) => s.put(value)),
+      all: (store) => tx(store, "readonly", (s) => s.getAll()),
+    };
+  })();
+
+  // ---------------------------------------------------------------- data + graph
+  async function loadJSON(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+    return r.json();
+  }
+
+  function buildGraph(d) {
+    const adj = new Map(), edgeIndex = new Map();
+    const add = (a, b, w, info) => {
+      if (!adj.has(a)) adj.set(a, []);
+      adj.get(a).push({ to: b, w });
+      edgeIndex.set(`${a}|${b}`, info);
+    };
+    for (const [a0, b0, len, wi, verified] of d.edges) {
+      const a = String(a0), b = String(b0), way = d.ways[wi];
+      let w = len + (way.kind === "stairs" ? CFG.stairsPenaltyMeters : 0);
+      if (!verified) w += len * 0.5 + 10; // prefer mapped connections over guessed ones
+      const info = { len, way, verified: !!verified };
+      add(a, b, w, info);
+      add(b, a, w, info);
+    }
+    return { adj, edgeIndex };
+  }
+
+  // Dijkstra from every tunnel point under the start building to the nearest point under the destination.
+  function shortestPath(startNodes, endNodes) {
+    const dist = new Map(), prev = new Map(), done = new Set(), goal = new Set(endNodes);
+    const queue = [];
+    for (const n of startNodes) { dist.set(n, 0); queue.push([0, n]); }
+    while (queue.length) {
+      queue.sort((x, y) => x[0] - y[0]);
+      const [du, u] = queue.shift();
+      if (done.has(u)) continue;
+      done.add(u);
+      if (goal.has(u)) {
+        const path = [u];
+        while (prev.has(path[0])) path.unshift(prev.get(path[0]));
+        return { path, cost: du };
+      }
+      for (const { to, w } of state.adj.get(u) || []) {
+        const nd = du + w;
+        if (nd < (dist.get(to) ?? Infinity)) { dist.set(to, nd); prev.set(to, u); queue.push([nd, to]); }
+      }
+    }
+    return null;
+  }
+
+  const P = (n) => state.data.nodes[n];
+  const underOf = (n) => state.buildingName.get(state.data.nodeBuilding[n]) || "";
+  // For turns between buildings: the closest building we know a tunnel point under, within ~40 m.
+  const nearCache = new Map();
+  function landmarkOf(n) {
+    const under = underOf(n);
+    if (under) return `you're under ${under}`;
+    if (!nearCache.has(n)) {
+      let best = "", bd = 40;
+      for (const [m, bid] of Object.entries(state.data.nodeBuilding)) {
+        const d = meters(P(n), P(m));
+        if (d < bd && state.buildingName.get(bid)) { bd = d; best = state.buildingName.get(bid); }
+      }
+      nearCache.set(n, best);
+    }
+    return nearCache.get(n) ? `near ${nearCache.get(n)}` : "";
+  }
+
+  // Turn a list of tunnel points into human steps: one per real turn, name change or stairs.
+  function directions(path, fromB, toB) {
+    const segs = [];
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = path[i], b = path[i + 1], e = state.edgeIndex.get(`${a}|${b}`);
+      segs.push({ a, b, len: e.len, name: e.way.name, kind: e.way.kind, verified: e.verified, brg: bearing(P(a), P(b)) });
+    }
+    let legs = [];
+    for (const s of segs) {
+      const cur = legs[legs.length - 1];
+      if (cur) {
+        const t = turnOf(cur.lastBrg, s.brg);
+        const sameName = !s.name || s.name === cur.name;
+        if (Math.abs(t) < 40 && sameName && s.kind === cur.kind) {
+          cur.len += s.len; cur.lastBrg = s.brg; cur.end = s.b; cur.verified &&= s.verified;
+          continue;
+        }
+      }
+      legs.push({ start: s.a, end: s.b, len: s.len, name: s.name || cur?.name || "", kind: s.kind, firstBrg: s.brg, lastBrg: s.brg, verified: s.verified });
+    }
+    // fold tiny jogs (a few meters) into the next leg so we don't say "turn left, turn right" for a doorway
+    legs = legs.filter((leg, i) => {
+      if (leg.len >= 8 || i === legs.length - 1 || i === 0) return true;
+      legs[i + 1].len += leg.len; legs[i + 1].start = leg.start;
+      return false;
+    });
+
+    const steps = [{
+      node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
+      text: `Go down to the tunnel level in ${fromB.name}.`,
+      meta: "Use the stairs, escalator or elevator in the lobby.",
+    }];
+    legs.forEach((leg, i) => {
+      const prevLeg = legs[i - 1];
+      const t = prevLeg ? turnOf(prevLeg.lastBrg, leg.firstBrg) : 0;
+      const turn = Math.abs(t) < 40 ? "Continue straight" : Math.abs(t) < 125 ? (t > 0 ? "Turn right" : "Turn left") : (t > 0 ? "Make a sharp right" : "Make a sharp left");
+      const named = leg.name ? ` the ${leg.name}` : "";
+      let text;
+      if (!prevLeg) text = `Head ${COMPASS[dirIndex(leg.firstBrg)]}${leg.name ? ` along${named}` : ""}.`;
+      else if (leg.kind === "stairs") text = `${turn} and take the stairs.`;
+      else if (leg.kind === "elevator") text = `${turn} and take the elevator.`;
+      else if (leg.name && leg.name !== prevLeg.name) text = `${turn} onto${named}.`;
+      else text = `${turn}.`;
+      const where = landmarkOf(leg.start);
+      const metaBits = [`Walk ${fmtFeet(leg.len)}`];
+      if (where) metaBits.push(where);
+      steps.push({ node: leg.start, brg: leg.firstBrg, kind: leg.kind, text, meta: metaBits.join(" · "), verified: leg.verified, len: leg.len });
+    });
+    steps.push({
+      node: path[path.length - 1], brg: legs[legs.length - 1]?.lastBrg ?? 0, kind: "arrive",
+      text: `Arrive under ${toB.name}.`,
+      meta: "Take the stairs, escalator or elevator up to the lobby.",
+    });
+    return steps;
+  }
+
+  // ---------------------------------------------------------------- map
+  let map;
+  const PALETTE = ["#ffb547", "#6cc3ff", "#b78cff", "#5fd39a", "#ff7a9c", "#ffd84d", "#4fd1c5", "#ff8a5b", "#9fb3ff", "#c3e88d"];
+  function drawMap(d) {
+    map = L.map("map", { zoomSnap: 0.5, minZoom: 14, maxZoom: 20, preferCanvas: true }).setView([29.7585, -95.3655], 16);
+    map.attributionControl.setPrefix(false);
+    map.attributionControl.addAttribution('<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>');
+
+    const streets = L.layerGroup().addTo(map), labels = L.layerGroup();
+    const seen = new Map();
+    for (const s of d.streets) {
+      L.polyline(s.line, { color: "#26303b", weight: 5, interactive: false }).addTo(streets);
+      const len = s.line.length > 1 ? meters(s.line[0], s.line[s.line.length - 1]) : 0;
+      if (s.name && len > (seen.get(s.name)?.len ?? 60)) seen.set(s.name, { len, s });
+    }
+    for (const [name, { s }] of seen) {
+      const mid = s.line[Math.floor(s.line.length / 2)];
+      L.tooltip({ permanent: true, direction: "center", className: "street-label", interactive: false }).setLatLng(mid).setContent(esc(name)).addTo(labels);
+    }
+
+    const buildings = L.layerGroup().addTo(map);
+    for (const b of d.buildings) {
+      const tunnel = !!b.tunnel;
+      const poly = L.polygon(b.poly, {
+        stroke: true, weight: 0.7, color: tunnel ? "#53637a" : "#262e38",
+        fillColor: tunnel ? "#2a3445" : "#1a2028", fillOpacity: 1, interactive: !!(tunnel && b.name),
+      }).addTo(buildings);
+      if (tunnel && b.name) {
+        poly.bindTooltip(esc(b.name), { className: "bldg-label", sticky: true });
+        poly.on("click", () => buildingPopup(b.name, poly.getBounds().getCenter()));
+      }
+    }
+
+    const tunnels = (state.layers.tunnels = L.layerGroup().addTo(map));
+    const color = new Map();
+    for (const [a, b, , wi, verified] of d.edges) {
+      const w = d.ways[wi];
+      if (!color.has(w.name)) color.set(w.name, w.name ? PALETTE[color.size % PALETTE.length] : "#8a96a8");
+      L.polyline([d.nodes[a], d.nodes[b]], {
+        color: verified ? color.get(w.name) : "#d0d6df", weight: 5, opacity: 0.95,
+        dashArray: verified ? null : "4 6", lineCap: "round", interactive: false,
+      }).addTo(tunnels);
+    }
+
+    const zoomLabels = () => (map.getZoom() >= 17 ? labels.addTo(map) : labels.remove());
+    map.on("zoomend", zoomLabels);
+    zoomLabels();
+    state.layers.route = L.layerGroup().addTo(map);
+    map.fitBounds(L.latLngBounds(Object.values(d.nodes)).pad(0.05));
+  }
+
+  function buildingPopup(name, latlng) {
+    const tb = state.tunnelBuildings.find((b) => b.name === name);
+    if (!tb) return;
+    const html = `<b>${esc(name)}</b><br><div class="row" style="margin-top:6px">
+      <button class="btn small" data-act="from">Start here</button>
+      <button class="btn small" data-act="to">Go here</button></div>`;
+    const pop = L.popup().setLatLng(latlng).setContent(html).openOn(map);
+    pop.getElement().addEventListener("click", (ev) => {
+      const act = ev.target?.dataset?.act;
+      if (!act) return;
+      if (act === "from") setFrom(tb.name); else setTo({ type: "building", name: tb.name, label: tb.name });
+      map.closePopup();
+      if (state.from && state.to) plan();
+    });
+  }
+
+  // ---------------------------------------------------------------- places + photos
+  const allPlaces = () => [...state.places, ...state.surveyPlaces];
+  function placesIn(buildingName) {
+    return allPlaces().filter((p) => p.building === buildingName);
+  }
+  function placeStatus(p) {
+    if (!p.hours) return { cls: "", text: p.hoursText || "hours not checked" };
+    const o = isOpen(p.hours);
+    return o ? { cls: "open", text: `open · closes ${fmtClock(p.hours.close)}` } : { cls: "closed", text: `closed · opens ${nextOpen(p.hours)}` };
+  }
+  function photoFor(step) {
+    const key = `${step.node}:${SHORT[dirIndex(step.brg)]}`;
+    return state.surveyPhotos.get(key) || (state.photos[key] ? `photos/${state.photos[key]}` : null);
+  }
+
+  // ---------------------------------------------------------------- planner UI
+  function fillFrom() {
+    const sel = $("from");
+    const main = state.tunnelBuildings.filter((b) => b.main), other = state.tunnelBuildings.filter((b) => !b.main);
+    sel.innerHTML = `<option value="">Pick the building you're in…</option>` +
+      `<optgroup label="Connected tunnel network">${main.map((b) => `<option>${esc(b.name)}</option>`).join("")}</optgroup>` +
+      (other.length ? `<optgroup label="Separate tunnel pieces (not linked yet)">${other.map((b) => `<option>${esc(b.name)}</option>`).join("")}</optgroup>` : "");
+    const last = localStorage.getItem("from");
+    if (last && state.tunnelBuildings.some((b) => b.name === last)) setFrom(last);
+  }
+  function setFrom(name) {
+    state.from = state.tunnelBuildings.find((b) => b.name === name) || null;
+    $("from").value = state.from ? state.from.name : "";
+    if (state.from) localStorage.setItem("from", state.from.name);
+    updateGo();
+  }
+  function setTo(item) {
+    state.to = item;
+    $("to").value = item ? item.label : "";
+    $("suggest").hidden = true;
+    updateGo();
+  }
+  const updateGo = () => ($("go").disabled = !(state.from && state.to));
+
+  function searchItems(q) {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const match = (s) => words.every((w) => s.toLowerCase().includes(w));
+    const onMap = new Set(state.tunnelBuildings.map((b) => b.name));
+    const places = allPlaces().filter((p) => match(`${p.name} ${p.category} ${p.building}`))
+      .map((p) => ({ type: "place", name: p.building, label: p.name, sub: `${p.category} · ${p.building}${onMap.has(p.building) ? "" : " (not on the map yet)"}`, ok: onMap.has(p.building) }));
+    const blds = state.tunnelBuildings.filter((b) => match(`${b.name} ${b.address}`))
+      .map((b) => ({ type: "building", name: b.name, label: b.name, sub: b.address || "Building", ok: true }));
+    return [...places, ...blds].slice(0, 12);
+  }
+  function renderSuggest() {
+    const list = $("suggest"), items = searchItems($("to").value);
+    state.suggest = items;
+    list.innerHTML = items.map((it, i) => `<li role="option" data-i="${i}" aria-disabled="${!it.ok}">${esc(it.label)}<small>${esc(it.sub)}</small></li>`).join("");
+    list.hidden = !items.length;
+  }
+
+  function plan() {
+    if (!state.from || !state.to) return;
+    const toB = state.tunnelBuildings.find((b) => b.name === state.to.name);
+    if (!toB) { toast("That place isn't on the tunnel map yet."); return; }
+    state.layers.route.clearLayers();
+    $("routeNote").hidden = true;
+    const startNodes = state.from.nodes.map(String), endNodes = toB.nodes.map(String);
+    let steps, coords, total;
+    if (state.from.name === toB.name) {
+      steps = [{ node: startNodes[0], brg: 0, kind: "arrive", text: `You're already in ${toB.name}.`, meta: "Check the lobby directory or the tunnel level of this building." }];
+      coords = [P(startNodes[0])];
+      total = 0;
+    } else {
+      const res = shortestPath(startNodes, endNodes);
+      if (!res) {
+        const m = meters(P(startNodes[0]), P(endNodes[0]));
+        $("routeNote").textContent = `We don't have a tunnel connection between these two yet. Walking outside is about ${minutes(m * 1.3)} min. If you find a tunnel route, tap "Report it" below.`;
+        $("routeNote").hidden = false;
+        L.polyline([P(startNodes[0]), P(endNodes[0])], { color: "#ffb547", weight: 4, dashArray: "2 8" }).addTo(state.layers.route);
+        showResult([], 0);
+        return;
+      }
+      steps = directions(res.path, state.from, toB);
+      coords = res.path.map(P);
+      total = steps.reduce((s, x) => s + (x.len || 0), 0);
+    }
+    state.layers.tunnels.eachLayer((l) => l.setStyle({ opacity: 0.25 }));
+    L.polyline(coords, { color: "#14181f", weight: 12, opacity: 0.95, lineCap: "round" }).addTo(state.layers.route);
+    L.polyline(coords, { color: "#ffffff", weight: 7, lineCap: "round" }).addTo(state.layers.route);
+    const pin = (cls, ll) => L.marker(ll, { icon: L.divIcon({ className: "", html: `<div class="pin ${cls}"></div>`, iconSize: [16, 16] }), interactive: false }).addTo(state.layers.route);
+    pin("start", coords[0]);
+    pin("", coords[coords.length - 1]);
+    state.hereMarker = pin("here", coords[0]);
+    map.fitBounds(L.latLngBounds(coords).pad(0.25), { maxZoom: 18 });
+    state.route = { steps, toB, total };
+    showResult(steps, total);
+  }
+
+  function showResult(steps, total) {
+    $("planner").hidden = true;
+    $("result").hidden = false;
+    $("walk").hidden = true;
+    $("sumTime").textContent = steps.length ? `${minutes(total)} min` : "No tunnel route";
+    $("sumDist").textContent = steps.length ? fmtFeet(total) : "";
+    $("startWalk").hidden = !steps.length;
+    const unverified = steps.some((s) => s.verified === false);
+    if (unverified) {
+      $("routeNote").textContent = "Part of this route uses a connection we haven't checked in person yet (dashed on the map). If it's blocked, use Report it.";
+      $("routeNote").hidden = false;
+    }
+    const toB = state.route?.toB;
+    const here = toB ? placesIn(toB.name) : [];
+    $("placesHere").innerHTML = here.length ? `<div class="places"><h3>In ${esc(toB.name)}</h3>${here.map((p) => {
+      const st = placeStatus(p);
+      return `<div class="place"><span>${esc(p.name)}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
+    }).join("")}</div>` : "";
+    $("steps").innerHTML = steps.map((s, i) => `<li data-i="${i}">
+      <div><p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p></div></li>`).join("");
+    $("sheet").classList.add("tall");
+  }
+
+  function focusStep(i) {
+    const s = state.route.steps[i];
+    state.step = i;
+    state.hereMarker?.setLatLng(P(s.node));
+    map.panTo(P(s.node), { animate: true });
+    [...$("steps").children].forEach((li, j) => li.classList.toggle("active", j === i));
+  }
+
+  function renderWalk() {
+    const steps = state.route.steps, i = state.step, s = steps[i];
+    focusStep(i);
+    const photo = photoFor(s);
+    const surveyBtns = state.survey ? `<div class="survey-row">
+        <button class="btn ghost small" data-survey="photo">📷 ${photo ? "Replace" : "Add"} photo of this turn</button>
+        <button class="btn ghost small" data-survey="place">＋ Place here</button></div>` : "";
+    $("walkCount").textContent = `Step ${i + 1} of ${steps.length}`;
+    $("walkCard").innerHTML = `<div class="card">
+      <div class="photo" ${photo ? `style="background-image:url('${photo}')"` : ""}>${photo ? "" : "No photo of this turn yet.<br>Look for the building name signs."}</div>
+      <div class="body"><p class="big">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p>${surveyBtns}</div></div>`;
+    $("prevStep").disabled = i === 0;
+    $("nextStep").textContent = i === steps.length - 1 ? "Done ✓" : "I'm here →";
+  }
+
+  // ---------------------------------------------------------------- survey: photos + places captured on the walk
+  async function savePhoto(file) {
+    const s = state.route.steps[state.step];
+    const key = `${s.node}:${SHORT[dirIndex(s.brg)]}`;
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); // re-encoding drops the photo's location metadata
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.8));
+    await db.put("photos", { id: key, node: s.node, facing: SHORT[dirIndex(s.brg)], blob, taken: new Date().toISOString() });
+    state.surveyPhotos.set(key, URL.createObjectURL(blob));
+    renderWalk();
+    toast("Photo saved on this phone.");
+  }
+  async function savePlace() {
+    const s = state.route.steps[state.step];
+    const building = underOf(s.node) || state.route.toB.name;
+    const p = {
+      id: `survey-${Date.now()}`, name: $("placeName").value.trim(), category: $("placeCat").value,
+      building, node: s.node, hours: null, hoursText: $("placeHours").value.trim() || null,
+      checked: new Date().toISOString().slice(0, 10), source: "survey",
+    };
+    if (!p.name) return;
+    await db.put("places", p);
+    state.surveyPlaces.push(p);
+    toast(`Saved ${p.name} in ${building}.`);
+  }
+  async function exportAll() {
+    const [photos, places, reports] = await Promise.all([db.all("photos"), db.all("places"), db.all("reports")]);
+    const toDataURL = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+    const out = { exported: new Date().toISOString(), places, reports, photos: [] };
+    for (const p of photos) out.photos.push({ id: p.id, node: p.node, facing: p.facing, taken: p.taken, dataURL: await toDataURL(p.blob) });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
+    a.download = `tunnel-survey-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    toast(`Exported ${places.length} places, ${photos.length} photos, ${reports.length} reports.`);
+  }
+
+  // ---------------------------------------------------------------- reports
+  async function sendReport() {
+    const ctx = state.route ? `Route: ${state.from?.name} → ${state.route.toB.name}, step ${state.step + 1} (point ${state.route.steps[state.step]?.node})` : "No route open";
+    const r = { id: `r-${Date.now()}`, type: $("reportType").value, text: $("reportText").value.trim(), context: ctx, at: new Date().toISOString() };
+    await db.put("reports", r);
+    $("reportText").value = "";
+    if (CFG.reportEmail) {
+      location.href = `mailto:${CFG.reportEmail}?subject=${encodeURIComponent("Tunnel Guide: " + r.type)}&body=${encodeURIComponent(`${r.text}\n\n${r.context}`)}`;
+    } else {
+      toast("Thanks — saved on this phone. Export it from the menu.");
+    }
+  }
+
+  // ---------------------------------------------------------------- wiring
+  function wire() {
+    $("from").addEventListener("change", (e) => setFrom(e.target.value));
+    $("to").addEventListener("input", () => { state.to = null; updateGo(); renderSuggest(); });
+    $("to").addEventListener("focus", () => { if (!state.to) renderSuggest(); });
+    $("suggest").addEventListener("click", (e) => {
+      const li = e.target.closest("li");
+      if (!li) return;
+      const it = state.suggest[+li.dataset.i];
+      if (!it.ok) { toast("That building isn't on the tunnel map yet."); return; }
+      setTo(it);
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) $("suggest").hidden = true; });
+    $("go").addEventListener("click", plan);
+    $("nearMe").addEventListener("click", () => {
+      if (!navigator.geolocation) { toast("Location isn't available on this device."); return; }
+      toast("Finding the closest tunnel building… (works best outside)");
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const me = [pos.coords.latitude, pos.coords.longitude];
+        const best = state.tunnelBuildings.map((b) => ({ b, d: meters(me, P(String(b.entry))) })).sort((x, y) => x.d - y.d)[0];
+        if (!best || best.d > 1500) { toast("You don't seem to be downtown. Pick your building from the list."); return; }
+        setFrom(best.b.name);
+        toast(`Closest: ${best.b.name}. GPS can be off by a block, so change it if that's wrong.`, 5000);
+      }, () => toast("Couldn't get your location. Pick your building from the list."), { enableHighAccuracy: true, timeout: 10000 });
+    });
+    $("clearRoute").addEventListener("click", () => {
+      state.route = null; state.layers.route.clearLayers();
+      state.layers.tunnels.eachLayer((l) => l.setStyle({ opacity: 0.95 }));
+      $("result").hidden = true; $("walk").hidden = true; $("planner").hidden = false;
+      $("sheet").classList.remove("tall");
+    });
+    $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) focusStep(+li.dataset.i); });
+    $("startWalk").addEventListener("click", () => { state.step = 0; $("result").hidden = true; $("walk").hidden = false; renderWalk(); });
+    $("exitWalk").addEventListener("click", () => { $("walk").hidden = true; $("result").hidden = false; });
+    $("prevStep").addEventListener("click", () => { if (state.step > 0) { state.step--; renderWalk(); } });
+    $("nextStep").addEventListener("click", () => {
+      if (state.step < state.route.steps.length - 1) { state.step++; renderWalk(); }
+      else { toast(`You made it to ${state.route.toB.name}.`); $("walk").hidden = true; $("result").hidden = false; }
+    });
+    $("walkCard").addEventListener("click", (e) => {
+      const act = e.target.closest("[data-survey]")?.dataset.survey;
+      if (act === "photo") $("photoInput").click();
+      if (act === "place") {
+        const s = state.route.steps[state.step];
+        $("placeWhere").textContent = `Saved at step ${state.step + 1}, under ${underOf(s.node) || state.route.toB.name}.`;
+        $("addPlace").showModal();
+      }
+    });
+    $("photoInput").addEventListener("change", (e) => { const f = e.target.files?.[0]; if (f) savePhoto(f); e.target.value = ""; });
+    $("placeForm").addEventListener("submit", (e) => { if (e.submitter?.value === "save") savePlace(); });
+    $("grip").addEventListener("click", () => $("sheet").classList.toggle("tall"));
+    $("menuBtn").addEventListener("click", () => $("menu").showModal());
+    $("reportBtn").addEventListener("click", () => $("report").showModal());
+    $("reportForm").addEventListener("submit", (e) => { if (e.submitter?.value === "send") sendReport(); });
+    $("surveyMode").checked = state.survey = localStorage.getItem("survey") === "1";
+    $("surveyMode").addEventListener("change", (e) => {
+      state.survey = e.target.checked;
+      localStorage.setItem("survey", state.survey ? "1" : "0");
+      if (!$("walk").hidden) renderWalk();
+    });
+    $("exportData").addEventListener("click", exportAll);
+    let installEvt;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; });
+    $("installHelp").addEventListener("click", () => {
+      if (installEvt) { installEvt.prompt(); return; }
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+      toast(ios ? "In Safari: tap Share, then Add to Home Screen. Open it once with signal so it works offline." : "Use your browser menu: Install app / Add to Home screen.", 6000);
+    });
+  }
+
+  // ---------------------------------------------------------------- start
+  async function main() {
+    renderHours();
+    setInterval(renderHours, 60000);
+    wire();
+    try {
+      const [d, places, photos] = await Promise.all([loadJSON("data/houston.json"), loadJSON("data/places.json"), loadJSON("data/photos.json")]);
+      state.data = d;
+      state.places = places.places || [];
+      state.photos = photos.photos || {};
+      ({ adj: state.adj, edgeIndex: state.edgeIndex } = buildGraph(d));
+      for (const b of d.buildings) if (b.name) state.buildingName.set(b.id, b.name);
+      state.tunnelBuildings = d.tunnelBuildings.map((b) => ({ ...b, nodes: b.nodes.map(String).filter((n) => state.adj.has(n)) })).filter((b) => b.nodes.length);
+      $("buildInfo").textContent = `Map data built ${d.built} · ${state.tunnelBuildings.length} tunnel buildings · ${state.places.length} places.`;
+      drawMap(d);
+      fillFrom();
+    } catch (err) {
+      console.error(err);
+      toast("Couldn't load the map data. Connect once to download it.", 8000);
+    }
+    try {
+      const [photos, places] = await Promise.all([db.all("photos"), db.all("places")]);
+      for (const p of photos) state.surveyPhotos.set(p.id, URL.createObjectURL(p.blob));
+      state.surveyPlaces = places;
+    } catch (err) {
+      console.warn("Survey storage unavailable", err);
+    }
+    if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch((e) => console.warn("SW", e));
+  }
+
+  // expose a tiny hook for automated checks
+  window.__tunnel = { state, plan, setFrom, setTo };
+  main();
+})();

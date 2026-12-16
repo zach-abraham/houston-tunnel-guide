@@ -1,0 +1,20 @@
+// Settings you can change without touching the app code.
+window.TUNNEL_CONFIG = {
+  appName: "Tunnel Guide",
+  city: "Downtown Houston",
+  timeZone: "America/Chicago",
+
+  // Most tunnel segments are open weekdays only. Downtown Houston+ says they close by 6 PM;
+  // individual buildings can differ. Days: 0 = Sunday ... 6 = Saturday.
+  hours: { days: [1, 2, 3, 4, 5], open: "06:00", close: "18:00" },
+
+  // Where "Report a problem" sends reports. Leave empty to keep reports on this device
+  // (you can export them from the menu).
+  reportEmail: "",
+
+  // Walking speed used for time estimates, meters per minute (~3 mph).
+  walkMetersPerMinute: 80,
+
+  // A small penalty so routes avoid stairs when a flat path is about as short.
+  stairsPenaltyMeters: 15,
+};

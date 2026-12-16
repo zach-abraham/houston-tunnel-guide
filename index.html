@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tunnel Guide · Downtown Houston (pilot)</title>
+  <meta name="description" content="Walking directions through Houston's downtown tunnels that work without GPS.">
+  <meta name="theme-color" content="#14181f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>Tunnel Guide</h1>
+        <p class="sub">Downtown Houston · pilot</p>
+      </div>
+    </div>
+    <span id="hours" class="pill" role="status"></span>
+    <button id="menuBtn" class="icon-btn" aria-label="Menu" aria-haspopup="dialog">☰</button>
+  </header>
+
+  <main id="map" aria-label="Map of the downtown tunnels"></main>
+
+  <section id="sheet" class="sheet" aria-label="Directions">
+    <div class="grip" id="grip" aria-hidden="true"></div>
+
+    <div id="planner">
+      <label class="field">
+        <span>From</span>
+        <div class="row">
+          <select id="from" aria-label="Start building"></select>
+          <button id="nearMe" class="btn ghost" title="Pick the closest tunnel building using GPS (works best outside, before you go down)">Near me</button>
+        </div>
+      </label>
+      <div class="field">
+        <span><label for="to">To</label></span>
+        <div class="search-wrap">
+          <input id="to" type="search" placeholder="Building or business (e.g. Chick-fil-A)" autocomplete="off" aria-autocomplete="list" aria-controls="suggest">
+          <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+        </div>
+      </div>
+      <button id="go" class="btn primary" disabled>Get directions</button>
+    </div>
+
+    <div id="result" hidden>
+      <div class="summary">
+        <div>
+          <strong id="sumTime"></strong>
+          <span id="sumDist" class="muted"></span>
+        </div>
+        <div class="row">
+          <button id="startWalk" class="btn primary small">Start</button>
+          <button id="clearRoute" class="btn ghost small">New route</button>
+        </div>
+      </div>
+      <p id="routeNote" class="note" hidden></p>
+      <div id="placesHere"></div>
+      <ol id="steps" class="steps"></ol>
+    </div>
+
+    <div id="walk" hidden>
+      <div class="walk-head">
+        <span id="walkCount" class="muted"></span>
+        <button id="exitWalk" class="btn ghost small">List view</button>
+      </div>
+      <div id="walkCard"></div>
+      <div class="row walk-nav">
+        <button id="prevStep" class="btn ghost">Back</button>
+        <button id="nextStep" class="btn primary">I'm here →</button>
+      </div>
+    </div>
+
+    <button id="reportBtn" class="link">Something wrong? Report it</button>
+  </section>
+
+  <dialog id="menu" aria-label="Menu">
+    <h2>Tunnel Guide (pilot)</h2>
+    <p>Directions through Houston's downtown tunnels that work without GPS: pick the building you're in, then follow the steps and tap <b>I'm here</b> at each turn.</p>
+    <label class="toggle"><input id="surveyMode" type="checkbox"> Survey mode (add photos and places while you walk)</label>
+    <div class="menu-actions">
+      <button id="exportData" class="btn ghost">Export my reports, photos and places</button>
+      <button id="installHelp" class="btn ghost">Add to Home Screen</button>
+    </div>
+    <p class="muted small">Tunnel and building outlines: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL). Most tunnels are open weekdays only and close by about 6 PM; each building sets its own hours. Some connections haven't been checked in person yet and are drawn dashed.</p>
+    <p class="muted small" id="buildInfo"></p>
+    <form method="dialog"><button class="btn primary">Close</button></form>
+  </dialog>
+
+  <dialog id="report" aria-label="Report a problem">
+    <form id="reportForm" method="dialog">
+      <h2>Report a problem</h2>
+      <label class="field"><span>What's wrong?</span>
+        <select id="reportType">
+          <option>A business closed or moved</option>
+          <option>Wrong hours</option>
+          <option>A door or passage is blocked or locked</option>
+          <option>The directions were wrong here</option>
+          <option>Something new to add</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label class="field"><span>Details</span>
+        <textarea id="reportText" rows="3" placeholder="Where, what you saw"></textarea>
+      </label>
+      <p class="muted small">Please don't include photos of people, security desks or badge readers.</p>
+      <div class="row">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button id="sendReport" value="send" class="btn primary">Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="addPlace" aria-label="Add a place">
+    <form id="placeForm" method="dialog">
+      <h2>Add a place here</h2>
+      <label class="field"><span>Name</span><input id="placeName" required></label>
+      <label class="field"><span>Type</span>
+        <select id="placeCat"><option>Food</option><option>Coffee</option><option>Shop</option><option>Service</option><option>Restroom</option><option>Entrance / exit</option><option>Other</option></select>
+      </label>
+      <label class="field"><span>Hours (optional)</span><input id="placeHours" placeholder="e.g. Mon–Fri 6:30–3"></label>
+      <p class="muted small" id="placeWhere"></p>
+      <div class="row">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="save" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

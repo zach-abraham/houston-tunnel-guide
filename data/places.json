@@ -1,0 +1,25 @@
+{
+  "note": "Businesses in the tunnels. 'building' must match a building name in houston.json. 'checked' is the date someone confirmed it in person; null means not yet confirmed on a walk.",
+  "places": [
+    {
+      "id": "cfa-one-allen-center",
+      "name": "Chick-fil-A (Express)",
+      "category": "Food",
+      "building": "One Allen Center",
+      "hours": { "days": [1, 2, 3, 4, 5], "open": "06:30", "close": "16:00" },
+      "note": "Smaller menu; reviewers say the app and coupons aren't accepted here.",
+      "source": "https://www.chick-fil-a.com/locations/tx/one-allen-center",
+      "checked": null
+    },
+    {
+      "id": "cfa-houston-center",
+      "name": "Chick-fil-A",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "hours": null,
+      "note": "Hours not confirmed yet.",
+      "source": "https://www.chick-fil-a.com/locations/tx/houston-center",
+      "checked": null
+    }
+  ]
+}

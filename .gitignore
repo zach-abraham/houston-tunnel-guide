@@ -1,0 +1,6 @@
+# rebuildable or local-only
+__pycache__/
+*.pyc
+data/raw/
+.claude/
+tunnel-survey-*.json
