@@ -498,33 +498,130 @@
   }
   const walkLabel = (c) => (c == null ? "" : c === 0 ? "in this building · " : `${minutes(c)} min walk · `);
 
+  // ---------------------------------------------------------------- search: typos, everyday words, recents
+  // Search used to need exact spelling. Now "chikfila", "starbuks" and "cafe basil" work, everyday words
+  // find the right kind of place ("atm" → the bank and the credit union, "haircut" → barbers and salons),
+  // and tapping the empty box shows where you went recently (Google Maps does the same).
+  const norm = (str) => String(str ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  // Everyday word → words that show up in place names or categories.
+  const WORDS = {
+    lunch: ["food"], eat: ["food"], restaurant: ["food"], hungry: ["food"], dinner: ["food"],
+    breakfast: ["bagel", "kolache", "donut", "taco", "coffee"], cafe: ["coffee", "cafe"], drink: ["coffee", "smoothie", "tea", "boba"],
+    tea: ["tea", "boba"], atm: ["bank", "credit union"], bank: ["bank", "credit union"], cash: ["bank", "credit union"],
+    haircut: ["hair", "barber", "salon"], barber: ["barber"], salon: ["salon", "hair", "beauty"],
+    shoes: ["shoe"], shine: ["shoeshine"], print: ["print", "copy"], printing: ["print", "copy"], copies: ["copy", "print"],
+    dentist: ["dental", "dentistry"], doctor: ["clinic", "chiropractor", "airrosti"], eye: ["eye", "vision"], glasses: ["eye", "vision"],
+    gym: ["fitness"], workout: ["fitness"], laundry: ["cleaners"], gifts: ["gift"], card: ["cards"], jewelry: ["jewel"],
+    newspaper: ["news"], magazine: ["news"], snacks: ["sundries", "newsstand", "newstand"],
+    bbq: ["bbq", "barbeque"], barbecue: ["bbq", "barbeque"], burger: ["burger", "patties"], burgers: ["burger", "patties"],
+    sushi: ["sushi", "poke"], mexican: ["mexican", "taco", "tex mex", "bullritos", "taquiza"], tacos: ["taco", "taquiza"],
+    chinese: ["china", "wok", "asian", "dumpling"], asian: ["asian", "china", "wok", "sushi", "dumpling", "poke"],
+    sandwich: ["deli", "subs", "wich", "potbelly", "jimmy john", "schlotzsky", "subway"], sub: ["subs", "subway", "potbelly", "wich"],
+    salad: ["salata", "salad", "farro", "snap kitchen"], healthy: ["salata", "snap kitchen", "farro", "smoothie", "poke"],
+    dessert: ["cookie", "cupcake"], sweets: ["cookie", "cupcake", "donut"], chicken: ["chicken", "chick fil a"],
+  };
+  const RESTROOM_WORDS = new Set(["restroom", "restrooms", "bathroom", "bathrooms", "toilet", "toilets", "washroom", "washrooms"]);
+  // Optimal-string-alignment distance (Levenshtein plus swapped letters), stopping early past `max`.
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let rowMin = i;
+      for (let j = 1; j <= b.length; j++) {
+        let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+        cur.push(v);
+        rowMin = Math.min(rowMin, v);
+      }
+      if (rowMin > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  // How well one typed word fits: 0 = appears as typed, 0.5 = an everyday word for what the place is
+  // (checked against its own name and category only, so "atm" doesn't match shops in "Bank of America
+  // Center"), 1+ = a typo away, null = no match.
+  function wordScore(w, hay, what, tokens) {
+    if (hay.includes(w)) return 0;
+    if (WORDS[w]?.some((x) => what.includes(x))) return 0.5;
+    if (w.length < 4) return null;
+    const max = w.length >= 7 ? 2 : 1;
+    let best = null;
+    for (const tok of tokens) {
+      const d = Math.min(editDistance(w, tok, max), tok.length > w.length ? editDistance(w, tok.slice(0, w.length), max) : max + 1);
+      if (d <= max && (best == null || d < best)) best = d;
+    }
+    return best == null ? null : 1 + best;
+  }
+  function matchScore(words, what, where, name) {
+    const w0 = norm(what), hay = `${w0} ${norm(where)}`, squeezed = norm(name).replace(/ /g, "");
+    const tokens = [...new Set([...hay.split(" "), squeezed])].filter((x) => x.length >= 3);
+    let total = 0;
+    for (const w of words) {
+      const sc = wordScore(w, `${hay} ${squeezed}`, w0, tokens);
+      if (sc == null) return null;
+      total += sc;
+    }
+    return total;
+  }
+  function placeItem(p) {
+    const onMap = state.tunnelBuildings.some((b) => b.name === p.building);
+    const cost = onMap ? walkCost(p.building) : null;
+    return { type: "place", name: p.building, label: p.name, cost, ok: onMap,
+      sub: `${walkLabel(cost)}${p.category} · ${p.building}${p.spot ? " " + p.spot : ""}${onMap ? "" : " (not on the map yet)"} · ${checkedText(p)}` };
+  }
+  function buildingItem(b) {
+    const cost = walkCost(b.name);
+    return { type: "building", name: b.name, label: b.name, cost, ok: true, sub: `${walkLabel(cost)}${b.address || "Building"}` };
+  }
   function searchItems(q) {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = norm(q).split(" ").filter(Boolean);
     if (!words.length) return [];
-    const match = (s) => words.every((w) => s.toLowerCase().includes(w));
-    const onMap = new Set(state.tunnelBuildings.map((b) => b.name));
-    const rank = (c) => (c == null ? Infinity : c);
-    const places = allPlaces().filter((p) => match(`${p.name} ${p.category} ${p.building}`))
-      .map((p) => {
-        const ok = onMap.has(p.building), cost = ok ? walkCost(p.building) : null;
-        return { type: "place", name: p.building, label: p.name, cost, ok,
-          sub: `${walkLabel(cost)}${p.category} · ${p.building}${p.spot ? " " + p.spot : ""}${ok ? "" : " (not on the map yet)"} · ${checkedText(p)}` };
-      })
-      .sort((a, b) => rank(a.cost) - rank(b.cost));
-    const blds = state.tunnelBuildings.filter((b) => match(`${b.name} ${b.address}`))
-      .map((b) => { const cost = walkCost(b.name); return { type: "building", name: b.name, label: b.name, cost, ok: true, sub: `${walkLabel(cost)}${b.address || "Building"}` }; })
-      .sort((a, b) => rank(a.cost) - rank(b.cost));
-    return [...places, ...blds].slice(0, 12);
+    const rank = (x) => [x.score, x.cost == null ? Infinity : x.cost];
+    const byRank = (a, b) => { const [s1, c1] = rank(a), [s2, c2] = rank(b); return s1 - s2 || c1 - c2; };
+    const places = allPlaces().map((p) => ({ p, score: matchScore(words, `${p.name} ${p.category}`, `${p.building} ${p.spot || ""}`, p.name) }))
+      .filter((x) => x.score != null).map((x) => ({ ...placeItem(x.p), score: x.score })).sort(byRank);
+    const blds = state.tunnelBuildings.map((b) => ({ b, score: matchScore(words, "", `${b.name} ${b.address || ""}`, b.name) }))
+      .filter((x) => x.score != null).map((x) => ({ ...buildingItem(x.b), score: x.score })).sort(byRank);
+    // A building you're naming ("1000 main") comes first, then exact matches (places, then buildings),
+    // then the typo and everyday-word matches.
+    const typed = words.join(" "), named = (x) => norm(x.label).startsWith(typed);
+    const exact = (x) => x.score === 0;
+    return [...blds.filter(named), ...places.filter(exact), ...blds.filter((x) => exact(x) && !named(x)),
+      ...places.filter((x) => !exact(x)), ...blds.filter((x) => !exact(x) && !named(x))].slice(0, 12);
+  }
+  // Recent destinations, newest first (shown when the To box is empty).
+  const recents = () => { try { return JSON.parse(localStorage.getItem("recent") || "[]"); } catch { return []; } };
+  function rememberDest(to) {
+    if (!to) return;
+    const same = (r) => r.type === to.type && r.name === to.name && r.label === to.label;
+    localStorage.setItem("recent", JSON.stringify([{ type: to.type, name: to.name, label: to.label }, ...recents().filter((r) => !same(r))].slice(0, 5)));
+  }
+  function recentItems() {
+    return recents().map((r) => {
+      if (r.type === "place") { const p = allPlaces().find((x) => x.name === r.label && x.building === r.name); return p && placeItem(p); }
+      const b = state.tunnelBuildings.find((x) => x.name === r.name);
+      return b && buildingItem(b);
+    }).filter(Boolean);
   }
   function renderSuggest() {
-    const list = $("suggest"), items = searchItems($("to").value);
+    const list = $("suggest"), q = $("to").value, words = norm(q).split(" ").filter(Boolean);
+    const items = words.length ? searchItems(q) : recentItems();
     state.suggest = items;
-    list.innerHTML = items.map((it, i) => `<li role="option" data-i="${i}" aria-disabled="${!it.ok}">${esc(it.label)}<small>${esc(it.sub)}</small></li>`).join("");
-    list.hidden = !items.length;
+    const notes = [];
+    if (words.some((w) => RESTROOM_WORDS.has(w))) notes.push("Restrooms aren't on the map yet. Most building lobbies have one; ask at the desk.");
+    else if (words.length && !items.length) notes.push("No match. Try a name, a building, or a word like coffee, ATM or haircut.");
+    const head = !words.length && items.length ? `<li class="suggest-head" role="presentation">Recent</li>` : "";
+    list.innerHTML = head + notes.map((n) => `<li class="suggest-note" role="presentation">${esc(n)}</li>`).join("") +
+      items.map((it, i) => `<li role="option" data-i="${i}" aria-disabled="${!it.ok}">${esc(it.label)}<small>${esc(it.sub)}</small></li>`).join("");
+    list.hidden = !items.length && !notes.length;
   }
 
   function plan() {
     if (!state.from || !state.to) return;
+    rememberDest(state.to);
     const toB = state.tunnelBuildings.find((b) => b.name === state.to.name);
     if (!toB) { toast("That place isn't on the tunnel map yet."); return; }
     state.layers.route.clearLayers();
@@ -985,7 +1082,7 @@
     $("to").addEventListener("input", () => { state.to = null; updateGo(); renderSuggest(); });
     $("to").addEventListener("focus", () => { if (!state.to) renderSuggest(); });
     $("suggest").addEventListener("click", (e) => {
-      const li = e.target.closest("li");
+      const li = e.target.closest("li[data-i]");
       if (!li) return;
       const it = state.suggest[+li.dataset.i];
       if (!it.ok) { toast("That building isn't on the tunnel map yet."); return; }
