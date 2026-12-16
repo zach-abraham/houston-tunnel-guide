@@ -474,10 +474,12 @@
   function placesIn(buildingName) {
     return allPlaces().filter((p) => p.building === buildingName);
   }
+  // Posted hours (data/places.json, from each business's page or Downtown Houston+), Central time.
   function placeStatus(p) {
-    if (!p.hours) return { cls: "", text: p.hoursText || "hours not checked" };
-    const o = isOpen(p.hours);
-    return o ? { cls: "open", text: `open · closes ${fmtClock(p.hours.close)}` } : { cls: "closed", text: `closed · opens ${nextOpen(p.hours)}` };
+    if (!p.hours) return { cls: "muted", text: "hours unknown", open: null };
+    if (!isOpen(p.hours)) return { cls: "closed", text: `closed · opens ${nextOpen(p.hours)}`, open: false };
+    const left = toMin(p.hours.close) - nowParts().min;
+    return left <= 30 ? { cls: "soon", text: `closes in ${left} min`, open: true } : { cls: "open", text: `open · closes ${fmtClock(p.hours.close)}`, open: true };
   }
   // Rival-app scan 12/16: stale listings sank the old Houston Tunnels app (its reviews are mostly
   // "this place closed"). Say plainly what someone has checked in person, and when.
@@ -605,7 +607,7 @@
     const onMap = state.tunnelBuildings.some((b) => b.name === p.building);
     const cost = onMap ? walkCost(p.building) : null;
     return { type: "place", name: p.building, label: p.name, cost, ok: onMap,
-      sub: `${walkLabel(cost)}${p.category} · ${p.building}${p.spot ? " " + p.spot : ""}${onMap ? "" : " (not on the map yet)"} · ${checkedText(p)}` };
+      sub: `${walkLabel(cost)}${p.category} · ${p.building}${p.spot ? " " + p.spot : ""}${onMap ? "" : " (not on the map yet)"}${p.hours ? ` · ${placeStatus(p).text}` : ""} · ${checkedText(p)}` };
   }
   function buildingItem(b) {
     const cost = walkCost(b.name);
@@ -993,10 +995,11 @@
   const stayMin = () => { const v = +localStorage.getItem("stay"); return STAYS.includes(v) ? v : 30; };
   function renderTimes() {
     const r = state.route, box = $("backBy");
-    if (!r || !r.steps.length || r.total <= 0) { box.hidden = true; return; }
+    if (!r || !r.steps.length || r.total <= 0) { box.hidden = true; $("destHours").hidden = true; return; }
     const walk = minutes(r.total), stay = stayMin(), h = CFG.hours, n = nowParts();
     const shut = (extra) => isOpen(h) && n.min + extra > toMin(h.close);
     $("sumDist").textContent = `${fmtFeet(r.total)} · arrive ${clockIn(walk)}`;
+    renderDestHours(walk);
     // A re-route starts from where you stood, not from your building, so a round trip doesn't apply.
     if (r.fromNode || !state.from) { box.hidden = true; return; }
     const back = walk * 2 + stay;
@@ -1005,6 +1008,19 @@
       (shut(walk) ? ` · <span class="warn-text">tunnels close at ${esc(fmtClock(h.close))} before you arrive</span>`
         : shut(back) ? ` · <span class="warn-text">tunnels close at ${esc(fmtClock(h.close))}</span>` : "");
     box.hidden = false;
+  }
+
+  // Will the place still be open when you get there? (posted hours)
+  function renderDestHours(walk) {
+    const el = $("destHours"), p = state.to?.type === "place" ? allPlaces().find((x) => x.name === state.to.label && x.building === state.to.name) : null;
+    el.hidden = true;
+    if (!p?.hours) return;
+    const h = p.hours, n = nowParts(), arrive = n.min + walk, today = h.days.includes(n.day);
+    let msg = "";
+    if (!isOpen(h) && !(today && n.min < toMin(h.open) && arrive >= toMin(h.open))) msg = `${p.name} is closed now · opens ${nextOpen(h)}.`;
+    else if (today && arrive >= toMin(h.close)) msg = `${p.name} closes at ${fmtClock(h.close)}, before you'd get there.`;
+    else if (today && toMin(h.close) - arrive <= 20) msg = `${p.name} closes at ${fmtClock(h.close)}, ${toMin(h.close) - arrive} min after you'd arrive.`;
+    if (msg) { el.textContent = msg; el.hidden = false; }
   }
 
   // ---------------------------------------------------------------- share a route (link + QR)
@@ -1082,6 +1098,7 @@
   const SHOW_NEARBY = 12;
   function renderCats() {
     document.querySelectorAll("#cats [data-cat]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === state.nearCat)));
+    $("openNow").setAttribute("aria-pressed", String(!!state.openNow));
   }
   function nearbyList(cat, all = false) {
     const box = $("nearby");
@@ -1089,23 +1106,23 @@
     state.nearCat = cat;
     renderCats();
     const onMap = new Set(state.tunnelBuildings.map((b) => b.name));
-    const found = allPlaces()
+    const inCat = allPlaces()
       .filter((p) => p.category === cat && onMap.has(p.building))
-      .map((p) => ({ p, cost: walkCost(p.building), open: isOpen(p.hours) }))
-      .filter((x) => x.cost != null && x.open !== false) // hide places we know are closed right now
-      // Closest first. (It used to put "open now" first, which put a 10-min Chick-fil-A above a
-      // 3-min one only because we knew one's hours. Open/hours is shown as a label instead.)
-      .sort((a, b) => a.cost - b.cost || (b.open === true) - (a.open === true) || a.p.name.localeCompare(b.p.name));
+      .map((p) => ({ p, cost: walkCost(p.building), st: placeStatus(p) }))
+      .filter((x) => x.cost != null);
+    // Closest first, but places closed right now go to the bottom (dimmed). "Open now" keeps only
+    // places whose posted hours say they're open (the Google Maps filter).
+    const found = inCat.filter((x) => !state.openNow || x.st.open === true)
+      .sort((a, b) => (a.st.open === false) - (b.st.open === false) || a.cost - b.cost || a.p.name.localeCompare(b.p.name));
     const items = all ? found : found.slice(0, SHOW_NEARBY);
     state.nearby = items;
-    // Hours are known for only a few places so far: say so once, instead of "hours?" on every row.
-    const unknown = items.some((x) => x.open == null);
-    const head = `<h3>${esc(CAT_LABEL[cat] || cat)} from ${esc(state.from.name)} · closest first${isOpen(CFG.hours) ? "" : " · tunnels are closed now"}</h3>` +
-      (unknown ? `<p class="muted small">Hours aren't checked for most places yet.</p>` : "");
+    const hidden = inCat.length - found.length;
+    const head = `<h3>${esc(CAT_LABEL[cat] || cat)} from ${esc(state.from.name)} · ${state.openNow ? "open now, " : ""}closest first${isOpen(CFG.hours) ? "" : " · tunnels are closed now"}</h3>` +
+      (state.openNow && hidden ? `<p class="muted small">${hidden} closed or with unknown hours hidden.</p>` : "");
     box.innerHTML = head + (items.length
-      ? `<ul class="list">${items.map((x, i) => `<li data-i="${i}"><span>${esc(x.p.name)}<small>${esc(walkLabel(x.cost))}${esc(x.p.building)}${x.p.spot ? " " + esc(x.p.spot) : ""} · ${checkedSpan(x.p)}</small></span>${x.open ? `<span class="open">open now</span>` : ""}</li>`).join("")}</ul>` +
+      ? `<ul class="list">${items.map((x, i) => `<li data-i="${i}"${x.st.open === false ? ' class="is-closed"' : ""}><span>${esc(x.p.name)}<small>${esc(walkLabel(x.cost))}${esc(x.p.building)}${x.p.spot ? " " + esc(x.p.spot) : ""} · ${checkedSpan(x.p)}</small></span><span class="status ${x.st.cls}">${esc(x.st.text)}</span></li>`).join("")}</ul>` +
         (found.length > items.length ? `<button class="link more" data-all>Show all ${found.length}</button>` : "")
-      : `<p class="muted small">Nothing listed near here yet. Add places in survey mode.</p>`);
+      : `<p class="muted small">${state.openNow ? "Nothing open right now by posted hours." : "Nothing listed near here yet. Add places in survey mode."}</p>`);
     box.hidden = false;
   }
   function closeNearby() { state.nearCat = null; renderCats(); $("nearby").hidden = true; }
@@ -1219,6 +1236,13 @@
       catch { prompt("Copy this link:", state.shareUrl); }
     });
     $("cats").addEventListener("click", (e) => {
+      if (e.target.closest("#openNow")) {
+        state.openNow = !state.openNow;
+        renderCats();
+        if (state.nearCat && !$("nearby").hidden) nearbyList(state.nearCat);
+        else if (state.openNow) nearbyList("Food"); // the usual reason to ask
+        return;
+      }
       const cat = e.target.closest("[data-cat]")?.dataset.cat;
       if (!cat) return;
       if (cat === state.nearCat && !$("nearby").hidden) closeNearby(); // tap the active chip again to close

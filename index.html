@@ -50,6 +50,7 @@
       </div>
       <button id="go" class="btn primary" disabled>Get directions</button>
       <div id="cats" class="cats" role="group" aria-label="Browse places near you">
+        <button id="openNow" class="chip cat open-now" aria-pressed="false">Open now</button>
         <button class="chip cat" data-cat="Food" aria-pressed="false">🍔 Food</button>
         <button class="chip cat" data-cat="Coffee" aria-pressed="false">☕ Coffee</button>
         <button class="chip cat" data-cat="Shop" aria-pressed="false">🛍️ Shops</button>
@@ -81,6 +82,7 @@
         <button id="shareRoute" class="btn ghost small">Share</button>
       </div>
       <p id="backBy" class="backby" hidden></p>
+      <p id="destHours" class="outside warn" hidden></p>
       <p id="routeNote" class="note" hidden></p>
       <div id="placesHere"></div>
       <ol id="steps" class="steps"></ol>

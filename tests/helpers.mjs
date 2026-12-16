@@ -48,3 +48,18 @@ export const pointOffRoute = (t) => t.eval(`(() => {
 
 // Minutes since midnight from "3:12 PM".
 export const clockMin = (s) => { const m = s.match(/(\d{1,2}):(\d{2}) (AM|PM)/); return ((+m[1] % 12) + (m[3] === "PM" ? 12 : 0)) * 60 + +m[2]; };
+
+// Set the fake clock to a weekday (0 = Sun) and Central time ("HH:MM"), then reload.
+export async function clockTo(t, weekday, hhmm) {
+  const [H, M] = hhmm.split(":").map(Number);
+  await t.goto(); // a page must be open before touching sessionStorage
+  await t.eval(`sessionStorage.removeItem("__shift")`);
+  await t.goto();
+  const shift = await t.eval(`(() => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+    const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), now = +p.hour * 60 + +p.minute;
+    return (((${weekday} - day + 7) % 7) * 1440 + (${H * 60 + M} - now)) * 60000;
+  })()`);
+  await t.eval(`sessionStorage.setItem("__shift", "${shift}")`);
+  await t.goto();
+}

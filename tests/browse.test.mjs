@@ -34,8 +34,10 @@ export default async function (t) {
   t.log(L.head, "|", L.note);
   t.ok(!L.hidden && /^Food from 1000 Main · closest first/.test(L.head) && L.pressed.join() === "Food", "Food list opens, chip pressed");
   t.ok(L.rows.length === 12 && /Show all \d+/.test(L.more), `12 shown plus "${L.more}"`);
-  const m = mins(L.rows);
-  t.ok(m.every((x, i) => i === 0 || x >= m[i - 1]), `walk times ascend: ${m.join(",")}`);
+  // closest first among places not closed right now (closed ones sink to the bottom)
+  const closed = await t.eval(`[...document.querySelectorAll("#nearby li")].map((li) => li.classList.contains("is-closed"))`);
+  const m = mins(L.rows).filter((_, i) => !closed[i]);
+  t.ok(m.every((x, i) => i === 0 || x >= m[i - 1]) && closed.every((c, i) => !c || closed.slice(i).every(Boolean)), `walk times ascend, closed last: ${m.join(",")}`);
   t.ok(L.rows.every((r) => /✓ checked|not confirmed/.test(r)), "every row says checked or not confirmed");
   await t.click("#nearby [data-all]");
   L = await list(t);

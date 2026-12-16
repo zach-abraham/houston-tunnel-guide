@@ -1,5 +1,5 @@
 {
-  "note": "Businesses in the tunnels. 'building' must match a building name in houston.json (after signs.json renames). 'checked' is the date someone confirmed it in person; null means not confirmed yet. 'spot' is the number on the tunnel directory sign.",
+  "note": "Businesses in the tunnels. 'building' must match a building name in houston.json (after signs.json renames). 'checked' is the date someone confirmed it in person; null means not confirmed yet. 'spot' is the number on the tunnel directory sign. 'hours' are posted hours from the business's own page or its Downtown Houston+ listing ('hoursSource', seen on 'hoursSeen'); 'hoursPosted' is the text as posted. Posted hours that look wrong are kept in 'hoursPosted' with a 'hoursNote' but not used.",
   "places": [
     {
       "id": "cfa-one-allen-center",
@@ -20,17 +20,31 @@
       },
       "note": "Far end of the One Allen Center food court. Smaller menu; reviewers say the app and coupons aren't accepted here.",
       "source": "https://www.chick-fil-a.com/locations/tx/one-allen-center",
-      "checked": "2026-12-16"
+      "checked": "2026-12-16",
+      "hoursSource": "https://www.chick-fil-a.com/locations/tx/one-allen-center"
     },
     {
       "id": "cfa-houston-center",
       "name": "Chick-fil-A",
       "category": "Food",
       "building": "The Shops at Houston Center",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "15:00"
+      },
       "note": "Hours not confirmed yet.",
       "source": "https://www.chick-fil-a.com/locations/tx/houston-center",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7:00 AM–3:00 PM; Sat–Sun closed",
+      "hoursSource": "https://www.chick-fil-a.com/locations/tx/houston-center",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dir-a1",
@@ -38,9 +52,22 @@
       "category": "Food",
       "building": "Total Plaza",
       "spot": "A-1",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "16:00"
+      },
       "source": "directory-sign-2026-12-16",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7:00 AM–4:00 PM; Sat–Sun closed",
+      "hoursSource": "https://restaurants.subway.com/united-states/tx/houston/1201-louisiana",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dir-a2",
@@ -78,9 +105,12 @@
       "category": "Food",
       "building": "Hyatt Regency Houston",
       "spot": "B-2",
-      "hours": null,
       "source": "directory-sign-2026-12-16",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Open 24 hours, every day (as posted)",
+      "hoursSource": "https://locations.einsteinbros.com/us/tx/houston/1200-louisiana-st",
+      "hoursSeen": "2026-12-16",
+      "hoursNote": "Posted as open 24 hours, every day; the tunnel-level entrance surely isn't."
     },
     {
       "id": "dir-b3",
@@ -138,9 +168,22 @@
       "category": "Food",
       "building": "One Allen Center",
       "spot": "D-3",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "15:00"
+      },
       "source": "directory-sign-2026-12-16",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:00 AM–3:00 PM; Sat–Sun closed",
+      "hoursSource": "https://locations.jimmyjohns.com/tx/houston/sandwiches-2364.html",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dir-d4",
@@ -188,9 +231,22 @@
       "category": "Food",
       "building": "One Allen Center",
       "spot": "D-9",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "08:00",
+        "close": "13:00"
+      },
       "source": "directory-sign-2026-12-16",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thu 8:00 AM–2:00 PM, Fri 8:00 AM–1:00 PM; Sat–Sun closed (closed 12/18 and 12/23/2026 per posted winter schedule)",
+      "hoursSource": "https://www.snapkitchen.com/Stores",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dir-d10",
@@ -228,9 +284,22 @@
       "category": "Food",
       "building": "One Allen Center",
       "spot": "D-14",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:30",
+        "close": "14:00"
+      },
       "source": "directory-sign-2026-12-16",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thu 10:30 AM–2:30 PM, Fri 10:30 AM–2:00 PM; Sat–Sun closed",
+      "hoursSource": "https://www.salata.com/locations/texas/houston/allen-center/",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dir-d15",
@@ -259,9 +328,22 @@
       "building": "Wells Fargo Plaza",
       "address": "1000 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "19:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7AM–7PM",
+      "hoursSource": "https://downtownhouston.org/go/adair-downtown-1",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-airrosti-811-louisiana-st",
@@ -270,9 +352,21 @@
       "building": "811 Louisiana St",
       "address": "811 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "open": "06:30",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thu 6:30AM–4PM",
+      "hoursSource": "https://downtownhouston.org/go/arrosti",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-api-kitchen-southern-food-914-main-st",
@@ -281,9 +375,20 @@
       "building": "Commerce Towers",
       "address": "914 Main St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          2,
+          3,
+          4
+        ],
+        "open": "11:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Tue–Thur 11AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/api-kitchen-southern-food",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-bullritos-919-milam-st",
@@ -292,9 +397,22 @@
       "building": "919 Milam St",
       "address": "919 Milam St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10AM–2:30PM",
+      "hoursSource": "https://downtownhouston.org/go/bullritos-1",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-comerica-bank-811-louisiana-st",
@@ -303,9 +421,22 @@
       "building": "811 Louisiana St",
       "address": "811 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 9AM–4PM",
+      "hoursSource": "https://downtownhouston.org/go/comerica-bank",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-district-7-grill-1001-louisiana-st",
@@ -314,9 +445,22 @@
       "building": "Kinder Morgan Building",
       "address": "1001 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:30",
+        "close": "16:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7:30AM–4:30PM",
+      "hoursSource": "https://downtownhouston.org/go/district-7-grill",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-downtown-houston-dental-910-louisiana-st",
@@ -325,9 +469,21 @@
       "building": "One Shell Plaza",
       "address": "910 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "open": "07:00",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thu 7AM–4PM",
+      "hoursSource": "https://downtownhouston.org/go/downtown-houston-dental",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-first-service-credit-union-910-louisiana-st",
@@ -336,9 +492,22 @@
       "building": "One Shell Plaza",
       "address": "910 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:30",
+        "close": "16:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7:30AM–4:30PM",
+      "hoursSource": "https://downtownhouston.org/go/first-service-credit-union",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-glamours-sundries-815-walker-st",
@@ -347,9 +516,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7AM–5PM",
+      "hoursSource": "https://downtownhouston.org/go/glamours-sundries",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-houston-newstand-914-main-st",
@@ -358,9 +540,22 @@
       "building": "Commerce Towers",
       "address": "914 Main St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:30",
+        "close": "17:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6:30AM–5:30PM",
+      "hoursSource": "https://downtownhouston.org/go/houston-newstand",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-kelsey-seybold-clinic-815-walker-st",
@@ -369,9 +564,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:30",
+        "close": "16:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Clinic Mon–Fri 7:30 AM–4:30 PM; lab Mon–Fri 7:30 AM–3:30 PM",
+      "hoursSource": "https://www.kelsey-seybold.com/find-a-location/downtown-at-esperson-tunnel",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-kim-s-cafe-910-louisiana-st",
@@ -380,9 +588,22 @@
       "building": "One Shell Plaza",
       "address": "910 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:00AM–5PM",
+      "hoursSource": "https://downtownhouston.org/go/kims-cafe",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-kolache-factory-811-louisiana-st",
@@ -391,9 +612,22 @@
       "building": "811 Louisiana St",
       "address": "811 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6:00 AM–2:00 PM",
+      "hoursSource": "https://locations.kolachefactory.com/tx/houston/811-louisiana-st",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-kopi-cowboy-coffee-1000-main-st",
@@ -402,9 +636,20 @@
       "building": "1000 Main",
       "address": "1000 Main St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          2,
+          3,
+          4
+        ],
+        "open": "07:00",
+        "close": "13:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Tuesday–Thursday 7am–1:30pm; Mon, Fri, Sat, Sun closed",
+      "hoursSource": "https://downtownhouston.org/go/kopi-cowboy-coffee",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-luchi-joey-s-914-main-st",
@@ -413,9 +658,22 @@
       "building": "Commerce Towers",
       "address": "914 Main St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:30",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon 6:30AM–2PM, Tue–Fri 6AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/luchi-and-joeys",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-paradise-cards-gifts-910-louisiana-st",
@@ -424,9 +682,22 @@
       "building": "One Shell Plaza",
       "address": "910 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7AM–5PM",
+      "hoursSource": "https://downtownhouston.org/go/paradise-cards-and-gifts",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-pastabilities-815-walker-st",
@@ -435,9 +706,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7AM–2:30PM",
+      "hoursSource": "https://downtownhouston.org/go/pastabilities",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-r-rose-clothier-919-milam-st",
@@ -446,9 +730,22 @@
       "building": "919 Milam St",
       "address": "919 Milam St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 9AM–5PM",
+      "hoursSource": "https://downtownhouston.org/go/rrose-clothier",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-randie-s-barbershop-910-louisiana-st",
@@ -457,9 +754,22 @@
       "building": "One Shell Plaza",
       "address": "910 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:30",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7:30AM–5PM",
+      "hoursSource": "https://downtownhouston.org/go/randies-barbershop",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-smoothie-king-815-walker-st",
@@ -468,9 +778,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thu 7:00 AM–5:00 PM, Fri 7:00 AM–4:00 PM; Sat–Sun closed",
+      "hoursSource": "https://locations.smoothieking.com/ll/us/tx/houston/815-walker-st-suite-t-06/",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-starbucks-1100-louisiana-st",
@@ -479,9 +802,22 @@
       "building": "Enterprise Plaza",
       "address": "1100 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "05:30",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 5:30AM–5PM",
+      "hoursSource": "https://downtownhouston.org/go/starbucks-5",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-tacos-a-go-go-910-louisiana-st",
@@ -490,9 +826,22 @@
       "building": "One Shell Plaza",
       "address": "910 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "15:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Open Monday–Friday from 7 am–3 pm",
+      "hoursSource": "https://www.tacosagogo.com/location/tacos-a-go-go-one-shell-plaza/",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-village-real-pit-barbeque-815-walker-st",
@@ -501,9 +850,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "Downtown Tunnel Loop",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "11:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 11AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/village-real-pit-barbeque",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-el-regio-mexican-grill-1000-main-st",
@@ -512,9 +874,22 @@
       "building": "1000 Main",
       "address": "1000 Main St",
       "tunnel": "W. Walker Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/el-regio-mexican-grill",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-evolutionary-eye-care-1000-main-st",
@@ -523,9 +898,22 @@
       "building": "1000 Main",
       "address": "1000 Main St",
       "tunnel": "W. Walker Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "16:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 9AM–4:30PM",
+      "hoursSource": "https://downtownhouston.org/go/evolutionary-eye-care",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-lucid-private-offices-1000-main-st",
@@ -545,9 +933,22 @@
       "building": "1000 Main",
       "address": "1000 Main St",
       "tunnel": "W. Walker Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Shop hours Mon–Fri 9:00 AM–4:00 PM (delivery 8 AM–4 PM); weekends not listed",
+      "hoursSource": "https://www.potbelly.com/locations/texas/reliant-plaza",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-sultan-pepper-1000-main-st",
@@ -556,9 +957,22 @@
       "building": "1000 Main",
       "address": "1000 Main St",
       "tunnel": "W. Walker Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:30",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:30AM–2:30PM",
+      "hoursSource": "https://downtownhouston.org/go/sultan-pepper",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-wok-and-roll-1000-main-st",
@@ -567,9 +981,22 @@
       "building": "1000 Main",
       "address": "1000 Main St",
       "tunnel": "W. Walker Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:30",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Monday to Friday 10:30am–2:00pm",
+      "hoursSource": "https://downtownhouston.org/go/wok-and-roll-1",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-bodard-express-711-louisiana-st",
@@ -578,9 +1005,22 @@
       "building": "Pennzoil Place",
       "address": "711 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:45",
+        "close": "14:45"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Monday to Friday 10:45 AM to 2:45 PM",
+      "hoursSource": "https://downtownhouston.org/go/bodard-express",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-chick-fil-a-711-louisiana-st",
@@ -589,9 +1029,22 @@
       "building": "Pennzoil Place",
       "address": "711 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:30",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6:30 AM–4:00 PM; Sat–Sun closed",
+      "hoursSource": "https://www.chick-fil-a.com/locations/tx/pennzoil-place",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-michael-s-cookie-jar-711-louisiana-st",
@@ -600,9 +1053,22 @@
       "building": "Pennzoil Place",
       "address": "711 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10 AM–4 PM",
+      "hoursSource": "https://downtownhouston.org/go/michaels-cookie-jar",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-murphy-s-deli-700-louisiana-st",
@@ -611,9 +1077,22 @@
       "building": "TC Energy Center",
       "address": "700 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "13:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Monday–Friday 7am–1:30pm",
+      "hoursSource": "https://downtownhouston.org/go/murphys-deli-4",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-otto-s-600-travis-st",
@@ -622,9 +1101,12 @@
       "building": "JPMorgan Chase Tower",
       "address": "600 Travis St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Sun 6:30 AM–5 PM (as posted)",
+      "hoursSource": "https://downtownhouston.org/go/ottos-1",
+      "hoursSeen": "2026-12-16",
+      "hoursNote": "Posted as 7 days a week, unlikely for a tunnel spot."
     },
     {
       "id": "dh-paradise-gifts-711-louisiana-st",
@@ -633,9 +1115,22 @@
       "building": "Pennzoil Place",
       "address": "711 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:00",
+        "close": "18:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6 AM–6 PM",
+      "hoursSource": "https://downtownhouston.org/go/paradise-gifts-1",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-salata-1200-mckinney-st",
@@ -644,9 +1139,22 @@
       "building": "The Shops at Houston Center",
       "address": "1200 McKinney St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:30",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:30 AM–2:30 PM; Sat–Sun closed",
+      "hoursSource": "https://www.salata.com/locations/texas/houston/houston-center/",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-treebeards-1100-louisiana-st",
@@ -655,9 +1163,22 @@
       "building": "Enterprise Plaza",
       "address": "1100 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "11:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "11 AM–2 PM Monday thru Friday",
+      "hoursSource": "https://treebeards.com/enterprise-plaza",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-tunnel-newstand-700-louisiana-st",
@@ -666,9 +1187,12 @@
       "building": "TC Energy Center",
       "address": "700 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "7 days a week 7am to 9pm (as posted)",
+      "hoursSource": "https://downtownhouston.org/go/tunnel-newstand",
+      "hoursSeen": "2026-12-16",
+      "hoursNote": "Posted as 7 days to 9 PM, unlikely for a weekday-only tunnel shop."
     },
     {
       "id": "dh-uncle-sharkii-poke-bar-htx-711-louisiana-st",
@@ -677,9 +1201,22 @@
       "building": "Pennzoil Place",
       "address": "711 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "15:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thu 10 AM–4 PM, Fri 10 AM–3 PM",
+      "hoursSource": "https://downtownhouston.org/go/uncle-sharkii-poke-bar-htx",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-which-wich-711-louisiana-st",
@@ -688,9 +1225,22 @@
       "building": "Pennzoil Place",
       "address": "711 Louisiana St",
       "tunnel": "N. Louisiana Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7:00 AM–2:30 PM; Sat–Sun closed",
+      "hoursSource": "https://whichwich.com/store/pennzoil-place-tunnel/",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-boomtown-coffee-800-capitol-st",
@@ -699,9 +1249,22 @@
       "building": "Bank of America Tower",
       "address": "800 Capitol St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "08:00",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 8AM–4PM",
+      "hoursSource": "https://downtownhouston.org/go/boomtown-coffee-1",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-brown-bag-deli-600-travis-st",
@@ -710,9 +1273,22 @@
       "building": "JPMorgan Chase Tower",
       "address": "600 Travis St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thu 10 AM–3 PM, Fri 10 AM–2 PM",
+      "hoursSource": "https://downtownhouston.org/go/brown-bag-deli",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-china-ocean-815-walker-st",
@@ -721,9 +1297,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:30",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:30AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/china-ocean",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-cupcake-and-a-smile-815-walker-st",
@@ -732,9 +1321,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/cupcake-and-a-smile",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-downtown-vision-source-815-walker-st",
@@ -743,9 +1345,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "08:30",
+        "close": "16:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 8:30AM–4:30PM",
+      "hoursSource": "https://downtownhouston.org/go/downtown-vision-source",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-farro-800-capitol-st",
@@ -754,9 +1369,21 @@
       "building": "Bank of America Tower",
       "address": "800 Capitol St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "open": "10:30",
+        "close": "18:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thu 10:30 AM–6PM",
+      "hoursSource": "https://downtownhouston.org/go/farro",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-flip-n-patties-800-capitol-st",
@@ -765,9 +1392,23 @@
       "building": "Bank of America Tower",
       "address": "800 Capitol St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "open": "10:00",
+        "close": "20:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Sat 10AM–8PM, Sun 10AM–6PM",
+      "hoursSource": "https://downtownhouston.org/go/flip-n-patties",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-hair-cutters-600-travis-st",
@@ -776,9 +1417,22 @@
       "building": "JPMorgan Chase Tower",
       "address": "600 Travis St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "08:00",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 8 AM–5 PM",
+      "hoursSource": "https://downtownhouston.org/go/hair-cutters",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-hines-600-travis-st",
@@ -798,9 +1452,22 @@
       "building": "Bank of America Tower",
       "address": "800 Capitol St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "08:00",
+        "close": "20:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 8AM–8PM, Sat 11AM–6PM, Sun ?–6PM (opening time missing on listing)",
+      "hoursSource": "https://downtownhouston.org/go/la-taquiza",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-maggie-rita-s-600-travis-st",
@@ -809,9 +1476,22 @@
       "building": "JPMorgan Chase Tower",
       "address": "600 Travis St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:20",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6:20 AM–2:30 PM",
+      "hoursSource": "https://downtownhouston.org/go/maggie-ritas",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-mediterranean-grill-house-808-travis-st",
@@ -820,9 +1500,22 @@
       "building": "Niels Esperson Building",
       "address": "808 Travis St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:30",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:30AM–2:30PM",
+      "hoursSource": "https://downtownhouston.org/go/mediterranean-grill-house",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-midtown-dentistry-808-travis-st",
@@ -831,9 +1524,21 @@
       "building": "Niels Esperson Building",
       "address": "808 Travis St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Tue–Fri 7AM–4PM",
+      "hoursSource": "https://downtownhouston.org/go/midtown-dentistry",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-mona-800-capitol-st",
@@ -842,9 +1547,23 @@
       "building": "Bank of America Tower",
       "address": "800 Capitol St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "open": "10:30",
+        "close": "18:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Sat 10:30AM–6PM",
+      "hoursSource": "https://downtownhouston.org/go/mona",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-paradise-gifts-600-travis-st",
@@ -853,9 +1572,22 @@
       "building": "JPMorgan Chase Tower",
       "address": "600 Travis St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:00",
+        "close": "18:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6 AM–6PM",
+      "hoursSource": "https://downtownhouston.org/go/paradise-gifts",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-schlotzskys-815-walker-st",
@@ -864,9 +1596,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:00 AM–2:00 PM; Sat–Sun closed",
+      "hoursSource": "https://locations.schlotzskys.com/tx/houston/815-walker-street",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-seaside-poke-800-capitol-st",
@@ -875,9 +1620,23 @@
       "building": "Bank of America Tower",
       "address": "800 Capitol St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "open": "11:00",
+        "close": "20:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Sat 11AM–8PM",
+      "hoursSource": "https://downtownhouston.org/go/seaside-poke",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-silver-lining-800-capitol-st",
@@ -886,9 +1645,12 @@
       "building": "Bank of America Tower",
       "address": "800 Capitol St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Sun–Thu 10AM–10PM, Sat & Sun 10AM–Midnight (as posted; Friday not listed)",
+      "hoursSource": "https://downtownhouston.org/go/silver-lining",
+      "hoursSeen": "2026-12-16",
+      "hoursNote": "The posted hours contradict themselves."
     },
     {
       "id": "dh-starbucks-600-travis-st",
@@ -897,9 +1659,22 @@
       "building": "JPMorgan Chase Tower",
       "address": "600 Travis St",
       "tunnel": "N. Travis Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:00",
+        "close": "16:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6 AM–4:30 PM",
+      "hoursSource": "https://downtownhouston.org/go/starbucks-6",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-811-fitness-1001-fannin-st",
@@ -908,9 +1683,12 @@
       "building": "First City Tower",
       "address": "1001 Fannin St",
       "tunnel": "Lamar Tunnel",
-      "hours": null,
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 9 AM–1 PM",
+      "hoursSource": "https://downtownhouston.org/go/811-fitness",
+      "hoursSeen": "2026-12-16",
+      "hoursNote": "Posted hours match the café next door; probably a copy-paste error."
     },
     {
       "id": "dh-addict-tea-cafe-1001-fannin-st",
@@ -919,9 +1697,22 @@
       "building": "First City Tower",
       "address": "1001 Fannin St",
       "tunnel": "Lamar Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "13:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 9 AM–1 PM",
+      "hoursSource": "https://downtownhouston.org/go/addict-tea-cafe",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-baoz-dumplings-boba-1001-fannin-st",
@@ -930,9 +1721,12 @@
       "building": "First City Tower",
       "address": "1001 Fannin St",
       "tunnel": "Lamar Tunnel",
-      "hours": null,
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:00am–01:30am (as posted)",
+      "hoursSource": "https://downtownhouston.org/go/baoz-dumplings-biba",
+      "hoursSeen": "2026-12-16",
+      "hoursNote": "Posted closing time reads 1:30 AM."
     },
     {
       "id": "dh-blackwater-coffee-roasters-1001-fannin-st",
@@ -941,9 +1735,22 @@
       "building": "First City Tower",
       "address": "1001 Fannin St",
       "tunnel": "Lamar Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:00",
+        "close": "13:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thursday 6am to 4pm, Fri 6am to 1pm",
+      "hoursSource": "https://downtownhouston.org/go/blackwater-coffee-roasters",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-charlies-bbq-hamburgers-1001-fannin-st",
@@ -952,9 +1759,22 @@
       "building": "First City Tower",
       "address": "1001 Fannin St",
       "tunnel": "Lamar Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:30",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6:30 AM–2:30 PM",
+      "hoursSource": "https://downtownhouston.org/go/charlies-bbq-and-hamburgers",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-glamours-variety-1001-fannin-st",
@@ -963,9 +1783,22 @@
       "building": "First City Tower",
       "address": "1001 Fannin St",
       "tunnel": "Lamar Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "17:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7 AM–5:30 PM",
+      "hoursSource": "https://downtownhouston.org/go/glamours-variety",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-lennys-grill-subs-1001-fannin-st",
@@ -974,9 +1807,22 @@
       "building": "First City Tower",
       "address": "1001 Fannin St",
       "tunnel": "Lamar Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:30",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 9:30 AM–2:30 PM",
+      "hoursSource": "https://www.lennys.com/locations/lennys-grill-subs-268/",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-red-s-barber-style-shop-1001-fannin-st",
@@ -985,9 +1831,22 @@
       "building": "First City Tower",
       "address": "1001 Fannin St",
       "tunnel": "Lamar Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:30",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Friday 7:30am–5:00pm",
+      "hoursSource": "https://downtownhouston.org/go/reds-barber-and-style-shop",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-behold-the-beauty-930-main-st",
@@ -996,9 +1855,22 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "18:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10AM–6PM",
+      "hoursSource": "https://downtownhouston.org/go/behold-the-beauty",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-cassidy-mesquite-chicken-930-main-st",
@@ -1007,9 +1879,22 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/cassidy-mesquite-chicken",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-crest-printing-1001-mckinney-st",
@@ -1018,9 +1903,22 @@
       "building": "McKinney Place",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "08:30",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 8:30AM–5PM",
+      "hoursSource": "https://downtownhouston.org/go/crest-printing",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-deli-deluxe-1001-mckinney-st",
@@ -1029,9 +1927,22 @@
       "building": "McKinney Place",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:30",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 6:30AM–4PM",
+      "hoursSource": "https://downtownhouston.org/go/deli-delux",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-dr-brian-clemons-chiropractor-930-main-st",
@@ -1040,9 +1951,21 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "open": "09:00",
+        "close": "17:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thur 9AM–5:30PM",
+      "hoursSource": "https://downtownhouston.org/go/dr-brian-clemons-chiropractor",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-mayuri-express-930-main-st",
@@ -1051,9 +1974,22 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "11:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 11AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/mayuri-express",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-platinum-parking-930-main-st",
@@ -1062,9 +1998,22 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon to Fri 9am to 5pm",
+      "hoursSource": "https://downtownhouston.org/go/platinum-parking",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-renato-jewelers-1001-mckinney-st",
@@ -1073,9 +2022,22 @@
       "building": "McKinney Place",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "16:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 9AM–4PM",
+      "hoursSource": "https://downtownhouston.org/go/renato-jewelers",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-saul-hair-studio-1001-mckinney-st",
@@ -1084,9 +2046,22 @@
       "building": "McKinney Place",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "17:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon 10AM–5PM, Tue–Fri 10AM–6PM, Sat 9AM–4PM",
+      "hoursSource": "https://downtownhouston.org/go/saul-hair-studio",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-shipleys-do-nuts-1001-mckinney-st",
@@ -1095,9 +2070,22 @@
       "building": "McKinney Place",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "05:00",
+        "close": "12:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 5:00 AM–12:00 PM; Sat–Sun closed",
+      "hoursSource": "https://shipleydonuts.com/locations/1001-mckinney-st.-b2-houston",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-smoothie-factory-815-walker-st",
@@ -1106,9 +2094,22 @@
       "building": "Mellie Esperson Building",
       "address": "815 Walker St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "15:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 7AM–3PM",
+      "hoursSource": "https://downtownhouston.org/go/smoothie-factory",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-sparkle-dry-cleaners-930-main-st",
@@ -1117,9 +2118,21 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "open": "09:30",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Thur 9:30AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/sparkle-dry-cleaners",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-star-chef-930-main-st",
@@ -1128,9 +2141,22 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "11:00",
+        "close": "14:30"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 11AM–2:30PM",
+      "hoursSource": "https://downtownhouston.org/go/star-chef",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-taka-sushi-930-main-st",
@@ -1139,9 +2165,22 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "11:00",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 11AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/taka-sushi",
+      "hoursSeen": "2026-12-16"
     },
     {
       "id": "dh-top-taste-asian-930-main-st",
@@ -1150,9 +2189,22 @@
       "building": "930 Main St",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
-      "hours": null,
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:30",
+        "close": "14:00"
+      },
       "source": "Downtown Houston+ tunnel directory",
-      "checked": null
+      "checked": null,
+      "hoursPosted": "Mon–Fri 10:30AM–2PM",
+      "hoursSource": "https://downtownhouston.org/go/top-taste-asian",
+      "hoursSeen": "2026-12-16"
     }
   ]
 }

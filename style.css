@@ -106,7 +106,15 @@ textarea { resize: vertical; }
 .list { list-style: none; padding: 0; margin: 0; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 4px; border-top: 1px solid var(--line); cursor: pointer; }
 .list li small { display: block; color: var(--muted); font-size: 12px; }
-.list .open { color: var(--ok); white-space: nowrap; font-size: 13px; }
+.list .status { white-space: nowrap; font-size: 13px; text-align: right; }
+.list .open { color: var(--ok); }
+.list .soon { color: var(--accent); }
+.list .closed { color: var(--warn); }
+.list li.is-closed > span:first-child { opacity: .6; }
+.place .soon { color: var(--accent); white-space: nowrap; }
+.chip.open-now::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; }
+.chip.open-now[aria-pressed="true"]::before { background: var(--accent-ink); }
+#destHours { margin: 0 0 8px; }
 /* Fastest | Simplest, shown only when a simpler route exists */
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; }
 .mode { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; text-align: left; min-height: 44px; }
