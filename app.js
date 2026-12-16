@@ -499,14 +499,17 @@
     const toB = state.route?.toB;
     const destLabel = state.to?.type === "place" ? state.to.label : null;
     const here = toB ? placesIn(toB.name).sort((a, b) => (b.name === destLabel) - (a.name === destLabel) || !!b.checked - !!a.checked) : [];
-    $("placesHere").innerHTML = here.length ? `<div class="places"><h3>In ${esc(toB.name)}</h3>${here.map((p) => {
+    const SHOW = 3; // keep the directions near the top; the rest of the building's shops fold away
+    $("placesHere").innerHTML = here.length ? `<div class="places"><h3>In ${esc(toB.name)}</h3>${here.map((p, i) => {
       const st = placeStatus(p);
       const tags = `${p.spot ? ` <small class="muted">${esc(p.spot)}</small>` : ""}${p.checked ? "" : ' <small class="muted">· not confirmed</small>'}`;
-      return `<div class="place${p.name === destLabel ? " dest" : ""}"><span>${esc(p.name)}${tags}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
-    }).join("")}</div>` : "";
+      return `<div class="place${p.name === destLabel ? " dest" : ""}"${i >= SHOW ? " hidden" : ""}><span>${esc(p.name)}${tags}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
+    }).join("")}${here.length > SHOW ? `<button class="link more" data-more>Show all ${here.length} places</button>` : ""}</div>` : "";
     $("steps").innerHTML = steps.map((s, i) => `<li data-i="${i}">
       <div><p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p></div></li>`).join("");
     $("sheet").classList.add("tall");
+    renderOutside();
+    $("shareRoute").hidden = !steps.length;
     if (steps.length) startLive(); // show "you are here" as soon as there's a route to follow
   }
 
@@ -676,6 +679,85 @@
     toast(`Exported ${places.length} places, ${photos.length} photos, ${reports.length} reports.`);
   }
 
+  // ---------------------------------------------------------------- tunnel vs. outside
+  // Field test 12/16: One Allen Center → 1000 Main was ~10 min in the tunnel but ~7–8 outside.
+  // Street estimate = straight line × 1.25 for the street grid (no street routing yet).
+  function renderOutside() {
+    const el = $("outside"), r = state.route;
+    el.className = "outside";
+    if (!r || !state.from || state.from.name === r.toB.name) { el.textContent = ""; return; }
+    const outMin = minutes(meters(P(String(state.from.entry)), P(String(r.toB.entry))) * 1.25);
+    if (!isOpen(CFG.hours)) {
+      el.innerHTML = `<b>Tunnels are closed now.</b> Walk outside: about ${outMin} min.`;
+      el.className = "outside warn";
+      return;
+    }
+    const tunMin = r.steps.length ? minutes(r.total) : null;
+    if (tunMin != null && tunMin - outMin >= 2) {
+      el.innerHTML = `Outside is faster: about <b>${outMin} min</b> on the street.`;
+      el.className = "outside faster";
+    } else {
+      el.textContent = `Outside: about ${outMin} min on the street.`;
+    }
+  }
+
+  // ---------------------------------------------------------------- share a route (link + QR)
+  // Field test 12/16: two strangers asked for directions to Chick-fil-A. Now you can show them a QR code.
+  function shareURL() {
+    const u = new URL(location.pathname, location.origin);
+    u.searchParams.set("from", state.from.name);
+    if (state.to.type === "place") { u.searchParams.set("to", state.to.label); u.searchParams.set("in", state.to.name); }
+    else u.searchParams.set("to", state.to.name);
+    return u.toString();
+  }
+  function openShare() {
+    if (!state.route || !state.from || !state.to) return;
+    state.shareUrl = shareURL();
+    $("shareWhat").textContent = `${state.from.name} → ${state.to.label}`;
+    if (window.qrcode) {
+      const q = window.qrcode(0, "M");
+      q.addData(state.shareUrl);
+      q.make();
+      $("qr").innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true, alt: "QR code for this route" });
+    }
+    $("shareNative").hidden = !navigator.share;
+    $("shareDlg").showModal();
+  }
+  // Open a shared link: ?from=1000 Main&to=Chick-fil-A (Express)&in=One Allen Center
+  function applyShareLink() {
+    const q = new URLSearchParams(location.search);
+    const from = q.get("from"), to = q.get("to"), inB = q.get("in");
+    if (!from || !to) return;
+    history.replaceState(null, "", location.pathname);
+    const fromB = state.tunnelBuildings.find((b) => b.name === from);
+    const toB = state.tunnelBuildings.find((b) => b.name === (inB || to));
+    const place = inB ? allPlaces().find((p) => p.name === to && p.building === inB) : null;
+    if (!fromB || !toB) { toast("That shared route isn't on this version of the map."); return; }
+    setFrom(fromB.name);
+    setTo(place ? { type: "place", name: toB.name, label: place.name } : { type: "building", name: toB.name, label: toB.name });
+    plan();
+  }
+
+  // ---------------------------------------------------------------- food open near me
+  // Routes get learned in a few weeks; "what's open and close" is why office workers come back.
+  function foodNearMe() {
+    const box = $("nearby");
+    if (!state.from) { toast("Pick the building you're in first."); $("from").focus(); return; }
+    const onMap = new Set(state.tunnelBuildings.map((b) => b.name));
+    const items = allPlaces()
+      .filter((p) => ["Food", "Coffee"].includes(p.category) && onMap.has(p.building))
+      .map((p) => ({ p, cost: walkCost(p.building), open: isOpen(p.hours) }))
+      .filter((x) => x.cost != null && x.open !== false) // hide places we know are closed right now
+      .sort((a, b) => (b.open === true) - (a.open === true) || a.cost - b.cost)
+      .slice(0, 12);
+    state.nearby = items;
+    const head = `<h3>Food from ${esc(state.from.name)}${isOpen(CFG.hours) ? "" : " · tunnels are closed now"}</h3>`;
+    box.innerHTML = head + (items.length
+      ? `<ul class="list">${items.map((x, i) => `<li data-i="${i}"><span>${esc(x.p.name)}<small>${esc(walkLabel(x.cost))}${esc(x.p.building)}${x.p.spot ? " " + esc(x.p.spot) : ""}</small></span><span class="${x.open ? "open" : "muted"}">${x.open ? "open now" : "hours?"}</span></li>`).join("")}</ul>`
+      : `<p class="muted small">Nothing listed near here yet. Add places in survey mode.</p>`);
+    box.hidden = false;
+  }
+
   // ---------------------------------------------------------------- reports
   async function sendReport() {
     const ctx = state.route ? `Route: ${state.from?.name} → ${state.route.toB.name}, step ${state.step + 1} (point ${state.route.steps[state.step]?.node})` : "No route open";
@@ -734,6 +816,28 @@
     $("startWalk").addEventListener("click", () => { $("result").hidden = true; $("walk").hidden = false; renderWalk(); startLive(); });
     $("exitWalk").addEventListener("click", () => { $("walk").hidden = true; $("result").hidden = false; focusStep(state.step); });
     $("rerouteBtn").addEventListener("click", rerouteFromHere);
+    $("shareRoute").addEventListener("click", openShare);
+    $("shareNative").addEventListener("click", () => {
+      navigator.share?.({ title: "Tunnel directions", text: `Directions: ${$("shareWhat").textContent}`, url: state.shareUrl }).catch(() => {});
+    });
+    $("copyLink").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(state.shareUrl); toast("Link copied."); }
+      catch { prompt("Copy this link:", state.shareUrl); }
+    });
+    $("foodNear").addEventListener("click", foodNearMe);
+    $("placesHere").addEventListener("click", (e) => {
+      if (!e.target.closest("[data-more]")) return;
+      $("placesHere").querySelectorAll(".place[hidden]").forEach((el) => (el.hidden = false));
+      e.target.remove();
+    });
+    $("nearby").addEventListener("click", (e) => {
+      const li = e.target.closest("li");
+      if (!li) return;
+      const x = state.nearby[+li.dataset.i];
+      setTo({ type: "place", name: x.p.building, label: x.p.name });
+      $("nearby").hidden = true;
+      plan();
+    });
     // Save battery: stop tracking while the app is in the background, resume when it's back.
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { if (live.watch !== null) { stopLive(); live.resume = true; } }
@@ -802,6 +906,7 @@
       $("buildInfo").textContent = `Map data built ${d.built} · ${state.tunnelBuildings.length} tunnel buildings · ${state.places.length} places.`;
       drawMap(d);
       fillFrom();
+      applyShareLink();
     } catch (err) {
       console.error(err);
       toast("Couldn't load the map data. Connect once to download it.", 8000);

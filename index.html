@@ -48,6 +48,8 @@
         </div>
       </div>
       <button id="go" class="btn primary" disabled>Get directions</button>
+      <button id="foodNear" class="btn ghost wide">🍔 Food open near me</button>
+      <div id="nearby" class="nearby" hidden></div>
     </div>
 
     <p id="liveStatus" class="live" role="status" hidden></p>
@@ -66,6 +68,10 @@
           <button id="startWalk" class="btn primary small">Start</button>
           <button id="clearRoute" class="btn ghost small">New route</button>
         </div>
+      </div>
+      <div class="route-extras">
+        <p id="outside" class="outside"></p>
+        <button id="shareRoute" class="btn ghost small">Share</button>
       </div>
       <p id="routeNote" class="note" hidden></p>
       <div id="placesHere"></div>
@@ -140,10 +146,23 @@
     </form>
   </dialog>
 
+  <dialog id="shareDlg" aria-label="Share this route">
+    <h2>Share this route</h2>
+    <p id="shareWhat" class="muted small"></p>
+    <div id="qr" class="qr" aria-label="QR code for this route"></div>
+    <p class="muted small">Have them point their camera at this. It opens the same directions on their phone.</p>
+    <div class="menu-actions">
+      <button id="shareNative" class="btn primary">Share link…</button>
+      <button id="copyLink" class="btn ghost">Copy link</button>
+    </div>
+    <form method="dialog"><button class="btn ghost">Close</button></form>
+  </dialog>
+
   <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
   <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/qrcode/qrcode.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
