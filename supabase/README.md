@@ -40,8 +40,8 @@ The app runs on people's phones, so nothing it does can be trusted. Postgres enf
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. **SQL Editor:** paste and run `schema.sql`, then `tests.sql`. The second should end with "all access checks passed". It rolls itself back.
-3. **Authentication → Email Templates:** add `{{ .Token }}` to both *Magic Link* and *Confirm signup*, so the email contains the code. Set the code length to 6 in the email provider settings.
-4. Set up **custom SMTP** before inviting anyone. Supabase's built-in sender is only for testing: it has a very low hourly limit and only reaches your own team's addresses.
+3. Set up **custom SMTP** (Authentication → Emails → SMTP Settings). It's required, not optional: free projects created since June 2026 can't edit the email text without it, and the default email has a sign-in link but no code. The built-in sender also only reaches the project's own team, a couple of emails an hour.
+4. **Authentication → Emails:** add `{{ .Token }}` to both *Magic link or OTP* and *Confirm sign up*, so the email contains the code. Set the code length to 6 in the email provider settings, and the Site URL (URL Configuration) to the live address.
 5. In `config.js`, set `supabaseUrl` and `supabaseAnonKey` (the anon or publishable key, which is meant to be public). **Never** use the `service_role` or secret key: it skips every rule above.
 6. In `_headers`, add the exact project URL to `connect-src`, and bump `VERSION` in `sw.js`.
 7. Sign in once in the app, then make yourself the first admin in the SQL Editor:
