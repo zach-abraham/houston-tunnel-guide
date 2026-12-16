@@ -1,11 +1,36 @@
 # Roadmap
 
-Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (Toronto Path, Skyway.run and SkyMap in Minneapolis, HallWiz), and the W3C's cognitive-accessibility wayfinding guidance.
+Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (Toronto Path, Skyway.run and SkyMap in Minneapolis, HallWiz, plus the 12/16 scan below), and the W3C's cognitive-accessibility wayfinding guidance.
 
 ## Shipped 12/16
 
 - Share a route (link and QR code), Food open near me, and the tunnel-vs-outside time comparison (items 1–3 below).
 - Colored arrow chips and spoken steps (item 4): each step shows a chip in its tunnel's sign color with the turn as an arrow, and **Read aloud** in walk view speaks each step as you reach it.
+- "📍 Locate me" (was "Near me"), and Food, Coffee, Shops and Services chips under the search box, listed closest first (this replaces the single food button).
+
+## Borrowed from other wayfinding apps (scan 12/16)
+
+Feature ideas from rival tunnel, skyway and indoor-map apps and their reviews. Ideas only: never copy their data, maps or branding.
+
+**No new data needed**
+
+13. **Street overhead.** Each step and the live dot say which street you're under ("under Main at McKinney"), from the streets already in `houston.json`. Calgary's +15 consultation asked for maps "useful to people who know streets" ([report](https://www.calgary.ca/content/dam/www/uep/facilities/plus-15-wayfinding-what-we-heard.pdf)), and SkyMap shows road names.
+14. **"Checked in person" badges.** Show "checked 12/16" or "not confirmed" on every place and connection. The old Houston Tunnels app's reviews are mostly about stale listings ([App Store](https://apps.apple.com/us/app/houston-tunnels/id894379931)).
+15. **Arrival and "back by" times.** "Arrive 12:14 · back at your start by 12:52 if you stay 25 min." This is for lunch trips. SkyMap shows arrival times.
+16. **Resume a trip after a reload, plus an update banner.** An open route survives the app being closed, and "New map data, tap to update" replaces the silent service-worker swap. Hospital wayfinding apps lose users when trips stop midway.
+17. **Simplest route.** An option for the fewest turns, staying on the main named tunnels, even if it's a little longer. Toronto's PATH map highlights main routes.
+18. **Spanish interface and voice.** HallWiz, RESO.City and Gozio offer more than one language.
+
+**Needs walk data**
+
+19. **Restrooms, ATMs and elevators chips** in the category row (Apple Maps indoor Browse, SkyMap, WalkUnderMTL). Washrooms were among the things Calgary respondents most often said were missing.
+20. **"Get me outside".** The nearest way up to the street, naming the street. HTX Tunnels claims it. Houston has only two direct street entrances, so the rest go through a lobby.
+21. **Closure and detour alerts.** A small `closures.json` fetched when online, shown as a banner, with closed parts left out of routes. HallWiz pushes out closed sections without an app update. This is separate from regular hours (item 6).
+22. **Level cues.** Which elevator button to press, and whether it's stairs or an escalator (Minneapolis tells people to press "SK"). Pairs with item 7.
+23. **Nearest METRORail stop, and garages and hotels connected to the tunnels,** for visitors and drivers.
+24. **"You may walk through" note.** Tell first-timers that lobbies are open to tunnel walkers on weekdays. A Calgary respondent thought the +15 was private for months. Confirm the wording with Downtown Houston+ first.
+
+**Avoid** (from rival reviews): surprise charges and pop-up ads, a dot that jumps backward (ours already never moves back), drawing unverified links as real (ours are dashed), slow or crashing screens, hidden controls, and color-only cues (our chips keep text).
 
 ## Next: quick wins, no new data needed
 
