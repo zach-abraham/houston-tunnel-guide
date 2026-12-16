@@ -89,6 +89,10 @@ Everything stays marked "not confirmed" until someone sees it in person.
 
 To add a single photo someone sent you, run `python tools/add_photo.py photo.jpg NODE:FACING --crop 0,0,1,0.6`. In survey mode, each step card shows its photo key.
 
+## Accounts and shared reports (off for now)
+
+`account.js` and `supabase/` add sign-in by emailed code, shared reports and a moderator queue, with user, business, moderator and admin roles enforced by Postgres row-level security. It stays off until a Supabase project is connected. See [supabase/README.md](supabase/README.md) for the role table, how each rule is enforced, and setup.
+
 ## After a walk
 
 1. On the phone: Menu, then Export, to get `tunnel-survey-DATE.json`.
@@ -111,7 +115,7 @@ Start with the Tunnel Loop and the route from 1000 Main to One Allen Center.
 
 ## Next steps (from the research report)
 
-- Sign-in for contributors and moderators with Supabase. Use row-level security for user, moderator, admin and business roles, which is the IAM portfolio piece.
-- Shared reports and photos with a moderation queue.
+- Connect Supabase and turn on sign-in, shared reports and the moderator queue (built, waiting on a project).
+- Shared photos, screens for business owners and admins.
 - Sponsored listings sold directly to businesses with Stripe Payment Links.
 - Per-building hours and closures, and routes that avoid buildings closing soon.

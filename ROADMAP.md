@@ -8,6 +8,7 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 - Colored arrow chips and spoken steps (item 4): each step shows a chip in its tunnel's sign color with the turn as an arrow, and **Read aloud** in walk view speaks each step as you reach it.
 - "📍 Locate me" (was "Near me"), and Food, Coffee, Shops and Services chips under the search box, listed closest first (this replaces the single food button).
 - Posted business hours (81 of 106 places) with an Open now filter and "closes before you arrive" warnings (part of item 6; building tunnel-door hours still need walks), smarter search with recents, the simplest-route option (item 17), browser tests in `tests/`, and usage stats wiring (item 5, waiting on a token).
+- Spanish (item 18), a "Leave a note on OpenStreetMap" link with a map-refresh safety check (part of item 11), and the code for sign-in, shared reports and a moderator queue (item 10: built, off until a Supabase project is connected).
 - Items 13–16 below: nearest street corner on each step and the live dot, "✓ checked" or "not confirmed" on every place, arrival and "back by" times with a changeable stop length (and a warning when the tunnels close first), and trips that survive a reload, plus an "A new version is ready · Update" banner.
 
 ## Borrowed from other wayfinding apps (scan 12/16)
@@ -20,8 +21,8 @@ Feature ideas from rival tunnel, skyway and indoor-map apps and their reviews. I
 14. **"Checked in person" badges.** *(shipped 12/16)* Show "checked 12/16" or "not confirmed" on every place and connection. The old Houston Tunnels app's reviews are mostly about stale listings ([App Store](https://apps.apple.com/us/app/houston-tunnels/id894379931)).
 15. **Arrival and "back by" times.** *(shipped 12/16)* "Arrive 12:14 · back at your start by 12:52 if you stay 25 min." This is for lunch trips. SkyMap shows arrival times.
 16. **Resume a trip after a reload, plus an update banner.** *(shipped 12/16)* An open route survives the app being closed, and "New map data, tap to update" replaces the silent service-worker swap. Hospital wayfinding apps lose users when trips stop midway.
-17. **Simplest route.** An option for the fewest turns, staying on the main named tunnels, even if it's a little longer. Toronto's PATH map highlights main routes.
-18. **Spanish interface and voice.** HallWiz, RESO.City and Gozio offer more than one language.
+17. **Simplest route.** *(shipped 12/16)* An option for the fewest turns, staying on the main named tunnels, even if it's a little longer. Toronto's PATH map highlights main routes.
+18. **Spanish interface and voice.** *(shipped 12/16)* HallWiz, RESO.City and Gozio offer more than one language.
 
 **Needs walk data**
 

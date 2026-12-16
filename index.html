@@ -113,6 +113,7 @@
     <label class="field"><span data-i18n="language">Language / Idioma</span>
       <select id="langSel"><option value="en">English</option><option value="es">Español</option></select>
     </label>
+    <div id="account" class="account" hidden></div>
     <div class="menu-actions">
       <button id="exportData" class="btn ghost" data-i18n="exportBtn">Export my reports, photos and places</button>
       <button id="installHelp" class="btn ghost" data-i18n="installBtn">Add to Home Screen</button>
@@ -146,6 +147,12 @@
         <button id="sendReport" value="send" class="btn primary" data-i18n="send">Send</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="reviewDlg" aria-label="Reports to review" data-i18n-aria="reviewTitle">
+    <h2 data-i18n="reviewTitle">Reports to review</h2>
+    <div id="reviewList"></div>
+    <form method="dialog"><button class="btn ghost" data-i18n="close">Close</button></form>
   </dialog>
 
   <dialog id="addPlace" aria-label="Add a place" data-i18n-aria="addPlaceTitle">
@@ -187,6 +194,7 @@
   <script src="vendor/qrcode/qrcode.js"></script>
   <script src="i18n.js"></script>
   <script src="config.js"></script>
+  <script src="account.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

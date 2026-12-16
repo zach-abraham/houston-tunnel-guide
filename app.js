@@ -58,6 +58,9 @@
   let toastTimer;
   function toast(msg, ms = 3200) {
     const t = $("toast");
+    // An open dialog dims everything outside it and hides it from screen readers, so show the message
+    // inside the top one (later in the page = opened on top).
+    ([...document.querySelectorAll("dialog[open]")].pop() || document.body).append(t);
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
@@ -1153,11 +1156,19 @@
   function closeNearby() { state.nearCat = null; renderCats(); $("nearby").hidden = true; }
 
   // ---------------------------------------------------------------- reports
+  // The spot someone means when they report something: the current step, or the middle of the map.
+  function lookingAt() {
+    return state.route ? P(state.route.steps[state.step]?.node ?? state.route.path[0]) : [map.getCenter().lat, map.getCenter().lng];
+  }
   async function sendReport() {
     const ctx = state.route ? `Route: ${state.from?.name} → ${state.route.toB.name}, step ${state.step + 1} (point ${state.route.steps[state.step]?.node})` : "No route open";
     const r = { id: `r-${Date.now()}`, type: $("reportType").value, text: $("reportText").value.trim(), context: ctx, at: new Date().toISOString() };
-    await db.put("reports", r);
+    await db.put("reports", r); // always keep a copy here: there may be no signal
     $("reportText").value = "";
+    // Signed in (and Supabase set up): share it with the moderators too.
+    const [lat, lng] = lookingAt(), downtown = lat > 29.7 && lat < 29.8 && lng > -95.42 && lng < -95.32;
+    const shared = await window.TunnelAccount?.share({ kind: r.type, details: r.text.slice(0, 2000), context: ctx.slice(0, 500), ...(downtown ? { lat, lng } : {}) });
+    if (shared) { toast(tr("reportSent")); return; }
     if (CFG.reportEmail) {
       location.href = `mailto:${CFG.reportEmail}?subject=${encodeURIComponent("Tunnel Guide: " + r.type)}&body=${encodeURIComponent(`${r.text}\n\n${r.context}`)}`;
     } else {
@@ -1321,8 +1332,8 @@
     $("menuBtn").addEventListener("click", () => $("menu").showModal());
     $("reportBtn").addEventListener("click", () => {
       // ROADMAP 11: map mistakes get fixed upstream in OpenStreetMap. Open a note right where the
-      // person is looking (the current step, or the middle of the map).
-      const at = state.route ? P(state.route.steps[state.step]?.node ?? state.route.path[0]) : [map.getCenter().lat, map.getCenter().lng];
+      // person is looking.
+      const at = lookingAt();
       $("osmNote").href = `https://www.openstreetmap.org/note/new#map=19/${at[0].toFixed(5)}/${at[1].toFixed(5)}`;
       $("report").showModal();
     });
@@ -1361,6 +1372,7 @@
   async function main() {
     applyStaticText();
     startAnalytics();
+    window.TunnelAccount?.setup({ cfg: CFG, tr, toast, esc, $ });
     renderHours();
     setInterval(() => { renderHours(); if (state.route && !$("result").hidden) renderTimes(); }, 60000);
     wire();

@@ -22,4 +22,10 @@ window.TUNNEL_CONFIG = {
   // site's JS snippet). Empty = no analytics. It counts visits without cookies or personal data.
   // Not a secret: it ships inside the page. Bump VERSION in sw.js after changing it.
   analyticsToken: "",
+
+  // Sign-in and shared reports (supabase/README.md has the setup steps). Empty = off.
+  // The anon (publishable) key is meant to be public: the rules in supabase/schema.sql decide what it
+  // can do. Never put the service_role or secret key here.
+  supabaseUrl: "",
+  supabaseAnonKey: "",
 };

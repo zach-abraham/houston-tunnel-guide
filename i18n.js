@@ -96,7 +96,14 @@
       exported: (p, ph, r) => `Exported ${p} places, ${ph} photos, ${r} reports.`, reportThanks: "Thanks — saved on this phone. Export it from the menu.",
       installIos: "In Safari: tap Share, then Add to Home Screen. Open it once with signal so it works offline.", installOther: "Use your browser menu: Install app / Add to Home screen.",
       buildInfo: (d, b, p) => `Map data built ${d} · ${b} tunnel buildings · ${p} places.`, loadFail: "Couldn't load the map data. Connect once to download it.",
-      arrowColor: (c) => c,
+      // ---- sign-in, shared reports, moderator queue (account.js)
+      acctTitle: "Sign in to share reports", acctHelp: "We'll email you a 6-digit code. No password.", acctEmailPh: "you@example.com", acctEmailLabel: "Email",
+      acctSend: "Send code", acctCodeHelp: (e) => `Enter the code we sent to ${e}.`, acctCodeLabel: "Code from the email", acctSignIn: "Sign in", acctOther: "Use a different email",
+      acctAs: (e) => `Signed in as ${e}`, role_user: "Member", role_business: "Business", role_moderator: "Moderator", role_admin: "Admin", acctOut: "Sign out",
+      acctReview: (n) => `Review reports (${n})`, acctCodeSent: "Code sent. Check your email.", acctBadEmail: "Enter a valid email.", acctBadCode: "That code didn't work. Check it, or send a new one.",
+      acctTooMany: "Too many codes requested. Wait a few minutes and try again.", acctNet: "Couldn't reach the server. Try again when you have signal.",
+      reportSent: "Sent. A moderator will take a look.", reviewTitle: "Reports to review", reviewEmpty: "Nothing to review.", someone: "someone", revMap: "Map",
+      rev_fixed: "Fixed", rev_accepted: "Accept", rev_rejected: "Reject", revRefused: "Your account can't review reports anymore.",
     },
     es: {
       sub: "Centro de Houston · piloto", menu: "Menú", mapLabel: "Mapa de los túneles del centro", sheetLabel: "Indicaciones",
@@ -181,7 +188,13 @@
       exported: (p, ph, r) => `Se exportaron ${p} lugares, ${ph} fotos y ${r} reportes.`, reportThanks: "Gracias: se guardó en este teléfono. Expórtelo desde el menú.",
       installIos: "En Safari: toque Compartir y luego Agregar a inicio. Ábrala una vez con señal para que funcione sin conexión.", installOther: "Use el menú del navegador: Instalar app / Agregar a la pantalla de inicio.",
       buildInfo: (d, b, p) => `Datos del mapa del ${d} · ${b} edificios con túnel · ${p} lugares.`, loadFail: "No se pudieron cargar los datos del mapa. Conéctese una vez para descargarlos.",
-      arrowColor: (c) => ARROW_ES[c] || c,
+      acctTitle: "Inicie sesión para compartir reportes", acctHelp: "Le enviaremos un código de 6 dígitos por correo. Sin contraseña.", acctEmailPh: "usted@ejemplo.com", acctEmailLabel: "Correo electrónico",
+      acctSend: "Enviar código", acctCodeHelp: (e) => `Escriba el código que enviamos a ${e}.`, acctCodeLabel: "Código del correo", acctSignIn: "Entrar", acctOther: "Usar otro correo",
+      acctAs: (e) => `Sesión iniciada como ${e}`, role_user: "Miembro", role_business: "Negocio", role_moderator: "Moderador", role_admin: "Administrador", acctOut: "Cerrar sesión",
+      acctReview: (n) => `Revisar reportes (${n})`, acctCodeSent: "Código enviado. Revise su correo.", acctBadEmail: "Escriba un correo válido.", acctBadCode: "Ese código no funcionó. Revíselo o pida uno nuevo.",
+      acctTooMany: "Se pidieron demasiados códigos. Espere unos minutos e intente de nuevo.", acctNet: "No se pudo conectar con el servidor. Intente de nuevo cuando tenga señal.",
+      reportSent: "Enviado. Un moderador lo revisará.", reviewTitle: "Reportes por revisar", reviewEmpty: "Nada por revisar.", someone: "alguien", revMap: "Mapa",
+      rev_fixed: "Corregido", rev_accepted: "Aceptar", rev_rejected: "Rechazar", revRefused: "Su cuenta ya no puede revisar reportes.",
     },
   };
 })();

@@ -17,6 +17,7 @@ An offline walking-directions web app (PWA) for Houston's downtown pedestrian tu
 | `data/signs.json` | Sign text and arrow color per tunnel, OSM-to-sign building renames, landmarks. |
 | `data/places.json` | Businesses. Every entry has `checked: null` until someone confirms it in person. `tools/import_directory.py` imports the Downtown Houston+ listing. |
 | `data/photos.json`, `photos/` | Step photos keyed `node:FACING`. Add them with `tools/add_photo.py`. |
+| `account.js`, `supabase/` | Optional sign-in, shared reports and moderator queue. Off until `supabaseUrl` and `supabaseAnonKey` are set in `config.js`; setup steps and the role table are in `supabase/README.md`. The database enforces every rule, so never rely on the app for access control, and never put a service_role key in the repo. `schema.sql` hasn't been run on a real database yet. |
 | `tests/` | Browser tests: `node tests/run.mjs` (all) or `node tests/run.mjs trip` (one file). |
 | `ROADMAP.md` | Ranked next features. |
 | `data/field-notes.md` | Walk notes. **Gitignored on purpose**: it shows where the owner works. Never commit it. |

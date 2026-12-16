@@ -12,6 +12,8 @@
   Cache-Control: no-cache
 /i18n.js
   Cache-Control: no-cache
+/account.js
+  Cache-Control: no-cache
 /style.css
   Cache-Control: no-cache
 /data/*
