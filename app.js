@@ -242,14 +242,18 @@
       return false;
     });
 
-    const steps = [{
+    const steps = [fromB.here ? {
+      node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
+      text: `New route from where you are${fromB.name ? ` (near ${fromB.name})` : ""}.`,
+      meta: "Your live location put you off the old route.",
+    } : {
       node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
       text: `Go down to the tunnel level in ${fromB.name}.`,
       meta: "Use the stairs, escalator or elevator in the lobby.",
     }];
     // Underground, compass directions don't help (field test 12/16). Name what the person will
     // see instead: the tunnel signs (with their arrow color) and the building they're heading to.
-    const passed = new Set([fromB.name]); // never say "toward" a building you've already walked past
+    const passed = new Set(fromB.name ? [fromB.name] : []); // never say "toward" a building you've already walked past
     legs.forEach((leg, i) => {
       const prevLeg = legs[i - 1], nextLeg = legs[i + 1];
       const t = prevLeg ? turnOf(prevLeg.lastBrg, leg.firstBrg) : 0;
@@ -329,6 +333,8 @@
     map.on("zoomend", zoomLabels);
     zoomLabels();
     state.layers.route = L.layerGroup().addTo(map);
+    // The bottom sheet grows and shrinks; tell the map so centering stays right.
+    if ("ResizeObserver" in window) new ResizeObserver(() => map.invalidateSize()).observe($("map"));
     map.fitBounds(L.latLngBounds(Object.values(d.nodes)).pad(0.05));
   }
 
@@ -435,10 +441,10 @@
     state.layers.route.clearLayers();
     $("routeNote").hidden = true;
     const startNodes = state.from.nodes.map(String), endNodes = toB.nodes.map(String);
-    let steps, coords, total;
+    let steps, path, total;
     if (state.from.name === toB.name) {
       steps = [{ node: startNodes[0], brg: 0, kind: "arrive", text: `You're already in ${toB.name}.`, meta: "Check the lobby directory or the tunnel level of this building." }];
-      coords = [P(startNodes[0])];
+      path = [startNodes[0]];
       total = 0;
     } else {
       const res = shortestPath(startNodes, endNodes);
@@ -450,10 +456,19 @@
         showResult([], 0);
         return;
       }
-      steps = directions(res.path, state.from, toB, state.to);
-      coords = res.path.map(P);
+      path = res.path;
+      steps = directions(path, state.from, toB, state.to);
       total = steps.reduce((s, x) => s + (x.len || 0), 0);
     }
+    setRoute(path, steps, toB, total);
+    map.fitBounds(L.latLngBounds(state.route.coords).pad(0.25), { maxZoom: 18 });
+    showResult(steps, total);
+  }
+
+  // Draw a route and remember where along it each step starts (for the live dot).
+  function setRoute(path, steps, toB, total) {
+    state.layers.route.clearLayers();
+    const coords = path.map(P);
     state.layers.tunnels.eachLayer((l) => l.setStyle({ opacity: 0.25 }));
     L.polyline(coords, { color: "#14181f", weight: 12, opacity: 0.95, lineCap: "round" }).addTo(state.layers.route);
     L.polyline(coords, { color: "#ffffff", weight: 7, lineCap: "round" }).addTo(state.layers.route);
@@ -461,9 +476,11 @@
     pin("start", coords[0]);
     pin("", coords[coords.length - 1]);
     state.hereMarker = pin("here", coords[0]);
-    map.fitBounds(L.latLngBounds(coords).pad(0.25), { maxZoom: 18 });
-    state.route = { steps, toB, total };
-    showResult(steps, total);
+    const cum = [0];
+    for (let k = 1; k < path.length; k++) cum.push(cum[k - 1] + meters(coords[k - 1], coords[k]));
+    let from = 0;
+    const stepPos = steps.map((s) => { const k = path.indexOf(String(s.node), from); if (k >= 0) from = k; return cum[Math.max(k, 0)]; });
+    state.route = { steps, toB, total, path, coords, cum, cumTotal: cum[cum.length - 1], stepPos };
   }
 
   function showResult(steps, total) {
@@ -495,7 +512,8 @@
     const s = state.route.steps[i];
     state.step = i;
     state.hereMarker?.setLatLng(P(s.node));
-    map.panTo(P(s.node), { animate: true });
+    map.invalidateSize();
+    map.setView(P(s.node), Math.max(map.getZoom(), 18), { animate: true });
     [...$("steps").children].forEach((li, j) => li.classList.toggle("active", j === i));
   }
 
@@ -513,6 +531,106 @@
       <div class="body"><p class="big">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ' · <span class="unverified">not checked yet</span>' : ""}</p>${surveyBtns}</div></div>`;
     $("prevStep").disabled = i === 0;
     $("nextStep").textContent = i === steps.length - 1 ? "Done ✓" : "I'm here →";
+  }
+
+  // ---------------------------------------------------------------- live "you are here" (walk mode)
+  // Field test 12/16: seated in the One Allen Center food court, the phone placed itself within
+  // about ±15 m (probably Wi-Fi; GPS doesn't reach). We only trust a position that good. When it's
+  // fuzzy, the signs, photos and "I'm here" taps lead, as before.
+  const GOOD_ACC = 30; // meters, ~100 ft
+  const live = { watch: null, layer: null, off: 0, fix: null };
+
+  function liveStatus(text, cls) {
+    const el = $("liveStatus");
+    el.textContent = text;
+    el.className = `live ${cls}`;
+    el.hidden = false;
+  }
+  // Closest point on the current route: how far along it (m) and how far off it (m).
+  function onRoute(p) {
+    const { path, cum } = state.route;
+    const kx = Math.cos(rad(p[0])) * 111320, ky = 110540;
+    let best = { off: Infinity, along: 0 };
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = P(path[i]), b = P(path[i + 1]);
+      const ax = (a[1] - p[1]) * kx, ay = (a[0] - p[0]) * ky, bx = (b[1] - p[1]) * kx, by = (b[0] - p[0]) * ky;
+      const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+      const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+      const off = Math.hypot(ax + t * dx, ay + t * dy);
+      if (off < best.off) best = { off, along: cum[i] + t * (cum[i + 1] - cum[i]) };
+    }
+    return best;
+  }
+  function startLive() {
+    if (!navigator.geolocation || live.watch !== null) return;
+    live.off = 0;
+    liveStatus("Finding your location…", "fuzzy");
+    live.watch = navigator.geolocation.watchPosition(onFix,
+      () => liveStatus("Live location is off. Follow the signs and tap “I'm here” at each turn.", "fuzzy"),
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  }
+  function stopLive() {
+    if (live.watch !== null) navigator.geolocation.clearWatch(live.watch);
+    live.watch = null;
+    live.layer?.remove();
+    live.layer = null;
+    $("liveStatus").hidden = true;
+    $("reroute").hidden = true;
+  }
+  function onFix(pos) {
+    if (!state.route || $("walk").hidden) return;
+    const p = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy, ft = Math.round(acc * 3.281);
+    live.fix = { p, acc };
+    if (!live.layer) live.layer = L.layerGroup().addTo(map);
+    live.layer.clearLayers();
+    L.circle(p, { radius: acc, color: "#6cc3ff", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(live.layer);
+    L.circleMarker(p, { radius: 7, color: "#fff", weight: 2, fillColor: "#2f8cff", fillOpacity: 1, interactive: false }).addTo(live.layer);
+    if (acc > GOOD_ACC || state.route.path.length < 2) {
+      live.off = 0;
+      $("reroute").hidden = true;
+      liveStatus(`Location is fuzzy here (±${ft} ft). Follow the signs and tap “I'm here”.`, "fuzzy");
+      return;
+    }
+    const r = onRoute(p);
+    if (r.off > Math.max(35, acc + 10)) {
+      // two fixes in a row, so one bad reading doesn't cry wolf
+      if (++live.off >= 2) { liveStatus(`Live location ±${ft} ft · you look off the route.`, "warn"); $("reroute").hidden = false; }
+      return;
+    }
+    live.off = 0;
+    $("reroute").hidden = true;
+    liveStatus(`Live location ±${ft} ft · on route`, "good");
+    // Move forward to the step you've reached; never backward on its own (your taps still win).
+    const { steps, stepPos, cumTotal } = state.route;
+    let reached = state.step;
+    for (let i = state.step + 1; i < steps.length; i++) {
+      if (stepPos[i] <= r.along + 10 && (i > 1 || r.along > 5)) reached = i;
+    }
+    if (r.along >= cumTotal - 15) reached = steps.length - 1;
+    if (reached !== state.step) {
+      state.step = reached;
+      renderWalk();
+      toast(`Step ${reached + 1}: ${steps[reached].text}`, 2500);
+    }
+    map.panTo(p, { animate: true }); // keep the dot in view while it's trustworthy
+  }
+  function rerouteFromHere() {
+    if (!live.fix || !state.route) return;
+    let best = null, bd = Infinity;
+    for (const n of state.adj.keys()) { const d = meters(live.fix.p, P(n)); if (d < bd) { bd = d; best = n; } }
+    const toB = state.route.toB;
+    const res = best && shortestPath([best], toB.nodes);
+    if (!res) { toast("No tunnel route from here in our map. Head back toward the last building you passed."); return; }
+    const steps = directions(res.path, { name: whereIs(best)?.name || "", here: true }, toB, state.to);
+    setRoute(res.path, steps, toB, steps.reduce((s, x) => s + (x.len || 0), 0));
+    showResult(steps, state.route.total);
+    state.step = 0;
+    $("result").hidden = true;
+    $("walk").hidden = false;
+    live.off = 0;
+    $("reroute").hidden = true;
+    renderWalk();
+    toast("New route from where you are.");
   }
 
   // ---------------------------------------------------------------- survey: photos + places captured on the walk
@@ -603,18 +721,25 @@
       }, () => toast("Couldn't get your location. Pick your building from the list."), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
     });
     $("clearRoute").addEventListener("click", () => {
+      stopLive();
       state.route = null; state.layers.route.clearLayers();
       state.layers.tunnels.eachLayer((l) => l.setStyle({ opacity: 0.95 }));
       $("result").hidden = true; $("walk").hidden = true; $("planner").hidden = false;
       $("sheet").classList.remove("tall");
     });
     $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) focusStep(+li.dataset.i); });
-    $("startWalk").addEventListener("click", () => { state.step = 0; $("result").hidden = true; $("walk").hidden = false; renderWalk(); });
-    $("exitWalk").addEventListener("click", () => { $("walk").hidden = true; $("result").hidden = false; });
+    $("startWalk").addEventListener("click", () => { state.step = 0; $("result").hidden = true; $("walk").hidden = false; renderWalk(); startLive(); });
+    $("exitWalk").addEventListener("click", () => { stopLive(); $("walk").hidden = true; $("result").hidden = false; });
+    $("rerouteBtn").addEventListener("click", rerouteFromHere);
+    // Save battery: stop tracking while the app is in the background, resume when it's back.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { if (live.watch !== null) { stopLive(); live.resume = true; } }
+      else if (live.resume && !$("walk").hidden) { live.resume = false; startLive(); }
+    });
     $("prevStep").addEventListener("click", () => { if (state.step > 0) { state.step--; renderWalk(); } });
     $("nextStep").addEventListener("click", () => {
       if (state.step < state.route.steps.length - 1) { state.step++; renderWalk(); }
-      else { toast(`You made it to ${state.route.toB.name}.`); $("walk").hidden = true; $("result").hidden = false; }
+      else { stopLive(); toast(`You made it to ${state.route.toB.name}.`); $("walk").hidden = true; $("result").hidden = false; }
     });
     $("walkCard").addEventListener("click", (e) => {
       const act = e.target.closest("[data-survey]")?.dataset.survey;
@@ -689,6 +814,6 @@
   }
 
   // expose a tiny hook for automated checks
-  window.__tunnel = { state, plan, setFrom, setTo };
+  window.__tunnel = { state, plan, setFrom, setTo, live };
   main();
 })();
