@@ -586,12 +586,21 @@
       if (!navigator.geolocation) { toast("Location isn't available on this device."); return; }
       toast("Finding the closest tunnel building… (works best outside)");
       navigator.geolocation.getCurrentPosition((pos) => {
-        const me = [pos.coords.latitude, pos.coords.longitude];
+        const me = [pos.coords.latitude, pos.coords.longitude], acc = Math.round(pos.coords.accuracy);
+        // Show where the phone thinks it is and how sure it is (the blue circle), so we can see how
+        // good location is underground (cell + Wi-Fi, little or no GPS).
+        state.layers.me?.remove();
+        state.layers.me = L.layerGroup([
+          L.circle(me, { radius: acc, color: "#6cc3ff", weight: 1, fillOpacity: 0.12 }),
+          L.circleMarker(me, { radius: 7, color: "#fff", weight: 2, fillColor: "#2f8cff", fillOpacity: 1 }),
+        ]).addTo(map);
+        map.setView(me, Math.max(map.getZoom(), 17));
         const best = state.tunnelBuildings.map((b) => ({ b, d: meters(me, P(String(b.entry))) })).sort((x, y) => x.d - y.d)[0];
-        if (!best || best.d > 1500) { toast("You don't seem to be downtown. Pick your building from the list."); return; }
+        if (!best || best.d > 1500) { toast(`You don't seem to be downtown (±${acc} m). Pick your building from the list.`); return; }
         setFrom(best.b.name);
-        toast(`Closest: ${best.b.name}. GPS can be off by a block, so change it if that's wrong.`, 5000);
-      }, () => toast("Couldn't get your location. Pick your building from the list."), { enableHighAccuracy: true, timeout: 10000 });
+        toast(`Closest: ${best.b.name} (location accurate to about ±${Math.round(acc * 3.281)} ft). Change it if that's wrong.`, 6000);
+        console.info("location test", { acc, building: best.b.name });
+      }, () => toast("Couldn't get your location. Pick your building from the list."), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
     });
     $("clearRoute").addEventListener("click", () => {
       state.route = null; state.layers.route.clearLayers();
