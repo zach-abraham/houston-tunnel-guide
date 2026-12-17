@@ -30,7 +30,9 @@
     adj: null, edgeIndex: null, buildingName: new Map(), tunnelBuildings: [],
     from: null, to: null, route: null, step: 0, survey: false, layers: {},
     signs: {}, landmarks: [],
+    basePlaces: [], closures: [], closed: new Set(), rail: [],
   };
+  const stored = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 
   // ---------------------------------------------------------------- small helpers
   const R = 6371000;
@@ -158,7 +160,8 @@
   }
 
   // Dijkstra from every tunnel point under the start building to the nearest point under the destination.
-  function shortestPath(startNodes, endNodes) {
+  // Closed stretches are skipped unless evenClosed is set (to tell "closed" from "never connected").
+  function shortestPath(startNodes, endNodes, evenClosed = false) {
     const dist = new Map(), prev = new Map(), done = new Set(), goal = new Set(endNodes);
     const queue = [];
     for (const n of startNodes) { dist.set(n, 0); queue.push([0, n]); }
@@ -173,6 +176,7 @@
         return { path, cost: du };
       }
       for (const { to, w } of state.adj.get(u) || []) {
+        if (!evenClosed && state.closed.has(`${u}|${to}`)) continue;
         const nd = du + w;
         if (nd < (dist.get(to) ?? Infinity)) { dist.set(to, nd); prev.set(to, u); queue.push([nd, to]); }
       }
@@ -200,7 +204,7 @@
         return { path, cost: du };
       }
       for (const { to, w } of state.adj.get(u) || []) {
-        if (to === p) continue; // no doubling back
+        if (to === p || state.closed.has(`${u}|${to}`)) continue; // no doubling back, nothing closed
         let extra = 0;
         if (p != null) {
           if (Math.abs(turnOf(bearing(P(p), P(u)), bearing(P(u), P(to)))) >= 40) extra += TURN_COST;
@@ -248,6 +252,30 @@
       .map(([name, polys]) => ({ name, inside: polys.some((poly) => insidePolygon(p, poly)), d: Math.min(...polys.map((poly) => metersToPolygon(p, poly))) }))
       .sort((a, b) => b.inside - a.inside || a.d - b.d);
   }
+
+  // ---------------------------------------------------------------- METRORail stops (ROADMAP 23)
+  // Positions and lines come from OpenStreetMap (data/houston.json "rail"). Street walk = straight line × 1.25.
+  const railWalk = (d) => minutes(d * 1.25);
+  const railLines = (stop) => tr("railLines", stop.lines.map((l) => tr(`line_${l}`)));
+  const metersToBuilding = (pt, name) => Math.min(...(state.tunnelShapes.get(name) || []).map((poly) => (insidePolygon(pt, poly) ? 0 : metersToPolygon(pt, poly))));
+  // The closest stop to a building: { stop, d (m) }.
+  function railNear(name) {
+    let best = null;
+    for (const stop of state.rail) for (const at of stop.at) { const d = metersToBuilding(at, name); if (d < (best?.d ?? Infinity)) best = { stop, d }; }
+    return best;
+  }
+  // Where to come up for a stop: the connected tunnel building closest to one of its platforms.
+  const exitCache = new Map();
+  function railExit(stop) {
+    if (!exitCache.has(stop.name)) {
+      let best = null;
+      for (const b of state.tunnelBuildings) if (b.main) for (const at of stop.at) { const d = metersToBuilding(at, b.name); if (d < (best?.d ?? Infinity)) best = { b, d }; }
+      exitCache.set(stop.name, best);
+    }
+    return exitCache.get(stop.name);
+  }
+  const stopLabel = (stop) => `${stop.name} (METRORail)`;
+  const stopByLabel = (label) => state.rail.find((x) => stopLabel(x) === label);
 
   // What you'll see around a tunnel point: the building above you, a known landmark you pass
   // (signs.json), or the closest building we have tunnel points under.
@@ -372,8 +400,8 @@
 
     const steps = [fromB.here ? {
       node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
-      text: tr("newRouteHere", fromB.name),
-      meta: tr("newRouteMeta"),
+      text: fromB.text || tr("newRouteHere", fromB.name),
+      meta: fromB.meta || tr("newRouteMeta"),
     } : {
       node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
       text: tr("goDown", fromB.name),
@@ -411,6 +439,12 @@
       steps.push({ node: leg.start, brg: leg.firstBrg, kind: leg.kind, text, meta: metaBits.join(" · "), verified: leg.verified, len: leg.len, seg: seg || "", turn: turnKey });
     });
     const place = dest && dest.type === "place" ? allPlaces().find((p) => p.name === dest.label && p.building === toB.name) : null;
+    const stop = dest?.type === "stop" ? stopByLabel(dest.label) : null;
+    if (stop) {
+      steps.push({ node: path[path.length - 1], brg: legs[legs.length - 1]?.lastBrg ?? 0, kind: "arrive",
+        text: tr("arriveStop", toB.name, stop.name, railWalk(railExit(stop).d)), meta: `${tr("arriveStopMeta")} · ${railLines(stop)}` });
+      return steps;
+    }
     steps.push({
       node: path[path.length - 1], brg: legs[legs.length - 1]?.lastBrg ?? 0, kind: "arrive",
       text: place ? (place.spot ? tr("arriveSpot", toB.name, place.name, place.spot) : tr("arriveHere", toB.name, place.name)) : tr("arrive", toB.name),
@@ -464,10 +498,18 @@
       }).addTo(tunnels);
     }
 
-    const zoomLabels = () => (map.getZoom() >= 17 ? labels.addTo(map) : labels.remove());
+    const zoomLabels = () => {
+      if (map.getZoom() >= 17) labels.addTo(map); else labels.remove();
+      map.getContainer().classList.toggle("far", map.getZoom() < 16); // small signs on the overview
+    };
     map.on("zoomend", zoomLabels);
     zoomLabels();
+    for (const stop of state.rail) for (const at of stop.at) {
+      L.marker(at, { icon: L.divIcon({ className: "", html: '<div class="rail" aria-hidden="true">🚊</div>', iconSize: [20, 20] }), title: `${stopLabel(stop)} · ${railLines(stop)}` })
+        .on("click", () => stopPopup(stop, at)).addTo(map);
+    }
     state.layers.route = L.layerGroup().addTo(map);
+    state.layers.closures = L.layerGroup().addTo(map);
     // The bottom sheet grows and shrinks; tell the map so centering stays right.
     if ("ResizeObserver" in window) new ResizeObserver(() => map.invalidateSize()).observe($("map"));
     map.fitBounds(L.latLngBounds(Object.values(d.nodes)).pad(0.05));
@@ -477,8 +519,8 @@
     const tb = state.tunnelBuildings.find((b) => b.name === name);
     if (!tb) return;
     const html = `<b>${esc(name)}</b><br><div class="row" style="margin-top:6px">
-      <button class="btn small" data-act="from">Start here</button>
-      <button class="btn small" data-act="to">Go here</button></div>`;
+      <button class="btn small" data-act="from">${esc(tr("popFrom"))}</button>
+      <button class="btn small" data-act="to">${esc(tr("popTo"))}</button></div>`;
     const pop = L.popup().setLatLng(latlng).setContent(html).openOn(map);
     pop.getElement().addEventListener("click", (ev) => {
       const act = ev.target?.dataset?.act;
@@ -489,8 +531,158 @@
     });
   }
 
+  function stopPopup(stop, at) {
+    const pop = L.popup().setLatLng(at).setContent(`<b>${esc(stopLabel(stop))}</b><br>${esc(railLines(stop))}<div class="row" style="margin-top:6px"><button class="btn small" data-act="to">${esc(tr("popTo"))}</button></div>`).openOn(map);
+    pop.getElement().addEventListener("click", (ev) => {
+      if (ev.target?.dataset?.act !== "to") return;
+      setTo(stopItem(stop));
+      map.closePopup();
+      if (state.from) plan(); else toast(tr("pickFirst"));
+    });
+  }
+
+  // ---------------------------------------------------------------- live updates: closed passages and listing fixes
+  // ROADMAP 21. A moderator closes a passage or fixes a listing, and every phone picks it up here, signed in
+  // or not (supabase/updates has the rules). The last copy is kept for underground, and everything is
+  // checked again before use. Your own "it's blocked" report counts at once, but only on this phone.
+  const BLOCKED = "A door or passage is blocked or locked";
+  const MINE_HOURS = 3, LIVE_EVERY = 5 * 60e3;
+  let liveAt = 0, liveSeen = "", shutSeen = "[]";
+  async function loadLive() {
+    if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) return;
+    liveAt = Date.now();
+    const get = async (query) => {
+      const r = await fetch(`${CFG.supabaseUrl.replace(/\/$/, "")}/rest/v1/${query}`, { headers: { apikey: CFG.supabaseAnonKey }, cache: "no-store" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    };
+    try {
+      const [closures, places] = await Promise.all([get("closures?select=id,links,note,created_at,expires_at&limit=200"), get("place_live?select=place_id,hours,hours_on,checked,gone&limit=2000")]);
+      localStorage.setItem("live", JSON.stringify({ closures, places }));
+    } catch { return; } // no signal: the last copy stays in use
+    applyLive();
+  }
+  const isDay = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const goodHours = (h) => Array.isArray(h?.days) && h.days.length > 0 && h.days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+    && [h.open, h.close].every((x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x)) && h.open < h.close;
+  function withLive(p, live, mine) {
+    const out = { ...p };
+    if (live && goodHours(live.hours)) { out.hours = live.hours; out.ownerHours = isDay(live.hours_on) ? live.hours_on : null; }
+    const seen = isDay(live?.checked) ? live.checked : "";
+    // Your own tap counts until it's on the server (or, if it never goes there, until someone checks later).
+    const own = mine && !mine.undo && isDay(mine.on) && (mine.sent ? !live : mine.on >= seen) ? mine : null;
+    const theirs = mine?.undo ? null : live; // you just took yours back and that hasn't been sent yet
+    out.checked = [p.checked, theirs && seen, own?.on].filter(isDay).sort().at(-1) || null;
+    out.gone = own ? !!own.gone : theirs?.gone === true || !!p.gone;
+    // Which button shows as pressed: your tap, as long as it's what everyone sees.
+    const stands = own || (mine?.sent && mine.on === seen && !!mine.gone === (live.gone === true) ? mine : null);
+    out.myCheck = stands ? (stands.gone ? "gone" : "here") : "";
+    return out;
+  }
+  function applyLive() {
+    if (!state.adj) return;
+    const copy = stored("live", {}), mine = stored("placeChecks", {}), now = Date.now(), closures = [];
+    for (const c of [...stored("myClosures", []), ...(Array.isArray(copy.closures) ? copy.closures : [])]) {
+      const ends = Date.parse(c?.expires_at), links = [];
+      if (!(ends > now) || !Array.isArray(c.links)) continue;
+      for (let i = 0; i + 1 < c.links.length; i += 2) {
+        const a = String(c.links[i]), b = String(c.links[i + 1]);
+        if (state.edgeIndex.has(`${a}|${b}`)) links.push([a, b]); // skip tunnel points this map doesn't have
+      }
+      if (links.length) closures.push({ id: c.id, mine: !!c.mine, note: String(c.note || ""), since: Date.parse(c.created_at), ends, links });
+    }
+    const seen = JSON.stringify([closures, copy.places, mine]), shut = JSON.stringify(closures.map((c) => [c.id, c.links]));
+    if (seen === liveSeen) return; // nothing new: don't redraw under someone's finger
+    const closuresChanged = shut !== shutSeen;
+    liveSeen = seen;
+    shutSeen = shut;
+    state.closures = closures;
+    state.closed = new Set(closures.flatMap((c) => c.links.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`])));
+    walkCache.clear();
+    const live = new Map((Array.isArray(copy.places) ? copy.places : []).map((x) => [x?.place_id, x]));
+    state.places = state.basePlaces.map((p) => withLive(p, live.get(p.id), mine[p.id]));
+    drawClosures();
+    if (state.nearCat && !$("nearby").hidden) nearbyList(state.nearCat);
+    // The plan on screen went around a closure (or found no way): it may have reopened.
+    if (closuresChanged && state.planShut) {
+      const planning = !$("result").hidden && (!state.route || (state.step === 0 && !state.route.fromNode));
+      if (planning && state.from && state.to) { plan(); return; }
+      if (!closures.some((c) => c.id === state.planShut)) { state.planShut = null; $("closedNote").hidden = true; }
+    }
+    checkAhead();
+  }
+  // "Lamar Tunnel, near 811 Main"
+  function closureName(c) {
+    const way = c.links.map(([a, b]) => state.edgeIndex.get(`${a}|${b}`)?.way.name).find(Boolean);
+    const name = signOf(way)?.sign || way || tr("passage"), at = c.links.flat().map((n) => whereIs(n)?.name).find(Boolean);
+    return at ? tr("passageNear", name, at) : name;
+  }
+  const dayFmt = new Intl.DateTimeFormat(LANG === "es" ? "es-US" : "en-US", { timeZone: CFG.timeZone, month: "short", day: "numeric" });
+  const closureWhen = (c) => (c.mine ? tr("closedMine", timeFmt.format(c.ends)) : tr("closedWhen", dayFmt.format(c.since), dayFmt.format(c.ends)));
+  function drawClosures() {
+    const layer = state.layers.closures, list = state.closures;
+    layer.clearLayers();
+    for (const c of list) {
+      for (const [a, b] of c.links) {
+        L.polyline([P(a), P(b)], { color: "#14181f", weight: 9, interactive: false }).addTo(layer);
+        L.polyline([P(a), P(b)], { color: "#ff5a4f", weight: 5, dashArray: "2 8", lineCap: "round", interactive: false }).addTo(layer);
+      }
+      L.marker(closureSpot(c), { icon: L.divIcon({ className: "", html: '<div class="no-entry" aria-hidden="true"></div>', iconSize: [22, 22] }), title: tr("closedTitle", closureName(c)) })
+        .bindPopup(`<b>${esc(tr("closedTitle", closureName(c)))}</b>${c.note ? `<br>${esc(c.note)}` : ""}<br><small>${esc(closureWhen(c))}</small>`).addTo(layer);
+    }
+    $("closureBar").hidden = !list.length;
+    $("closureBar").textContent = list.length ? tr("closureBar", list.length, closureName(list[0])) : "";
+    if ($("closuresDlg").open) renderClosures();
+  }
+  function closureSpot(c) {
+    const [a, b] = c.links[Math.floor(c.links.length / 2)].map(P);
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  }
+  function renderClosures() {
+    const staff = window.TunnelAccount?.isStaff();
+    $("closuresList").innerHTML = state.closures.length ? state.closures.map((c, i) => `<article class="rev" data-i="${i}">
+      <p><b>${esc(closureName(c))}</b><br><small class="muted">${esc(closureWhen(c))}</small></p>${c.note ? `<p>${esc(c.note)}</p>` : ""}
+      <div class="row"><button class="btn ghost small" data-show>${esc(tr("showOnMap"))}</button>${c.mine || staff ? `<button class="btn ghost small" data-reopen>${esc(tr(c.mine ? "reopenMine" : "reopen"))}</button>` : ""}</div>
+    </article>`).join("") : `<p class="muted">${esc(tr("noClosures"))}</p>`;
+  }
+  const closuresOn = (path) => {
+    const used = new Set(path.slice(1).map((n, i) => `${path[i]}|${n}`));
+    return state.closures.filter((c) => c.links.some(([a, b]) => used.has(`${a}|${b}`) || used.has(`${b}|${a}`)));
+  };
+  // Something on the open route just closed (an update arrived, or you reported it yourself).
+  const stepAt = (i) => Math.max(0, state.route.cum.findIndex((c) => c >= state.route.stepPos[i] - 0.5)); // index into route.path
+  function checkAhead() {
+    const r = state.route, box = $("closedAhead");
+    box.hidden = true;
+    if (!r || r.path.length < 2 || !state.closures.length) return;
+    const hit = closuresOn(r.path.slice(stepAt(state.step)))[0];
+    if (!hit) return;
+    if ($("walk").hidden && state.step === 0 && !r.fromNode) { plan(); return; } // not walking yet: just plan again
+    $("closedAheadText").textContent = tr("closedAhead", closureName(hit));
+    $("goAround").hidden = false;
+    box.hidden = false;
+  }
+  function goAround() {
+    const r = state.route;
+    if (!r) return;
+    const node = String(r.steps[state.step].node), hit = closuresOn(r.path.slice(stepAt(state.step)))[0];
+    const from = { text: tr("goBackTo", whereIs(node)?.name || ""), meta: tr("goBackMeta") };
+    if (rerouteFrom(node, from)) { toast(tr("newRouteAround")); return; }
+    $("closedAheadText").textContent = tr("closedNoWay", hit ? closureName(hit) : tr("passage"), minutes(meters(P(node), P(String(r.toB.entry))) * 1.25));
+    $("goAround").hidden = true;
+  }
+  // The hallway walked in step i, as tunnel point pairs. The first step (going down) counts as the one after it.
+  function legLinks(i) {
+    const r = state.route, last = r.steps.length - 1;
+    let a = stepAt(i), b = i < last ? stepAt(i + 1) : a;
+    if (a === b && i + 2 <= last) { a = b; b = stepAt(i + 2); }
+    const out = [];
+    for (let k = a; k < b; k++) out.push(+r.path[k], +r.path[k + 1]);
+    return out.slice(0, 120);
+  }
+
   // ---------------------------------------------------------------- places + photos
-  const allPlaces = () => [...state.places, ...state.surveyPlaces];
+  const allPlaces = () => [...state.places, ...state.surveyPlaces].filter((p) => !p.gone);
   function placesIn(buildingName) {
     return allPlaces().filter((p) => p.building === buildingName);
   }
@@ -507,8 +699,8 @@
     const [y, m, d] = String(iso).split("-").map(Number);
     return `${m}/${d}${y !== new Date().getFullYear() ? `/${String(y).slice(2)}` : ""}`;
   }
-  const checkedText = (p) => (p.checked ? tr("checked", fmtDate(p.checked)) : tr("notConfirmed"));
-  const checkedSpan = (p) => `<span class="tag ${p.checked ? "ok" : "muted"}">${esc(checkedText(p))}</span>`;
+  const checkedText = (p) => (p.checked ? tr("checked", fmtDate(p.checked)) : p.ownerHours ? tr("ownerHours", fmtDate(p.ownerHours)) : tr("notConfirmed"));
+  const checkedSpan = (p) => `<span class="tag ${p.checked || p.ownerHours ? "ok" : "muted"}">${esc(checkedText(p))}</span>`;
   function photoFor(step) {
     const key = `${step.node}:${SHORT[dirIndex(step.brg)]}`;
     return state.surveyPhotos.get(key) || (state.photos[key] ? `photos/${state.photos[key]}` : null);
@@ -530,6 +722,7 @@
     if (state.from) localStorage.setItem("from", state.from.name);
     updateGo();
     if (state.nearCat && !$("nearby").hidden) nearbyList(state.nearCat); // walk times from the new start
+    renderCheckHere();
   }
   function setTo(item) {
     state.to = item;
@@ -549,11 +742,12 @@
       const toB = state.tunnelBuildings.find((b) => b.name === toName);
       let v = null;
       if (toB) v = toB.name === state.from.name ? 0 : shortestPath(state.from.nodes, toB.nodes)?.cost ?? null;
+      if (v == null && toB && state.closed.size && shortestPath(state.from.nodes, toB.nodes, true)) v = Infinity; // only a closure is in the way
       walkCache.set(key, v);
     }
     return walkCache.get(key);
   }
-  const walkLabel = (c) => (c == null ? "" : c === 0 ? tr("inThisBuilding") : tr("minWalk", minutes(c)));
+  const walkLabel = (c) => (c == null ? "" : c === 0 ? tr("inThisBuilding") : c === Infinity ? tr("wayClosed") : tr("minWalk", minutes(c)));
 
   // ---------------------------------------------------------------- search: typos, everyday words, recents
   // Search used to need exact spelling. Now "chikfila", "starbuks" and "cafe basil" work, everyday words
@@ -642,6 +836,12 @@
     const cost = walkCost(b.name);
     return { type: "building", name: b.name, label: b.name, cost, ok: true, sub: `${walkLabel(cost)}${b.address || tr("buildingWord")}` };
   }
+  function stopItem(stop) {
+    const up = railExit(stop);
+    const cost = walkCost(up.b.name);
+    return { type: "stop", name: up.b.name, label: stopLabel(stop), cost, ok: true, sub: `${walkLabel(cost)}${railLines(stop)} · ${tr("railVia", up.b.name, railWalk(up.d))}` };
+  }
+  const RAIL_WORDS = "metrorail metro rail light rail lightrail train tram station tren tranvia estacion";
   function searchItems(q) {
     const words = norm(q).split(" ").filter(Boolean);
     if (!words.length) return [];
@@ -651,12 +851,14 @@
       .filter((x) => x.score != null).map((x) => ({ ...placeItem(x.p), score: x.score })).sort(byRank);
     const blds = state.tunnelBuildings.map((b) => ({ b, score: matchScore(words, "", `${b.name} ${b.address || ""}`, b.name) }))
       .filter((x) => x.score != null).map((x) => ({ ...buildingItem(x.b), score: x.score })).sort(byRank);
+    const stops = state.rail.map((st) => ({ st, score: matchScore(words, `${st.name} ${RAIL_WORDS}`, st.lines.map((l) => `${l} line linea`).join(" "), st.name) }))
+      .filter((x) => x.score === 0).map((x) => ({ ...stopItem(x.st), score: 0 })).sort(byRank);
     // A building you're naming ("1000 main") comes first, then exact matches (places, then buildings),
     // then the typo and everyday-word matches.
     const typed = words.join(" "), named = (x) => norm(x.label).startsWith(typed);
     const exact = (x) => x.score === 0;
     return [...blds.filter(named), ...places.filter(exact), ...blds.filter((x) => exact(x) && !named(x)),
-      ...places.filter((x) => !exact(x)), ...blds.filter((x) => !exact(x) && !named(x))].slice(0, 12);
+      ...stops, ...places.filter((x) => !exact(x)), ...blds.filter((x) => !exact(x) && !named(x))].slice(0, 12);
   }
   // Recent destinations, newest first (shown when the To box is empty).
   const recents = () => { try { return JSON.parse(localStorage.getItem("recent") || "[]"); } catch { return []; } };
@@ -668,6 +870,7 @@
   function recentItems() {
     return recents().map((r) => {
       if (r.type === "place") { const p = allPlaces().find((x) => x.name === r.label && x.building === r.name); return p && placeItem(p); }
+      if (r.type === "stop") { const st = stopByLabel(r.label); return st && stopItem(st); }
       const b = state.tunnelBuildings.find((x) => x.name === r.name);
       return b && buildingItem(b);
     }).filter(Boolean);
@@ -691,7 +894,7 @@
     const toB = state.tunnelBuildings.find((b) => b.name === state.to.name);
     if (!toB) { toast(tr("placeNotOnMap")); return; }
     state.layers.route.clearLayers();
-    $("routeNote").hidden = true;
+    $("routeNote").hidden = $("closedNote").hidden = true;
     const startNodes = state.from.nodes.map(String), endNodes = toB.nodes.map(String);
     let steps, path, total;
     if (state.from.name === toB.name) {
@@ -701,9 +904,13 @@
       total = 0;
     } else {
       const res = shortestPath(startNodes, endNodes);
+      // The way this route would normally go, to say what's closed on it.
+      const usual = state.closed.size ? shortestPath(startNodes, endNodes, true) : null, shut = usual ? closuresOn(usual.path)[0] : null;
+      state.planShut = shut?.id ?? null;
+      if (res && shut) { $("closedNote").textContent = tr("closedAround", closureName(shut)); $("closedNote").hidden = false; }
       if (!res) {
         const m = meters(P(startNodes[0]), P(endNodes[0]));
-        $("routeNote").textContent = tr("noConnection", minutes(m * 1.3));
+        $("routeNote").textContent = shut ? tr("closedNoWay", closureName(shut), minutes(m * 1.3)) : tr("noConnection", minutes(m * 1.3));
         $("routeNote").hidden = false;
         L.polyline([P(startNodes[0]), P(endNodes[0])], { color: "#ffb547", weight: 4, dashArray: "2 8" }).addTo(state.layers.route);
         stopLive();
@@ -756,6 +963,7 @@
     state.route = { steps, toB, total, path, coords, cum, cumTotal: cum[cum.length - 1], stepPos };
     state.step = 0;
     speech.last = -1; // a new route reads from its first step
+    $("closedAhead").hidden = true;
   }
 
   function showResult(steps, total) {
@@ -774,7 +982,10 @@
     const destLabel = state.to?.type === "place" ? state.to.label : null;
     const here = toB ? placesIn(toB.name).sort((a, b) => (b.name === destLabel) - (a.name === destLabel) || !!b.checked - !!a.checked) : [];
     const SHOW = 3; // keep the directions near the top; the rest of the building's shops fold away
-    $("placesHere").innerHTML = here.length ? `<div class="places"><h3>${esc(tr("inBuilding", toB.name))}</h3>${here.map((p, i) => {
+    const rail = toB && steps.length && state.to?.type !== "stop" ? railNear(toB.name) : null;
+    $("railNote").hidden = !rail || railWalk(rail.d) > 10;
+    if (rail) $("railNote").textContent = tr("railNear", toB.name, rail.stop.name, railLines(rail.stop), railWalk(rail.d));
+    $("placesHere").innerHTML = state.survey && toB ? checkList(toB.name, true) : here.length ? `<div class="places"><h3>${esc(tr("inBuilding", toB.name))}</h3>${here.map((p, i) => {
       const st = placeStatus(p);
       const tags = `${p.spot ? ` <small class="muted">${esc(p.spot)}</small>` : ""} <small>· ${checkedSpan(p)}</small>`;
       return `<div class="place${p.name === destLabel ? " dest" : ""}"${i >= SHOW ? " hidden" : ""}><span>${esc(p.name)}${tags}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
@@ -797,6 +1008,7 @@
     map.setView(P(s.node), Math.max(map.getZoom(), 18), { animate: true });
     [...$("steps").children].forEach((li, j) => li.classList.toggle("active", j === i));
     saveTrip();
+    checkAhead();
   }
 
   function renderWalk() {
@@ -806,7 +1018,7 @@
     const surveyBtns = state.survey ? `<div class="survey-row">
         <button class="btn ghost small" data-survey="photo">${esc(tr(photo ? "replacePhoto" : "addPhoto"))}</button>
         <button class="btn ghost small" data-survey="place">${esc(tr("placeHere"))}</button></div>
-        <p class="step-meta">${esc(tr("photoKey", `${s.node}:${SHORT[dirIndex(s.brg)]}`))}</p>` : "";
+        <p class="step-meta">${esc(tr("photoKey", `${s.node}:${SHORT[dirIndex(s.brg)]}`))}</p>${checkList(underOf(s.node) || (i === steps.length - 1 ? state.route.toB.name : ""))}` : "";
     $("walkCount").textContent = tr("stepOf", i + 1, steps.length);
     $("walkCard").innerHTML = `<div class="card">
       <div class="photo" ${photo ? `style="background-image:url('${photo}')"` : ""}>${photo ? "" : tr("noPhoto")}</div>
@@ -938,31 +1150,39 @@
     map.panTo(p, { animate: true }); // keep the dot in view while it's trustworthy
   }
   // A route that starts from a tunnel point instead of a building (re-route, or resuming one).
-  function routeFromNode(node, toB) {
+  function routeFromNode(node, toB, from = {}) {
     const res = shortestPath([node], toB.nodes);
     if (!res) return false;
-    const steps = directions(res.path, { name: whereIs(node)?.name || "", here: true }, toB, state.to);
+    $("closedNote").hidden = true;
+    const steps = directions(res.path, { name: whereIs(node)?.name || "", here: true, ...from }, toB, state.to);
     setRoute(res.path, steps, toB, steps.reduce((s, x) => s + (x.len || 0), 0));
     state.route.fromNode = node;
     showResult(steps, state.route.total);
     return true;
   }
-  // The tunnel point closest to p, and how far away it is (m).
-  function nearestNode(p) {
+  // The tunnel point closest to p, and how far away it is (m). "open" leaves out points in the middle of a
+  // closed stretch, where no route can start.
+  function nearestNode(p, open = false) {
     let node = null, d = Infinity;
-    for (const n of state.adj.keys()) { const x = meters(p, P(n)); if (x < d) { d = x; node = n; } }
+    for (const [n, links] of state.adj) {
+      if (open && links.every((l) => state.closed.has(`${n}|${l.to}`))) continue;
+      const x = meters(p, P(n));
+      if (x < d) { d = x; node = n; }
+    }
     return { node, d };
   }
-  function rerouteFromHere() {
-    if (!live.fix || !state.route) return;
-    const best = nearestNode(live.fix.p).node;
+  function rerouteFrom(node, from) {
     const walking = !$("walk").hidden;
-    if (!best || !routeFromNode(best, state.route.toB)) { toast(tr("noRouteHere")); return; }
+    if (!node || !routeFromNode(node, state.route.toB, from)) return false;
     state.step = 0;
     live.off = 0;
     $("reroute").hidden = true;
     if (walking) { $("result").hidden = true; $("walk").hidden = false; renderWalk(); } else focusStep(0);
-    toast(tr("newRouteToast"));
+    return true;
+  }
+  function rerouteFromHere() {
+    if (!live.fix || !state.route) return;
+    toast(tr(rerouteFrom(nearestNode(live.fix.p, true).node) ? "newRouteToast" : "noRouteHere"));
   }
 
   // ---------------------------------------------------------------- survey: photos + places captured on the walk
@@ -993,16 +1213,59 @@
     state.surveyPlaces.push(p);
     toast(tr("placeSaved", p.name, building));
   }
+  // One tap per listing while you walk past: "Still here" or "Gone". Stale listings are what sank the old
+  // Houston Tunnels app. Saved on this phone; a moderator's checks also go live for everyone (staff.js).
+  const todayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: CFG.timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+  function checkButtons(p) {
+    const done = p.myCheck;
+    return `<button class="btn ghost small" data-check="here" aria-pressed="${done === "here"}">${esc(tr("stillHere"))}</button>
+      <button class="btn ghost small" data-check="gone" aria-pressed="${done === "gone"}">${esc(tr("goneBtn"))}</button>`;
+  }
+  const checkHead = (list) => esc(tr("checkHead", list.length, list.filter((p) => p.myCheck).length));
+  function checkList(building, open = false) {
+    const list = state.places.filter((p) => p.building === building);
+    if (!list.length) return "";
+    return `<details class="checks"${open ? " open" : ""} data-building="${esc(building)}"><summary>${checkHead(list)}</summary>${list.map((p) => `<div class="check" data-id="${esc(p.id)}">
+      <span>${esc(p.name)}${p.spot ? ` <small class="muted">${esc(p.spot)}</small>` : ""}<br><small>${checkedSpan(p)}${p.gone ? ` · ${esc(tr("markedGone"))}` : ""}</small></span>
+      <span class="row">${checkButtons(p)}</span></div>`).join("")}</details>`;
+  }
+  function renderCheckHere() { $("checkHere").innerHTML = state.survey && state.from ? checkList(state.from.name) : ""; }
+  async function markPlace(id, gone) {
+    const checks = stored("placeChecks", {}), was = checks[id];
+    const undo = state.places.find((x) => x.id === id)?.myCheck === (gone ? "gone" : "here"); // the same button again takes it back
+    // n tells one tap from the next while a request is on its way. If the server may already have it
+    // (tried), taking it back has to be sent too.
+    const n = Math.max(Date.now(), (was?.n || 0) + 1);
+    if (undo && !was?.tried) delete checks[id];
+    else checks[id] = undo ? { undo: true, tried: true, n } : { gone, on: todayFmt.format(new Date()), n, ...(was?.tried ? { tried: true } : {}) };
+    localStorage.setItem("placeChecks", JSON.stringify(checks));
+    applyLive();
+    const p = state.places.find((x) => x.id === id);
+    showCheck(p);
+    const sent = await window.TunnelStaff?.syncChecks();
+    toast(tr(undo ? "checkUndone" : sent ? "checkLive" : "checkSaved", p.name), 1800);
+  }
+  // Update every copy of this row in place, so the list doesn't fold up or jump.
+  function showCheck(p) {
+    const id = p.id;
+    for (const row of document.querySelectorAll(`.check[data-id="${CSS.escape(id)}"]`)) {
+      row.querySelector(".row").innerHTML = checkButtons(p);
+      row.querySelector("small:last-of-type").innerHTML = `${checkedSpan(p)}${p.gone ? ` · ${esc(tr("markedGone"))}` : ""}`;
+      const box = row.closest("details");
+      box.querySelector("summary").textContent = tr("checkHead", box.querySelectorAll(".check").length, box.querySelectorAll('[aria-pressed="true"]').length);
+    }
+  }
   async function exportAll() {
     const [photos, places, reports] = await Promise.all([db.all("photos"), db.all("places"), db.all("reports")]);
+    const checks = Object.entries(stored("placeChecks", {})).filter(([, c]) => !c.undo).map(([id, c]) => ({ id, gone: !!c.gone, on: c.on }));
     const toDataURL = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
-    const out = { exported: new Date().toISOString(), places, reports, photos: [] };
+    const out = { exported: new Date().toISOString(), places, reports, checks, photos: [] };
     for (const p of photos) out.photos.push({ id: p.id, node: p.node, facing: p.facing, taken: p.taken, dataURL: await toDataURL(p.blob) });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
     a.download = `tunnel-survey-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    toast(tr("exported", places.length, photos.length, reports.length));
+    toast(tr("exported", places.length, photos.length, reports.length, checks.length));
   }
 
   // ---------------------------------------------------------------- tunnel vs. outside
@@ -1069,7 +1332,7 @@
   function shareURL() {
     const u = new URL(location.pathname, location.origin);
     u.searchParams.set("from", state.from.name);
-    if (state.to.type === "place") { u.searchParams.set("to", state.to.label); u.searchParams.set("in", state.to.name); }
+    if (state.to.type !== "building") { u.searchParams.set("to", state.to.label); u.searchParams.set("in", state.to.name); }
     else u.searchParams.set("to", state.to.name);
     return u.toString();
   }
@@ -1094,10 +1357,10 @@
     history.replaceState(null, "", location.pathname);
     const fromB = state.tunnelBuildings.find((b) => b.name === from);
     const toB = state.tunnelBuildings.find((b) => b.name === (inB || to));
-    const place = inB ? allPlaces().find((p) => p.name === to && p.building === inB) : null;
+    const place = inB ? allPlaces().find((p) => p.name === to && p.building === inB) : null, stop = inB ? stopByLabel(to) : null;
     if (!fromB || !toB) { toast(tr("sharedMissing")); return true; }
     setFrom(fromB.name);
-    setTo(place ? { type: "place", name: toB.name, label: place.name } : { type: "building", name: toB.name, label: toB.name });
+    setTo(stop ? stopItem(stop) : place ? { type: "place", name: toB.name, label: place.name } : { type: "building", name: toB.name, label: toB.name });
     plan();
     return true;
   }
@@ -1109,7 +1372,7 @@
   function saveTrip() {
     if (!state.route || !state.from || !state.to) return;
     localStorage.setItem("trip", JSON.stringify({ from: state.from.name, to: state.to, step: state.step,
-      walk: !$("walk").hidden, fromNode: state.route.fromNode || null, at: Date.now() }));
+      node: String(state.route.steps[state.step]?.node ?? ""), walk: !$("walk").hidden, fromNode: state.route.fromNode || null, at: Date.now() }));
   }
   function clearTrip() { localStorage.removeItem("trip"); }
   function restoreTrip() {
@@ -1123,6 +1386,13 @@
     if (t.fromNode && state.adj.has(String(t.fromNode))) {
       if (routeFromNode(String(t.fromNode), toB)) map.fitBounds(L.latLngBounds(state.route.coords).pad(0.25), { maxZoom: 18 });
     } else plan();
+    // The route isn't the one you were walking anymore (a passage closed or reopened, or the map changed):
+    // go on from the point you'd reached, not from the same step number of another route.
+    if (t.step > 0 && state.adj.has(t.node) && String(state.route?.steps[t.step]?.node) !== t.node) {
+      t.step = 0;
+      if (routeFromNode(t.node, toB, { text: tr("goBackTo", whereIs(t.node)?.name || ""), meta: tr("goOnMeta") })) map.fitBounds(L.latLngBounds(state.route.coords).pad(0.25), { maxZoom: 18 });
+      else t.walk = false;
+    }
     if (!state.route) return false;
     state.step = Math.max(0, Math.min(t.step || 0, state.route.steps.length - 1));
     speech.last = state.step; // don't talk on reload; the next step you reach is read as usual
@@ -1174,12 +1444,21 @@
   }
   async function sendReport() {
     const ctx = state.route ? `Route: ${state.from?.name} → ${state.route.toB.name}, step ${state.step + 1} (point ${state.route.steps[state.step]?.node})` : "No route open";
+    // Which hallway? Only known when you're on a step, not when you're just looking at a plan.
+    const walking = !$("walk").hidden, onStep = state.route?.path.length > 1 && (walking || state.step > 0);
+    const blocked = onStep && $("reportType").value === BLOCKED ? legLinks(state.step) : [];
     const r = { id: `r-${Date.now()}`, type: $("reportType").value, text: $("reportText").value.trim(), context: ctx, at: new Date().toISOString() };
     await db.put("reports", r); // always keep a copy here: there may be no signal
     $("reportText").value = "";
+    // You're standing at it: stop routing this phone through there, and offer the way around.
+    if (blocked.length && walking) {
+      const at = Date.now(), still = stored("myClosures", []).filter((c) => Date.parse(c.expires_at) > at);
+      localStorage.setItem("myClosures", JSON.stringify([{ id: `mine-${at}`, mine: true, links: blocked, created_at: new Date(at), expires_at: new Date(at + MINE_HOURS * 3600e3) }, ...still]));
+      applyLive();
+    }
     // Signed in (and Supabase set up): share it with the moderators too.
     const [lat, lng] = lookingAt(), downtown = lat > 29.7 && lat < 29.8 && lng > -95.42 && lng < -95.32;
-    const shared = await window.TunnelAccount?.share({ kind: r.type, details: r.text.slice(0, 2000), context: ctx.slice(0, 500), ...(downtown ? { lat, lng } : {}) });
+    const shared = await window.TunnelAccount?.share({ kind: r.type, details: r.text.slice(0, 2000), context: ctx.slice(0, 500), ...(downtown ? { lat, lng } : {}), ...(blocked.length ? { links: blocked } : {}) });
     if (shared) { toast(tr(shared === "sent" ? "reportSent" : "reportLimit"), 5000); return; }
     if (CFG.reportEmail) {
       location.href = `mailto:${CFG.reportEmail}?subject=${encodeURIComponent("Tunnel Guide: " + r.type)}&body=${encodeURIComponent(`${r.text}\n\n${r.context}`)}`;
@@ -1274,6 +1553,8 @@
       state.layers.tunnels.eachLayer((l) => l.setStyle({ opacity: 0.95 }));
       $("result").hidden = true; $("walk").hidden = true; $("planner").hidden = false;
       $("sheet").classList.remove("tall");
+      $("closedAhead").hidden = true;
+      renderCheckHere();
     });
     $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) focusStep(+li.dataset.i); });
     $("startWalk").addEventListener("click", () => { $("result").hidden = true; $("walk").hidden = false; renderWalk(); startLive(); });
@@ -1294,6 +1575,23 @@
       else stopSpeech();
     });
     $("rerouteBtn").addEventListener("click", rerouteFromHere);
+    $("goAround").addEventListener("click", goAround);
+    $("closureBar").addEventListener("click", () => { renderClosures(); $("closuresDlg").showModal(); });
+    $("closuresList").addEventListener("click", async (e) => {
+      const c = state.closures[+e.target.closest("[data-i]")?.dataset.i];
+      if (!c) return;
+      if (e.target.closest("[data-show]")) { $("closuresDlg").close(); map.invalidateSize(); map.setView(closureSpot(c), 18.5); }
+      if (!e.target.closest("[data-reopen]")) return;
+      if (c.mine) { localStorage.setItem("myClosures", JSON.stringify(stored("myClosures", []).filter((x) => x.id !== c.id))); applyLive(); }
+      else if (await window.TunnelStaff?.reopen(c.id)) await loadLive();
+      renderClosures();
+    });
+    document.addEventListener("click", (e) => {
+      // Cancel isn't a submit button, so Enter (or "Go" on a phone) can't land on it.
+      e.target.closest("[data-cancel]")?.closest("dialog").close();
+      const btn = e.target.closest("[data-check]"), id = btn?.closest("[data-id]")?.dataset.id;
+      if (id) markPlace(id, btn.dataset.check === "gone");
+    });
     $("updateBtn").addEventListener("click", () => { saveTrip(); location.reload(); });
     $("shareRoute").addEventListener("click", openShare);
     $("routeModes").addEventListener("click", (e) => {
@@ -1349,6 +1647,8 @@
       else {
         if (live.resume && state.route) { live.resume = false; startLive(); }
         state.swReg?.update().catch(() => {}); // look for a new version whenever the app comes back
+        loadLive();
+        window.TunnelStaff?.syncChecks();
       }
     });
     $("prevStep").addEventListener("click", () => { if (state.step > 0) { state.step--; renderWalk(); } });
@@ -1382,6 +1682,8 @@
       state.survey = e.target.checked;
       localStorage.setItem("survey", state.survey ? "1" : "0");
       if (!$("walk").hidden) renderWalk();
+      else if (!$("result").hidden && state.route) showResult(state.route.steps, state.route.total);
+      renderCheckHere();
     });
     $("exportData").addEventListener("click", exportAll);
     let installEvt;
@@ -1411,9 +1713,17 @@
   async function main() {
     applyStaticText();
     startAnalytics();
+    // What account.js and staff.js need from here.
+    const app = { state, P, underOf, closureName, fmtFeet, fmtClock, fmtDate, loadLive, stored, places: () => state.places };
+    window.TunnelStaff?.setup({ tr, toast, esc, $, app });
     window.TunnelAccount?.setup({ cfg: CFG, tr, toast, esc, $ });
     renderHours();
-    setInterval(() => { renderHours(); if (state.route && !$("result").hidden) renderTimes(); }, 60000);
+    setInterval(() => {
+      renderHours();
+      if (state.route && !$("result").hidden) renderTimes();
+      if (!document.hidden && Date.now() - liveAt > LIVE_EVERY) loadLive();
+      else applyLive(); // closures run out on their own
+    }, 60000);
     wire();
     try {
       const [d, places, photos, signs] = await Promise.all([
@@ -1421,7 +1731,8 @@
         loadJSON("data/signs.json").catch(() => ({})),
       ]);
       state.data = d;
-      state.places = places.places || [];
+      state.places = state.basePlaces = places.places || [];
+      state.rail = d.rail || [];
       state.photos = photos.photos || {};
       state.signs = signs || {};
       // Use the names on the signs, not OpenStreetMap's (e.g. "McKinney Garage" is signed "McKinney Place").
@@ -1445,6 +1756,7 @@
       state.tunnelBuildings = d.tunnelBuildings.map((b) => ({ ...b, nodes: b.nodes.map(String).filter((n) => state.adj.has(n)) })).filter((b) => b.nodes.length);
       $("buildInfo").textContent = tr("buildInfo", d.built, state.tunnelBuildings.length, state.places.length);
       drawMap(d);
+      applyLive(); // the last copy first, so a closure still counts with no signal
       fillFrom();
       state.shared = applyShareLink();
     } catch (err) {
@@ -1459,6 +1771,8 @@
       console.warn("Survey storage unavailable", err);
     }
     if (!state.shared && state.adj) restoreTrip();
+    if (state.adj) loadLive();
+    window.TunnelStaff?.syncChecks(); // checks made with no signal
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       // Rival-app scan 12/16: say when a new version arrives instead of swapping silently (which needed
       // a close-and-reopen). The new worker takes over at once; one tap reloads and the trip comes back.
@@ -1469,6 +1783,6 @@
   }
 
   // expose a tiny hook for automated checks
-  window.__tunnel = { state, plan, setFrom, setTo, live };
+  window.__tunnel = { state, plan, setFrom, setTo, live, loadLive, applyLive };
   main();
 })();

@@ -51,4 +51,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Act as each role and check what's allowed and refused
         run: |
-          for f in ci-stub schema tests; do psql -v ON_ERROR_STOP=1 -q -f "supabase/$f.sql"; done
+          cd supabase
+          for f in ci-stub.sql schema.sql updates/*.sql tests.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done

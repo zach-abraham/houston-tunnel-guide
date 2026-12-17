@@ -57,6 +57,10 @@ def main():
         if seg not in ways:
             problems.append(f"Sign color for **{seg}** no longer matches any tunnel name.")
 
+    stops = lambda d: {s["name"] for s in (d or {}).get("rail", [])}
+    if len(stops(new)) < len(stops(old)):
+        problems.append(f"METRORail stops went missing: {', '.join(sorted(stops(old) - stops(new)))}.")
+
     def miles(d):
         return sum(e[2] for e in (d or {}).get("edges", [])) / 1609.34
 
@@ -67,6 +71,8 @@ def main():
     for label, group in (("Added", sorted(nb - ob)), ("Removed", sorted(ob - nb))):
         if group:
             lines.append(f"- {label}: {', '.join(group)}")
+    if stops(new) != stops(old):
+        lines.append(f"- METRORail stops: {', '.join(sorted(stops(new)))}")
     lines.append("")
     if problems:
         lines += ["### Needs a look before merging", ""] + [f"- {p}" for p in problems]

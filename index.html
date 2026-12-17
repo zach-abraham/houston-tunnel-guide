@@ -33,6 +33,7 @@
     <div class="grip" id="grip" aria-hidden="true"></div>
 
     <div id="planner">
+      <button id="closureBar" class="closure-bar" hidden></button>
       <label class="field">
         <span data-i18n="from">From</span>
         <div class="row">
@@ -57,12 +58,18 @@
         <button class="chip cat" data-cat="Service" aria-pressed="false" data-i18n="chipService">✂️ Services</button>
       </div>
       <div id="nearby" class="nearby" hidden></div>
+      <div id="checkHere"></div>
     </div>
 
     <p id="liveStatus" class="live" role="status" hidden></p>
     <div id="reroute" class="note row" hidden>
       <span data-i18n="offRoute">You look off the route.</span>
       <button id="rerouteBtn" class="btn small" data-i18n="rerouteBtn">Re-route from here</button>
+    </div>
+
+    <div id="closedAhead" class="note row ahead" role="status" hidden>
+      <span id="closedAheadText"></span>
+      <button id="goAround" class="btn small" data-i18n="goAround">Go around it</button>
     </div>
 
     <div id="result" hidden>
@@ -83,7 +90,9 @@
       </div>
       <p id="backBy" class="backby" hidden></p>
       <p id="destHours" class="outside warn" hidden></p>
+      <p id="closedNote" class="note" hidden></p>
       <p id="routeNote" class="note" hidden></p>
+      <p id="railNote" class="outside" hidden></p>
       <div id="placesHere"></div>
       <ol id="steps" class="steps"></ol>
     </div>
@@ -143,7 +152,7 @@
       <p class="muted small" data-i18n="noFaces">Please don't include photos of people, security desks or badge readers.</p>
       <p class="muted small" data-i18n-html="osmNote">Is the map itself wrong, like a tunnel that's missing or in the wrong place? <a id="osmNote" href="https://www.openstreetmap.org/note/new" target="_blank" rel="noopener">Leave a note on OpenStreetMap</a>. Volunteer mappers fix it there, and this app picks the fix up on its next map refresh.</p>
       <div class="row">
-        <button value="cancel" class="btn ghost" data-i18n="cancel">Cancel</button>
+        <button type="button" data-cancel class="btn ghost" data-i18n="cancel">Cancel</button>
         <button id="sendReport" value="send" class="btn primary" data-i18n="send">Send</button>
       </div>
     </form>
@@ -153,6 +162,65 @@
     <h2 data-i18n="reviewTitle">Reports to review</h2>
     <div id="reviewList"></div>
     <form method="dialog"><button class="btn ghost" data-i18n="close">Close</button></form>
+  </dialog>
+
+  <dialog id="closeDlg" aria-label="Close a passage" data-i18n-aria="closeTitle">
+    <form id="closeForm" method="dialog">
+      <h2 data-i18n="closeTitle">Close a passage</h2>
+      <p class="muted small" data-i18n="closeHelp">Tap the hallways that are closed. Red means closed.</p>
+      <div id="closeMap" class="close-map"></div>
+      <p id="closeWhat" role="status"></p>
+      <label class="field"><span data-i18n="closeFor">Closed for</span>
+        <select id="closeDays"><option value="1" data-i18n="day1">1 day</option><option value="7" data-i18n="day7">1 week</option><option value="30" data-i18n="day30">30 days</option></select>
+      </label>
+      <label class="field"><span data-i18n="closeNote">Note for everyone (optional)</span><input id="closeNote" maxlength="200" data-i18n-ph="closeNotePh" placeholder="e.g. Door locked for repairs"></label>
+      <div class="row">
+        <button type="button" data-cancel class="btn ghost" data-i18n="cancel">Cancel</button>
+        <button id="closeGo" value="close" class="btn primary" data-i18n="closeGo">Close it for everyone</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="closuresDlg" aria-label="Closed passages" data-i18n-aria="closuresTitle">
+    <h2 data-i18n="closuresTitle">Closed passages</h2>
+    <div id="closuresList"></div>
+    <form method="dialog"><button class="btn ghost" data-i18n="close">Close</button></form>
+  </dialog>
+
+  <dialog id="adminDlg" aria-label="People and activity" data-i18n-aria="acctAdmin">
+    <h2 data-i18n="acctAdmin">People and activity</h2>
+    <div id="adminTabs" class="row tabs">
+      <button class="chip cat" data-tab="people" aria-pressed="true" data-i18n="admPeople">People</button>
+      <button class="chip cat" data-tab="log" aria-pressed="false" data-i18n="admLog">Activity</button>
+    </div>
+    <div id="adminPeople">
+      <input id="adminFind" type="search" placeholder="Find an email" data-i18n-ph="admFind" aria-label="Find an email" data-i18n-aria="admFind">
+      <div id="peopleList"></div>
+      <datalist id="placeNames"></datalist>
+    </div>
+    <div id="adminLog" hidden>
+      <ul id="logList" class="log"></ul>
+      <button id="logMore" class="btn ghost small" data-i18n="logMore" hidden>Show more</button>
+    </div>
+    <form method="dialog"><button class="btn ghost" data-i18n="close">Close</button></form>
+  </dialog>
+
+  <dialog id="ownerDlg" aria-label="My listings" data-i18n-aria="acctOwner">
+    <h2 data-i18n="acctOwner">My listings</h2>
+    <div id="ownerList"></div>
+    <form method="dialog"><button class="btn ghost" data-i18n="close">Close</button></form>
+  </dialog>
+
+  <dialog id="stepDlg" aria-label="Two-step sign-in" data-i18n-aria="stepTitle">
+    <form id="stepForm" method="dialog">
+      <h2 data-i18n="stepTitle">Two-step sign-in</h2>
+      <div id="stepBody"></div>
+      <label class="field"><span data-i18n="stepCode">6-digit code from the authenticator app</span><input id="stepCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+      <div class="row">
+        <button type="button" data-cancel class="btn ghost" data-i18n="cancel">Cancel</button>
+        <button id="stepGo" value="ok" class="btn primary" data-i18n="stepGo">Continue</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="addPlace" aria-label="Add a place" data-i18n-aria="addPlaceTitle">
@@ -165,7 +233,7 @@
       <label class="field"><span data-i18n="hoursOpt">Hours (optional)</span><input id="placeHours" placeholder="e.g. Mon–Fri 6:30–3" data-i18n-ph="hoursPh"></label>
       <p class="muted small" id="placeWhere"></p>
       <div class="row">
-        <button value="cancel" class="btn ghost" data-i18n="cancel">Cancel</button>
+        <button type="button" data-cancel class="btn ghost" data-i18n="cancel">Cancel</button>
         <button value="save" class="btn primary" data-i18n="save">Save</button>
       </div>
     </form>
@@ -194,6 +262,7 @@
   <script src="vendor/qrcode/qrcode.js"></script>
   <script src="i18n.js"></script>
   <script src="config.js"></script>
+  <script src="staff.js"></script>
   <script src="account.js"></script>
   <script src="app.js"></script>
 </body>

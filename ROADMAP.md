@@ -8,8 +8,16 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 - Colored arrow chips and spoken steps (item 4): each step shows a chip in its tunnel's sign color with the turn as an arrow, and **Read aloud** in walk view speaks each step as you reach it.
 - "📍 Locate me" (was "Near me"), and Food, Coffee, Shops and Services chips under the search box, listed closest first (this replaces the single food button).
 - Posted business hours (81 of 106 places) with an Open now filter and "closes before you arrive" warnings (part of item 6; building tunnel-door hours still need walks), smarter search with recents, the simplest-route option (item 17), browser tests in `tests/`, and usage stats on the live site (item 5, Cloudflare Web Analytics).
-- Spanish (item 18), a "Leave a note on OpenStreetMap" link with a map-refresh safety check (part of item 11), and sign-in with shared reports and a moderator queue (item 10; shared photos and screens for business owners and admins are still to do).
+- Spanish (item 18), a "Leave a note on OpenStreetMap" link with a map-refresh safety check (part of item 11), and sign-in with shared reports and a moderator queue (item 10; shared photos are still to do).
 - Items 13–16 below: nearest street corner on each step and the live dot, "✓ checked" or "not confirmed" on every place, arrival and "back by" times with a changeable stop length (and a warning when the tunnels close first), and trips that survive a reload, plus an "A new version is ready · Update" banner.
+
+## Shipped 12/17
+
+- Live closures (item 21): a moderator accepts a "door is blocked" report, taps the closed hallway on a small map, and every phone routes around it until it expires or is reopened. Your own report counts on your phone at once, with no signal or account.
+- Admin screen (rest of item 10): people, roles, which business runs which listing, and the activity log, behind a second sign-in step with an authenticator app.
+- Businesses can send new hours for their own listing; a moderator publishes them with one tap.
+- METRORail stops (first half of item 23): on the map, in search, and the closest one on each route. Garages and hotels are still to do.
+- One-tap "Still here" and "Gone" checks in survey mode. A moderator's checks go live for everyone.
 
 ## Borrowed from other wayfinding apps (scan 12/16)
 
@@ -28,9 +36,9 @@ Feature ideas from rival tunnel, skyway and indoor-map apps and their reviews. I
 
 19. **Restrooms, ATMs and elevators chips** in the category row (Apple Maps indoor Browse, SkyMap, WalkUnderMTL). Washrooms were among the things Calgary respondents most often said were missing.
 20. **"Get me outside".** The nearest way up to the street, naming the street. HTX Tunnels claims it. Houston has only two direct street entrances, so the rest go through a lobby.
-21. **Closure and detour alerts.** A small `closures.json` fetched when online, shown as a banner, with closed parts left out of routes. HallWiz pushes out closed sections without an app update. This is separate from regular hours (item 6).
+21. **Closure and detour alerts.** *(shipped 12/17, from shared reports instead of a file)* A small `closures.json` fetched when online, shown as a banner, with closed parts left out of routes. HallWiz pushes out closed sections without an app update. This is separate from regular hours (item 6).
 22. **Level cues.** Which elevator button to press, and whether it's stairs or an escalator (Minneapolis tells people to press "SK"). Pairs with item 7.
-23. **Nearest METRORail stop, and garages and hotels connected to the tunnels,** for visitors and drivers.
+23. **Nearest METRORail stop** *(shipped 12/17)*, **and garages and hotels connected to the tunnels,** for visitors and drivers.
 24. **"You may walk through" note.** Tell first-timers that lobbies are open to tunnel walkers on weekdays. A Calgary respondent thought the +15 was private for months. Confirm the wording with Downtown Houston+ first.
 
 **Avoid** (from rival reviews): surprise charges and pop-up ads, a dot that jumps backward (ours already never moves back), drawing unverified links as real (ours are dashed), slow or crashing screens, hidden controls, and color-only cues (our chips keep text).

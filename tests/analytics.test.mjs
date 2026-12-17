@@ -12,7 +12,7 @@ export default async function (t) {
   await t.send("Fetch.enable", { patterns: [{ urlPattern: "*cloudflareinsights.com*" }] });
 
   await t.size(1280, 800);
-  const config = (token, host) => t.override("/config.js", t.read("config.js").replace(/analyticsToken: "[^"]*"/, `analyticsToken: "${token}"`).replace(/analyticsHost: "[^"]*"/, `analyticsHost: "${host}"`));
+  const config = (token, host) => t.override("/config.js", t.read("config.js").replace(/analyticsToken: "[^"]*"/, `analyticsToken: "${token}"`).replace(/analyticsHost: "[^"]*"/, `analyticsHost: "${host}"`).replace(/supabaseUrl: "[^"]*"/, 'supabaseUrl: ""'));
   const off = async (why) => {
     await t.goto();
     t.ok(!(await t.eval(`!!document.querySelector('script[src*="cloudflareinsights"]')`)) && (await t.eval(`document.getElementById("statsNote").hidden`)) && beaconHits.length === 0, `${why}: no script, no request, no note`);

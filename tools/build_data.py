@@ -16,6 +16,7 @@ Data (c) OpenStreetMap contributors, ODbL 1.0.
 import json
 import math
 import pathlib
+import re
 from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -81,6 +82,39 @@ def building_label(tags):
     name = tags.get("name")
     addr = " ".join(x for x in (tags.get("addr:housenumber"), tags.get("addr:street")) if x)
     return name or addr or None
+
+
+def rail_stops(tunnel_points):
+    """METRORail stations near the tunnels: [{name, lines, at: [[lat, lon], ...]}], one "at" per platform.
+
+    Positions come from the platforms, named after the closest stop. (OSM also has a "station" point per
+    stop, but some sit blocks away: Bell's was 200 m off on 12/17.)"""
+    raw = json.loads((RAW / "rail.json").read_text(encoding="utf-8"))["elements"]
+    lines = defaultdict(set)  # node id -> line names
+    for e in raw:
+        if e["type"] == "relation" and e.get("tags", {}).get("ref"):
+            for m in e.get("members", []):
+                if m["type"] == "node":
+                    lines[m["ref"]].add(e["tags"]["ref"])
+    halts = []
+    for e in raw:
+        if e["type"] == "node":
+            name = re.sub(r"\s*\((north|south|east|west)bound\)$", "", e["tags"]["name"])
+            halts.append((name, lines[e["id"]], (e["lat"], e["lon"])))
+    stops = {}
+    for e in raw:
+        if e["type"] != "way" or "center" not in e:
+            continue
+        at = (e["center"]["lat"], e["center"]["lon"])
+        near = min(halts, key=lambda h: meters(at, h[2]), default=None)
+        if not near or meters(at, near[2]) > 100 or min(meters(at, p) for p in tunnel_points) > 500:
+            continue
+        s = stops.setdefault(near[0], {"name": near[0], "lines": set(), "at": []})
+        s["lines"] |= near[1]
+        s["at"].append([r5(at[0]), r5(at[1])])
+    order = ["Red", "Green", "Purple"]
+    rank = lambda x: (order.index(x) if x in order else len(order), x)
+    return [{"name": s["name"], "lines": sorted(s["lines"], key=rank), "at": sorted(s["at"])} for _, s in sorted(stops.items()) if s["lines"]]
 
 
 def main():
@@ -233,6 +267,7 @@ def main():
         "tunnelBuildings": tunnel_buildings,
         "buildings": shapes,
         "streets": streets,
+        "rail": rail_stops([coords[n] for n in used]),
     }
     OUT.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 
@@ -242,6 +277,7 @@ def main():
     print(f"connected pieces (node counts): {sorted(sizes.values(), reverse=True)}")
     print(f"tunnel-connected named buildings: {len(tunnel_buildings)}")
     print(", ".join(b["name"] for b in tunnel_buildings))
+    print("METRORail: " + ", ".join(f"{s['name']} ({'/'.join(s['lines'])})" for s in data["rail"]))
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size/1024:.0f} KB)")
 
 

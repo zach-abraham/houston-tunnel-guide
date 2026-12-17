@@ -20,6 +20,9 @@ Walking directions through Houston's downtown tunnels that work **without GPS**.
 - Tunnel hours banner (weekdays 6 AM–6 PM, Central) and open/closed status for businesses with known hours.
 - **Survey mode** (Menu): add a photo of each turn and add businesses as you walk. Photos are shrunk, and their location data is stripped when they're saved.
 - **Report a problem**: reports are saved on the phone and can be exported.
+- **Closed passages:** when a moderator confirms a locked door, every phone gets a banner and routes go around it. Report one yourself and your own phone avoids it at once, even with no signal.
+- **METRORail:** downtown stops are on the map and in search ("train", "Main Street Square"), and each route names the closest stop.
+- In survey mode, **Still here** and **Gone** buttons confirm each listing with one tap.
 - Installable to the home screen (PWA) and cached for offline use.
 
 ## Run it on your computer
@@ -93,12 +96,12 @@ To add a single photo someone sent you, run `python tools/add_photo.py photo.jpg
 
 ## Accounts and shared reports
 
-`account.js` and `supabase/` add sign-in by emailed code, shared reports and a moderator queue, with user, business, moderator and admin roles enforced by Postgres row-level security. Signing in is optional: everything else works without it. Emptying `supabaseUrl` in `config.js` turns it off. See [supabase/README.md](supabase/README.md) for the role table, how each rule is enforced, and setup.
+`account.js`, `staff.js` and `supabase/` add sign-in by emailed code, shared reports, a moderator queue, live closures, hours sent in by businesses and an admin screen, with user, business, moderator and admin roles enforced by Postgres row-level security. Admin powers also need a code from an authenticator app. Signing in is optional: everything else works without it. Emptying `supabaseUrl` in `config.js` turns it off. See [supabase/README.md](supabase/README.md) for the role table, how each rule is enforced, and setup.
 
 ## After a walk
 
 1. On the phone: Menu, then Export, to get `tunnel-survey-DATE.json`.
-2. `python tools/import_survey.py tunnel-survey-DATE.json`. This copies the photos into `photos/`, adds the new places to `data/places.json` and prints any reports.
+2. `python tools/import_survey.py tunnel-survey-DATE.json`. This copies the photos into `photos/`, adds the new places to `data/places.json`, records the Still here and Gone taps, and prints any reports.
 3. Bump `VERSION` in `sw.js` so phones pick up the new data.
 
 ## First walk plan
@@ -117,6 +120,6 @@ Start with the Tunnel Loop and the route from 1000 Main to One Allen Center.
 
 ## Next steps (from the research report)
 
-- Shared photos, screens for business owners and admins.
+- Shared photos.
 - Sponsored listings sold directly to businesses with Stripe Payment Links.
-- Per-building hours and closures, and routes that avoid buildings closing soon.
+- Per-building hours, and routes that avoid buildings closing soon.

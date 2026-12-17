@@ -75,6 +75,8 @@ async function launch() {
 // ---------------------------------------------------------------- one test file
 async function runFile(file) {
   const { server, base, overrides } = await serve();
+  // Tests never talk to the live Supabase project. The ones about it point this at a fake one.
+  overrides.set("/config.js", readFileSync(join(ROOT, "config.js"), "utf8").replace(/supabaseUrl: "[^"]*"/, 'supabaseUrl: ""'));
   const browser = await launch();
   const ws = new WebSocket(browser.ws);
   await new Promise((r, j) => { ws.addEventListener("open", r, { once: true }); ws.addEventListener("error", j, { once: true }); });

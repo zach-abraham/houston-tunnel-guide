@@ -72,6 +72,16 @@ QUERIES = {
         );
         out center tags;
     """,
+    # METRORail platforms, the named spots where trains stop, and the routes that say which line stops where.
+    "rail": f"""
+        [out:json][timeout:90];
+        way["railway"="platform"]["light_rail"="yes"]({BBOX});
+        out center tags;
+        node["public_transport"="stop_position"]["light_rail"="yes"]["name"]({BBOX});
+        out body;
+        rel["type"="route"]["route"="light_rail"]({BBOX});
+        out body;
+    """,
 }
 
 

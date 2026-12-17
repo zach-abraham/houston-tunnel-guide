@@ -6,10 +6,16 @@ create role authenticated nologin;
 create role service_role nologin bypassrls;
 
 create schema auth;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, last_sign_in_at timestamptz);
+create table auth.mfa_factors (id uuid primary key, user_id uuid not null references auth.users (id) on delete cascade, friendly_name text,
+  factor_type text not null, status text not null, created_at timestamptz not null, updated_at timestamptz not null);
+create table auth.sessions (id uuid primary key, user_id uuid not null references auth.users (id) on delete cascade, factor_id uuid);
 -- The signed-in person's id, from the request's token (same logic as Supabase's own function).
 create function auth.uid() returns uuid language sql stable as $$
   select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;
+$$;
+create function auth.jwt() returns jsonb language sql stable as $$
+  select nullif(current_setting('request.jwt.claims', true), '')::jsonb;
 $$;
 grant usage on schema auth, public to anon, authenticated, service_role;
 
