@@ -109,6 +109,7 @@ export function fakeSupabase() {
         db.owners = db.owners.filter((o) => !gone.includes(o));
         return send(200, gone.map((o) => ({ place_id: o.place_id })));
       }
+      if (path === "/rest/v1/audit_log" && eq("action")) return send(200, admin ? db.log.filter((r) => r.action === eq("action")).slice(0, +q.get("limit")) : []);
       if (path === "/rest/v1/audit_log") return send(200, admin ? db.log.slice(+q.get("offset"), +q.get("offset") + +q.get("limit")) : []);
 
       // ---- functions
@@ -135,6 +136,11 @@ export function fakeSupabase() {
         if (!admin) return send(403, {});
         return send(200, Object.entries(people).filter(([mail]) => mail.includes((body.search || "").toLowerCase())).map(([mail, p]) => ({ id: p.id, email: mail, display_name: null, role: p.role, joined: "2026-12-16T18:00:00Z", last_seen: "2026-12-17T18:00:00Z",
           two_step: !!db.trusted[p.id], places: db.owners.filter((o) => o.user_id === p.id).map((o) => o.place_id) })));
+      }
+      if (path === "/rest/v1/rpc/export_backup") {
+        if (!admin) return send(403, {});
+        db.log.unshift({ id: 1000 + ++db.n, at: new Date().toISOString(), actor: me.id, action: "backup.export", target: "backup:2026-12-17", details: {} });
+        return send(200, { app: "tunnel-guide", format: 1, made: new Date().toISOString(), people: Object.values(people).map((p) => ({ id: p.id, mark: "…", role: p.role })), reports: db.reports, audit_log: db.log });
       }
       if (path === "/rest/v1/rpc/set_user_role") {
         const [, target] = personOf(body.target) || [];

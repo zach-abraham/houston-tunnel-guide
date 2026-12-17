@@ -1,0 +1,38 @@
+# Every 6 hours: open the live site and read the two public lists (closed passages and listing fixes).
+#   1. Supabase pauses a free project after a week with too little database activity, which would take
+#      sign-in, reports and closures offline. "A few requests a day is usually enough", they say, so this
+#      keeps a quiet week (holidays, say) from switching it off.
+#   2. If the site or the database is down, this fails and GitHub emails whoever last changed the schedule.
+# It only uses what every visitor's phone uses: the address and the public key from config.js. No secrets.
+# GitHub pauses scheduled runs after 60 days without commits; "Run workflow" restarts it.
+name: Check in
+
+on:
+  schedule:
+    - cron: "23 1,7,13,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the site and read the public lists
+        run: |
+          set -euo pipefail
+          setting() { sed -nE "s/^ *$1: \"([^\"]*)\".*/\1/p" config.js; }
+          url=$(setting supabaseUrl); key=$(setting supabaseAnonKey); host=$(setting analyticsHost)
+          get() { curl --fail --silent --show-error --max-time 30 --retry 5 --retry-delay 20 --retry-all-errors "$@"; }
+          get "https://$host/" > page.html
+          grep -q "<title>Tunnel Guide" page.html
+          echo "site: ok"
+          if [ -z "$url" ]; then echo "sign-in is off in config.js, so there's no database to check"; exit 0; fi
+          for list in closures?select=id place_live?select=place_id; do
+            get -H "apikey: $key" "$url/rest/v1/$list&limit=1" > answer.json
+            python3 -c "import json; assert isinstance(json.load(open('answer.json')), list)"
+            echo "${list%%\?*}: ok"
+          done

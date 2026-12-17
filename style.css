@@ -257,7 +257,24 @@ legend { font-size: 12px; color: var(--muted); padding: 0; margin-bottom: 4px; }
 .setup a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); margin: 6px 0; }
 .setup summary, .checks summary { cursor: pointer; padding: 8px 0; color: var(--muted); font-size: 14px; }
 .key code { overflow-wrap: anywhere; user-select: all; font-size: 14px; }
-/* survey mode: one tap per listing */
+/* survey mode: door hours, the walk plan, and one tap per listing */
+.door-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; margin-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+.door-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.door-row > .row { flex: none; }
+.door-row .btn { padding: 6px 10px; min-height: 40px; }
+.door-row .ok { color: var(--ok); }
+.door-row + .checks { margin-top: 0; }
+.row.two { margin-top: 10px; }
+.row.two .field { flex: 1; min-width: 0; }
+fieldset:disabled { opacity: .4; }
+.survey-plan { margin-top: 12px; padding: 10px; border-radius: 10px; background: var(--panel-2); font-size: 14px; }
+.survey-plan h3 { margin: 0 0 4px; font-size: 15px; }
+.survey-plan p { margin: 0 0 8px; }
+.survey-plan select { flex: 1; min-width: 0; }
+.survey-plan .stop { border-top: 1px solid var(--line); }
+.survey-plan .stop > summary { cursor: pointer; padding: 10px 0; }
+.survey-plan .stop > summary b { overflow-wrap: anywhere; }
+.survey-plan .plan-end { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 10px 0; }
 .checks { margin-top: 10px; border-top: 1px solid var(--line); }
 .check { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .check > span:first-child { min-width: 0; overflow-wrap: anywhere; }

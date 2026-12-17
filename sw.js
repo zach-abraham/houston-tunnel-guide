@@ -1,5 +1,5 @@
 // Service worker: keeps the app and the tunnel map on the phone so it works underground with no signal.
-const VERSION = "tg-pilot-26";
+const VERSION = "tg-pilot-27";
 const SHELL = [
   "./",
   "index.html",
@@ -8,6 +8,7 @@ const SHELL = [
   "i18n.js",
   "account.js",
   "staff.js",
+  "survey.js",
   "config.js",
   "manifest.webmanifest",
   "data/houston.json",

@@ -18,6 +18,8 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 - Businesses can send new hours for their own listing; a moderator publishes them with one tap.
 - METRORail stops (first half of item 23): on the map, in search, and the closest one on each route. Garages and hotels are still to do.
 - One-tap "Still here" and "Gone" checks in survey mode. A moderator's checks go live for everyone.
+- Survey walk planner, and tunnel-door hours in survey mode (the recording half of item 6; warnings and routing need the data first). Checking all 43 connected buildings takes about 200 minutes, so plan on four or five walks.
+- Backups an admin can download and the owner can restore, a check-in job that watches the site and the database, and a picture for shared links.
 
 ## Borrowed from other wayfinding apps (scan 12/16)
 

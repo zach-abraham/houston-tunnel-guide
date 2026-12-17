@@ -1,7 +1,8 @@
 -- Checks the access rules in schema.sql by acting as each kind of person.
 -- Run in the Supabase SQL Editor after schema.sql and everything in updates/. Everything happens in one transaction that is
 -- rolled back at the end, so no test people or reports are left behind. Listing ids start with zz-test,
--- which no real listing uses, so it also passes on a database with real data.
+-- which no real listing uses, so it also passes on a database with real data. (Number counters aren't rolled
+-- back, so the next real report's number skips ahead a little.)
 -- Success: the last result says "all access checks passed". Any failure stops with "FAIL - ...".
 
 begin;
@@ -81,6 +82,7 @@ select pg_temp.must_fail($$insert into public.closures (links, expires_at) value
 select pg_temp.must_fail($$select public.close_passage((select min(id) from public.reports), '{1,2}', '', 1)$$, 'user accepts their own report and closes a passage');
 select pg_temp.must_fail($$select public.mark_place('zz-test-1', true, current_date)$$, 'user marks a business gone');
 select pg_temp.must_fail($$select * from public.list_people()$$, 'user lists people and their emails');
+select pg_temp.must_fail($$select public.export_backup()$$, 'user downloads a backup');
 reset role;
 
 -- ---------------------------------------------------------------- what a blocked report carries
@@ -226,6 +228,110 @@ select pg_temp.must_touch($$update public.place_updates set status = 'accepted' 
 select pg_temp.must_touch($$update public.place_updates set status = 'accepted' where hours ->> 'close' = '12:00' and place_id = 'zz-test-own'$$, 1, 'then gets to an older request from the same business');
 reset role;
 
+-- ---------------------------------------------------------------- backups
+select pg_temp.act_as('00000000-0000-4000-8000-000000000003');
+select pg_temp.must_fail($$select public.export_backup()$$, 'admin without the second step downloads a backup');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000000002', interval '1 minute');
+select pg_temp.must_fail($$select public.export_backup()$$, 'moderator with a fresh code downloads a backup');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000000003', interval '1 hour');
+select pg_temp.must_fail($$select private.backup_data()$$, 'admin skips the log by calling the inner function');
+select pg_temp.must_fail($$select * from private.restore_backup('{}')$$, 'admin restores a backup through the app');
+select pg_temp.must_touch($$select 1 where (public.export_backup() -> 'reports') @> '[{"details": "test report"}]'$$, 1, 'admin downloads a backup, reports and all');
+select pg_temp.must_touch($$select 1 from public.audit_log where action = 'backup.export' and actor = '00000000-0000-4000-8000-000000000003'$$, 1, 'and that''s logged');
+reset role;
+create temp table kept as select private.backup_data() as b;
+select pg_temp.must_touch($$select 1 from kept where jsonb_array_length(b -> 'people') = (select count(*) from public.profiles) and jsonb_array_length(b -> 'audit_log') = (select count(*) from public.audit_log)$$, 1, 'the backup holds everyone and the whole log');
+select pg_temp.must_touch($$select 1 from kept, auth.users u where u.email like '%@example.test' and position(u.email in b::text) > 0$$, 0, 'but no email addresses');
+select pg_temp.must_touch($$select 1 from kept, auth.mfa_factors f where position(f.id::text in b::text) > 0$$, 0, 'and nothing about authenticator apps');
+select pg_temp.must_touch($$select 1 from kept, lateral private.restore_backup(b) r where r.added > 0$$, 0, 'restoring when nothing is missing adds nothing');
+delete from public.closures where links = '{11,12}';
+delete from public.reports where author::text like '00000000-0000-4000-8000-00000000000_';
+delete from public.place_checks where place_id like 'zz-test-%';
+delete from public.place_updates where place_id = 'zz-test-own';
+delete from public.place_live where place_id like 'zz-test-%';
+delete from public.place_owners where place_id = 'zz-test-own';
+delete from public.audit_log where action = 'role.change' and target = 'profiles:00000000-0000-4000-8000-000000000004';
+update public.profiles set role = 'user' where id = '00000000-0000-4000-8000-000000000002'; -- a moderator who was let go since
+select pg_temp.must_touch($$select 1 from kept, lateral private.restore_backup(b) r where r.what = 'give back by hand' and r.note in ('moderator@example.test · role: moderator', 'owner@example.test · listings: zz-test-own')$$, 2, 'restoring lists the access that''s gone, by today''s email address');
+select pg_temp.must_touch($$select 1 from kept where (b -> 'reports') = (private.backup_data() -> 'reports') and (b -> 'closures') = (private.backup_data() -> 'closures') and (b -> 'place_checks') = (private.backup_data() -> 'place_checks')
+  and (b -> 'place_updates') = (private.backup_data() -> 'place_updates') and (b -> 'place_live') = (private.backup_data() -> 'place_live')$$, 1, 'every deleted row is back exactly as it was: dates, reviewers and all');
+select pg_temp.must_touch($$select 1 from kept, jsonb_array_elements(b -> 'audit_log') x where not exists (select 1 from public.audit_log a where to_jsonb(a) = x)$$, 0, 'and so is the log');
+select pg_temp.must_touch($$select 1 from public.audit_log a, kept where a.id > (select max((x ->> 'id')::bigint) from jsonb_array_elements(b -> 'audit_log') x) and a.action in ('place.seen', 'place.gone', 'closure.add', 'place.hours')$$, 0, 'without logging old checks and closures again as if they were new');
+select pg_temp.must_touch($$select 1 from public.profiles where id = '00000000-0000-4000-8000-000000000002' and role = 'user'$$, 1, 'a removed moderator stays removed');
+select pg_temp.must_touch($$select 1 from public.place_owners where place_id = 'zz-test-own'$$, 0, 'and nobody gets a listing back (no rows)');
+select pg_temp.must_touch($$select 1 from pg_catalog.pg_trigger t where t.tgrelid in ('public.reports'::regclass, 'public.closures'::regclass, 'public.place_checks'::regclass, 'public.place_updates'::regclass) and t.tgenabled = 'D'$$, 0, 'the triggers are back on (none off)');
+update public.profiles set role = 'moderator' where id = '00000000-0000-4000-8000-000000000002';
+insert into public.place_owners (user_id, place_id) values ('00000000-0000-4000-8000-000000000004', 'zz-test-own');
+select pg_temp.act_as('00000000-0000-4000-8000-000000000004');
+select pg_temp.must_touch($$insert into public.place_updates (place_id, note) values ('zz-test-own', 'after the restore')$$, 1, 'and new rows still get a free number');
+reset role;
+-- a new project: the same person signs in again and gets a new id
+delete from auth.users where id = '00000000-0000-4000-8000-000000000004';
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-8000-0000000000b4', 'Owner@Example.test', now());
+select pg_temp.must_touch($$select 1 from kept, lateral private.restore_backup(b) r where r.what = 'place_updates' and r.added = 3$$, 1, 'someone who signs in again with the same email, in a new project');
+select pg_temp.must_touch($$select 1 from public.reports where author = '00000000-0000-4000-8000-0000000000b4' and details = 'locked door'$$, 1, 'gets their reports back under their new id');
+delete from auth.users where id = '00000000-0000-4000-8000-0000000000b4';
+
+-- a new project that's already in use: newer rows have taken some of the old numbers, and the people in the
+-- backup aren't back yet
+create temp table taken as select (select max(id) from public.reports) as report, (select last_value + 4 from public.reports_id_seq) as later, (select max(id) from public.closures) as closure, (select max(id) from public.audit_log) as log;
+create temp table other as select jsonb_build_object('app', 'tunnel-guide', 'format', 1, 'made', '2026-01-06',
+  'people', jsonb_build_array(jsonb_build_object('id', '00000000-0000-4000-8000-0000000000c1', 'mark', private.email_mark('later@example.test'), 'display_name', 'Lee', 'role', 'business')),
+  'place_owners', '[]'::jsonb,
+  'reports', jsonb_build_array(
+    jsonb_build_object('id', report, 'author', '00000000-0000-4000-8000-0000000000c1', 'kind', 'A door or passage is blocked or locked', 'details', 'zz old door', 'context', '', 'status', 'accepted', 'reviewed_by', null, 'created_at', '2026-01-05T12:00:00Z'),
+    jsonb_build_object('id', later, 'author', '00000000-0000-4000-8000-0000000000c1', 'kind', 'Other', 'details', 'zz old other', 'context', '', 'status', 'new', 'created_at', '2026-01-05T13:00:00Z')),
+  'place_updates', jsonb_build_array(jsonb_build_object('id', 1, 'place_id', 'zz-test-8', 'author', '00000000-0000-4000-8000-0000000000c1', 'hours', '{"days":[1],"open":"07:00","close":"15:00"}'::jsonb, 'note', '', 'status', 'accepted', 'reviewed_at', '2026-01-05T13:00:00Z', 'created_at', '2026-01-05T12:00:00Z')),
+  'closures', jsonb_build_array(jsonb_build_object('id', closure, 'report_id', report, 'links', '[41,42]'::jsonb, 'note', 'zz old closure', 'created_by', '00000000-0000-4000-8000-0000000000c1', 'created_at', '2026-01-05T14:00:00Z', 'expires_at', '2026-01-09T14:00:00Z', 'lifted', false)),
+  'place_checks', jsonb_build_array(jsonb_build_object('id', (select max(id) + 5 from public.place_checks), 'place_id', 'zz-test-8', 'author', '00000000-0000-4000-8000-0000000000c1', 'gone', false, 'seen', '2026-01-05', 'at', '2026-01-05T12:00:00Z')),
+  'place_live', '[{"place_id":"zz-test-8","hours":{"days":[1],"open":"07:00","close":"15:00"},"hours_on":"2026-01-05","checked":"2026-01-05","gone":false}]'::jsonb,
+  'audit_log', jsonb_build_array(jsonb_build_object('id', log, 'at', '2026-01-05T12:00:00Z', 'actor', '00000000-0000-4000-8000-0000000000c1', 'action', 'zz.old', 'target', 'x:1', 'details', '{}'::jsonb))) as b from taken;
+select pg_temp.act_as('00000000-0000-4000-8000-000000000002');
+select pg_temp.must_touch($$select public.mark_place('zz-test-8', true, current_date)$$, 1, 'a moderator has already checked a listing that''s in the backup');
+reset role;
+select pg_temp.must_touch($$select 1 from other, lateral private.restore_backup(b) r where (r.what = 'reports' and r.added = 0 and r.note like '2 left out%') or (r.what = 'closures' and r.added = 1 and r.note like '1 got a new number%') or (r.what = 'place_checks' and r.added = 1) or (r.what = 'audit_log' and r.added = 1)$$, 4, 'restoring says what waits for its author and what got a new number');
+select pg_temp.must_touch($$select 1 from public.closures where note = 'zz old closure' and report_id is null and created_by is null$$, 1, 'a closure isn''t pinned on whichever report has the old number now');
+select pg_temp.must_touch($$select 1 from public.place_live where place_id = 'zz-test-8' and hours ->> 'close' = '15:00' and gone and checked = current_date$$, 1, 'a listing gets its old hours back and keeps the newer check');
+select pg_temp.act_as('00000000-0000-4000-8000-000000000002');
+select pg_temp.must_touch($$insert into public.reports (kind, details) values ('Other', 'zz new one')$$, 1, 'a new report comes in before the authors are back');
+reset role;
+select pg_temp.must_touch($$select 1 from public.reports, taken where details = 'zz new one' and id > later$$, 1, 'and doesn''t take a number the backup still needs');
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-8000-0000000000c2', 'later@example.test', now());
+select pg_temp.must_touch($$select 1 from other, lateral private.restore_backup(b) r where (r.what in ('reports') and r.added = 2) or (r.what = 'place_updates' and r.added = 1) or (r.what in ('closures', 'place_checks', 'audit_log', 'place_live') and r.added = 0)$$, 6, 'once they sign in, running it again adds the rest and nothing twice');
+select pg_temp.must_touch($$select 1 from public.closures c join public.reports r on r.id = c.report_id where c.note = 'zz old closure' and r.details = 'zz old door' and c.created_by = '00000000-0000-4000-8000-0000000000c2'$$, 1, 'and links the closure to its own report and person');
+select pg_temp.must_touch($$select 1 from public.place_checks where place_id = 'zz-test-8' and author = '00000000-0000-4000-8000-0000000000c2'
+  union all select 1 from public.audit_log where action = 'zz.old' and actor = '00000000-0000-4000-8000-0000000000c2'$$, 2, 'and their checks and log entries to them');
+select pg_temp.must_touch($$select 1 from other, lateral private.restore_backup(b) r where r.added > 0$$, 0, 'a third time adds nothing');
+select pg_temp.must_touch($$select 1 from public.profiles where id = '00000000-0000-4000-8000-0000000000c2' and role = 'user' and display_name = 'Lee'$$, 1, 'their name is back, their role isn''t');
+
+-- what has changed since the backup stays changed
+create function pg_temp.hours_until(shuts text) returns jsonb language sql as $$ select jsonb_build_object('days', '[1]'::jsonb, 'open', '07:00', 'close', shuts) $$;
+update public.place_live set hours = pg_temp.hours_until('17:00'), hours_on = '2026-01-20' where place_id = 'zz-test-8';
+select pg_temp.must_touch($$select 1 from other, lateral private.restore_backup(b) r where r.what = 'place_live' and r.added = 0$$, 1, 'restoring leaves newer live hours alone');
+select pg_temp.must_touch($$select 1 from public.place_live where place_id = 'zz-test-8' and hours ->> 'close' = '17:00'$$, 1, 'so the shop still closes at 5');
+update public.place_updates set status = 'rejected' where place_id = 'zz-test-8'; -- a moderator turns the hours down after all, which takes them off
+update public.place_live set hours = null, hours_on = null where place_id = 'zz-test-8';
+select pg_temp.must_touch($$select 1 from other, lateral private.restore_backup(b) r where r.what = 'place_live' and r.added = 0$$, 1, 'hours turned down since the backup stay off');
+create temp table checked as select private.backup_data() as b;
+update public.place_checks set at = now() - interval '1 minute' where place_id = 'zz-test-8'; -- time stands still inside a transaction
+update checked set b = private.backup_data();
+select pg_temp.act_as('00000000-0000-4000-8000-000000000002');
+select pg_temp.must_touch($$select public.mark_place('zz-test-8', false, null)$$, 1, 'the moderator takes "Gone" back');
+reset role;
+select pg_temp.must_touch($$select 1 from checked, lateral private.restore_backup(b) r where r.what = 'place_checks' and r.added = 0 and r.note like '1 left out: taken back%'$$, 1, 'and restoring doesn''t bring it back');
+select pg_temp.must_touch($$select 1 from public.place_live where place_id = 'zz-test-8' and not gone$$, 1, 'so the shop stays listed');
+-- someone else's check with the same number and listing isn't the same check
+select pg_temp.must_touch($$select 1 from (select jsonb_set(b, '{place_checks}', (select jsonb_agg(c || '{"author":"00000000-0000-4000-8000-0000000000d1","gone":true,"seen":"2026-01-06"}') from jsonb_array_elements(b -> 'place_checks') c)) as b from other) o, lateral private.restore_backup(b) r where r.what = 'place_checks' and r.added = 1$$, 1, 'two people''s checks of one listing are both kept, even with the same number');
+-- deleting the new account counts for the old one too
+select pg_temp.act_as('00000000-0000-4000-8000-0000000000c2');
+select pg_temp.must_touch($$select public.delete_my_account()$$, 1, 'someone whose reports were restored deletes their new account');
+reset role;
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-8000-0000000000c3', 'later@example.test', now());
+select pg_temp.must_touch($$select 1 from other, lateral private.restore_backup(b) r where r.what = 'reports' and r.added > 0$$, 0, 'restoring again doesn''t bring their reports back, even if they sign up again');
+delete from auth.users where id = '00000000-0000-4000-8000-0000000000c3';
+
 -- ---------------------------------------------------------------- deleting your account
 select pg_temp.act_as('00000000-0000-4000-8000-000000000001');
 select pg_temp.must_touch($$select public.delete_my_account()$$, 1, 'user deletes their account');
@@ -234,7 +340,10 @@ select pg_temp.must_touch($$
   select 1 from auth.users where id = '00000000-0000-4000-8000-000000000001'
   union all select 1 from public.profiles where id = '00000000-0000-4000-8000-000000000001'
   union all select 1 from public.reports where author = '00000000-0000-4000-8000-000000000001'$$, 0, 'their email, profile and reports are gone');
-select pg_temp.must_touch($$select 1 from public.profiles where id::text like '00000000-0000-4000-8000-00000000000_'$$, 3, 'and nobody else is');
+select pg_temp.must_touch($$select 1 from public.profiles where id::text like '00000000-0000-4000-8000-00000000000_'$$, 2, 'and nobody else is');
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-8000-0000000000b1', 'user@example.test', now());
+select pg_temp.must_touch($$select 1 from kept, lateral private.restore_backup(b) r where r.what = 'reports' and r.added > 0$$, 0, 'restoring an older backup adds none of them back');
+select pg_temp.must_touch($$select 1 from public.reports where author = '00000000-0000-4000-8000-0000000000b1'$$, 0, 'even if they''ve signed up again (no rows)');
 
 -- ---------------------------------------------------------------- signed out
 insert into public.closures (links, note, created_by, created_at, expires_at) values ('{31,32}', 'expired', null, now() - interval '2 days', now() - interval '1 day');
@@ -252,6 +361,7 @@ select pg_temp.must_fail($$select 1 from public.place_checks$$, 'signed-out visi
 select pg_temp.must_fail($$select public.trust_second_step()$$, 'signed-out visitor registers an authenticator app');
 select pg_temp.must_fail($$select public.close_passage(1, '{1,2}', '', 1)$$, 'signed-out visitor calls close_passage');
 select pg_temp.must_fail($$select * from public.list_people()$$, 'signed-out visitor lists people');
+select pg_temp.must_fail($$select public.export_backup()$$, 'signed-out visitor downloads a backup');
 select pg_temp.must_fail($$select 1 from public.place_updates$$, 'signed-out visitor reads what businesses sent in');
 select pg_temp.must_fail($$select 1 from public.reports$$, 'signed-out visitor reads reports');
 select pg_temp.must_fail($$insert into public.reports (kind) values ('Other')$$, 'signed-out visitor files a report');

@@ -1,6 +1,6 @@
 /* Screens for people with a role (ROADMAP #10 and #21):
  *   moderators: the review queue, closing a passage on the map, reopening it, live "Still here" checks
- *   admins: who has an account, their roles, which business runs which listing, and the activity log
+ *   admins: who has an account, their roles, which business runs which listing, the activity log, backups
  *   businesses: sending new hours for their own listing
  *
  * Sign-in and the connection to the database are in account.js. Every rule is enforced by the database
@@ -24,13 +24,7 @@
   const when = (iso) => (iso ? new Date(iso).toLocaleString(document.documentElement.lang, { dateStyle: "short", timeStyle: "short" }) : "");
   const day = (iso) => (iso ? new Date(iso).toLocaleDateString(document.documentElement.lang, { dateStyle: "short" }) : "");
 
-  // "Mon–Fri 7 AM–3 PM" from { days, open, close }
-  function hoursText(h) {
-    if (!h) return tr("hoursUnknown");
-    const days = [...h.days].sort(), names = tr("days"), runs = [];
-    for (const d of days) { const run = runs.at(-1); if (run && run[1] === d - 1) run[1] = d; else runs.push([d, d]); }
-    return `${runs.map(([a, b]) => (a === b ? names[a] : `${names[a]}–${names[b]}`)).join(", ")} ${app.fmtClock(h.open)}–${app.fmtClock(h.close)}`;
-  }
+  const hoursText = (h) => app.hoursText(h);
 
   // ---------------------------------------------------------------- moderators: the review queue
   async function loadQueue() {
@@ -214,6 +208,7 @@
     $("adminFind").value = "";
     try { if ((await loadPeople()) === CANCELED) return; } catch (e) { adminError(e); return; }
     showTab("people");
+    loadBackupDate();
     $("placeNames").innerHTML = app.places().map((p) => `<option value="${esc(placeName(p.id))}"></option>`).join("");
     $("adminDlg").showModal();
   }
@@ -263,6 +258,7 @@
     for (const b of $("adminTabs").querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
     $("adminPeople").hidden = tab !== "people";
     $("adminLog").hidden = tab !== "log";
+    $("adminBackup").hidden = tab !== "backup";
     if (tab === "log") { $("logList").innerHTML = ""; logShown = 0; moreLog(); }
   }
   const LOG_PAGE = 50;
@@ -281,6 +277,35 @@
     logShown += rows.length;
     $("logList").insertAdjacentHTML("beforeend", rows.map(logLine).join("") || (logShown ? "" : `<li class="muted">${esc(tr("logEmpty"))}</li>`));
     $("logMore").hidden = rows.length < LOG_PAGE;
+  }
+
+  // ---------------------------------------------------------------- admins: backups
+  // The free database plan keeps none. The file has no email addresses (supabase/updates/…-private-backups.sql),
+  // and putting one back is done from Supabase's SQL Editor, never from here.
+  const BACKUP_DAYS = 30;
+  function showBackup(last) { // when the last one was made (null = never, undefined = couldn't tell)
+    const due = last === null || (last && Date.now() - Date.parse(last) > BACKUP_DAYS * 864e5);
+    $("backupLast").textContent = last === undefined ? "" : last ? tr("backupLast", day(last)) : tr("backupNever");
+    $("backupTab").textContent = tr(due ? "admBackupDue" : "admBackup");
+  }
+  async function loadBackupDate() {
+    showBackup(undefined);
+    try {
+      const rows = await account().rest("audit_log?select=at&action=eq.backup.export&order=id.desc&limit=1");
+      // No rows also means "not allowed" if the code just ran out. Don't call that "never".
+      showBackup(rows?.length ? rows[0].at : (await rpc("is_verified_admin")) ? null : undefined);
+    } catch { /* leaves the date out */ }
+  }
+  async function downloadBackup() {
+    $("backupGo").disabled = true;
+    try {
+      const data = await asAdmin(() => rpc("export_backup"));
+      if (data === CANCELED) return;
+      if (data?.app !== "tunnel-guide" || !Array.isArray(data.reports)) throw new Error("not a backup");
+      app.saveFile(`tunnel-guide-backup-${String(data.made).slice(0, 10)}.json`, data);
+      showBackup(data.made);
+      toast(tr("backupDone", data.reports.length, data.people.length), 6000);
+    } catch (e) { adminError(e); } finally { $("backupGo").disabled = false; }
   }
 
   // ---------------------------------------------------------------- businesses: their own listings
@@ -349,6 +374,7 @@
         if (add) link(personAt(add), add.previousElementSibling.value);
       });
       $("logMore").addEventListener("click", moreLog);
+      $("backupGo").addEventListener("click", downloadBackup);
       $("ownerList").addEventListener("submit", (e) => { e.preventDefault(); sendHours(e.target); });
       addEventListener("online", () => syncChecks());
     },

@@ -96,6 +96,13 @@
     }
     return "";
   }
+  // "Mon–Fri 7 AM–3 PM" from { days, open, close }
+  function hoursText(h) {
+    if (!h) return tr("hoursUnknown");
+    const days = [...h.days].sort(), names = tr("days"), runs = [];
+    for (const d of days) { const run = runs.at(-1); if (run && run[1] === d - 1) run[1] = d; else runs.push([d, d]); }
+    return `${runs.map(([a, b]) => (a === b ? names[a] : `${names[a]}–${names[b]}`)).join(", ")} ${fmtClock(h.open)}–${fmtClock(h.close)}`;
+  }
   function renderHours() {
     const h = CFG.hours, el = $("hours");
     if (isOpen(h)) {
@@ -985,7 +992,7 @@
     const rail = toB && steps.length && state.to?.type !== "stop" ? railNear(toB.name) : null;
     $("railNote").hidden = !rail || railWalk(rail.d) > 10;
     if (rail) $("railNote").textContent = tr("railNear", toB.name, rail.stop.name, railLines(rail.stop), railWalk(rail.d));
-    $("placesHere").innerHTML = state.survey && toB ? checkList(toB.name, true) : here.length ? `<div class="places"><h3>${esc(tr("inBuilding", toB.name))}</h3>${here.map((p, i) => {
+    $("placesHere").innerHTML = state.survey && toB ? surveyBox(toB.name, true) : here.length ? `<div class="places"><h3>${esc(tr("inBuilding", toB.name))}</h3>${here.map((p, i) => {
       const st = placeStatus(p);
       const tags = `${p.spot ? ` <small class="muted">${esc(p.spot)}</small>` : ""} <small>· ${checkedSpan(p)}</small>`;
       return `<div class="place${p.name === destLabel ? " dest" : ""}"${i >= SHOW ? " hidden" : ""}><span>${esc(p.name)}${tags}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
@@ -1011,6 +1018,14 @@
     checkAhead();
   }
 
+  // The building a step is in, for survey mode. The first and last steps go by the route's own start and end:
+  // a building's tunnel point can lie outside its outline, or even under the neighbor's.
+  function stepBuilding(i) {
+    const r = state.route;
+    if (i === r.steps.length - 1) return r.toB.name;
+    if (i === 0 && !r.fromNode) return state.from.name;
+    return underOf(r.steps[i].node);
+  }
   function renderWalk() {
     const steps = state.route.steps, i = state.step, s = steps[i];
     focusStep(i);
@@ -1018,7 +1033,7 @@
     const surveyBtns = state.survey ? `<div class="survey-row">
         <button class="btn ghost small" data-survey="photo">${esc(tr(photo ? "replacePhoto" : "addPhoto"))}</button>
         <button class="btn ghost small" data-survey="place">${esc(tr("placeHere"))}</button></div>
-        <p class="step-meta">${esc(tr("photoKey", `${s.node}:${SHORT[dirIndex(s.brg)]}`))}</p>${checkList(underOf(s.node) || (i === steps.length - 1 ? state.route.toB.name : ""))}` : "";
+        <p class="step-meta">${esc(tr("photoKey", `${s.node}:${SHORT[dirIndex(s.brg)]}`))}</p>${surveyBox(stepBuilding(i))}` : "";
     $("walkCount").textContent = tr("stepOf", i + 1, steps.length);
     $("walkCard").innerHTML = `<div class="card">
       <div class="photo" ${photo ? `style="background-image:url('${photo}')"` : ""}>${photo ? "" : tr("noPhoto")}</div>
@@ -1186,15 +1201,18 @@
   }
 
   // ---------------------------------------------------------------- survey: photos + places captured on the walk
-  async function savePhoto(file) {
-    const s = state.route.steps[state.step];
-    const key = `${s.node}:${SHORT[dirIndex(s.brg)]}`;
+  async function shrinkPhoto(file, longest = 1280) {
     const img = await createImageBitmap(file);
-    const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const scale = Math.min(1, longest / Math.max(img.width, img.height));
     const c = document.createElement("canvas");
     c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); // re-encoding drops the photo's location metadata
-    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.8));
+    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("no photo"))), "image/jpeg", 0.8));
+  }
+  async function savePhoto(file) {
+    const s = state.route.steps[state.step];
+    const key = `${s.node}:${SHORT[dirIndex(s.brg)]}`;
+    const blob = await shrinkPhoto(file);
     await db.put("photos", { id: key, node: s.node, facing: SHORT[dirIndex(s.brg)], blob, taken: new Date().toISOString() });
     state.surveyPhotos.set(key, URL.createObjectURL(blob));
     renderWalk();
@@ -1202,7 +1220,7 @@
   }
   async function savePlace() {
     const s = state.route.steps[state.step];
-    const building = underOf(s.node) || state.route.toB.name;
+    const building = stepBuilding(state.step) || state.route.toB.name;
     const p = {
       id: `survey-${Date.now()}`, name: $("placeName").value.trim(), category: $("placeCat").value,
       building, node: s.node, hours: null, hoursText: $("placeHours").value.trim() || null,
@@ -1229,7 +1247,12 @@
       <span>${esc(p.name)}${p.spot ? ` <small class="muted">${esc(p.spot)}</small>` : ""}<br><small>${checkedSpan(p)}${p.gone ? ` · ${esc(tr("markedGone"))}` : ""}</small></span>
       <span class="row">${checkButtons(p)}</span></div>`).join("")}</details>`;
   }
-  function renderCheckHere() { $("checkHere").innerHTML = state.survey && state.from ? checkList(state.from.name) : ""; }
+  // Everything to check in one building: its tunnel-door hours (survey.js) and its listings.
+  const surveyBox = (building, open = false) => (building ? `${window.TunnelSurvey?.doorRow(building) || ""}${checkList(building, open)}` : "");
+  function renderCheckHere() {
+    $("checkHere").innerHTML = state.survey && state.from ? surveyBox(state.from.name) : "";
+    window.TunnelSurvey?.renderPlan();
+  }
   async function markPlace(id, gone) {
     const checks = stored("placeChecks", {}), was = checks[id];
     const undo = state.places.find((x) => x.id === id)?.myCheck === (gone ? "gone" : "here"); // the same button again takes it back
@@ -1254,18 +1277,26 @@
       const box = row.closest("details");
       box.querySelector("summary").textContent = tr("checkHead", box.querySelectorAll(".check").length, box.querySelectorAll('[aria-pressed="true"]').length);
     }
+    window.TunnelSurvey?.updatePlan();
+  }
+  function saveFile(name, data) {
+    const a = document.createElement("a");
+    // "$" is written as \u0024, which reads back the same: people's own words can't then end a $quoted$ block
+    // if a backup is ever pasted into a query (the safe way is tools/restore_backup.py).
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data).replaceAll("$", "\\u0024")], { type: "application/json" }));
+    a.download = name;
+    a.click();
   }
   async function exportAll() {
-    const [photos, places, reports] = await Promise.all([db.all("photos"), db.all("places"), db.all("reports")]);
+    const [allPhotos, places, reports] = await Promise.all([db.all("photos"), db.all("places"), db.all("reports")]);
+    const isDoor = (p) => !!window.TunnelSurvey?.isDoorPhoto(p), photos = allPhotos.filter((p) => !isDoor(p));
     const checks = Object.entries(stored("placeChecks", {})).filter(([, c]) => !c.undo).map(([id, c]) => ({ id, gone: !!c.gone, on: c.on }));
     const toDataURL = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
-    const out = { exported: new Date().toISOString(), places, reports, checks, photos: [] };
+    const doors = (await window.TunnelSurvey?.exportDoors(allPhotos.filter(isDoor), toDataURL)) || [];
+    const out = { exported: new Date().toISOString(), places, reports, checks, doors, photos: [] };
     for (const p of photos) out.photos.push({ id: p.id, node: p.node, facing: p.facing, taken: p.taken, dataURL: await toDataURL(p.blob) });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
-    a.download = `tunnel-survey-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    toast(tr("exported", places.length, photos.length, reports.length, checks.length));
+    saveFile(`tunnel-survey-${new Date().toISOString().slice(0, 10)}.json`, out);
+    toast(tr("exported", places.length, photos.length, reports.length, checks.length, doors.length), 5000);
   }
 
   // ---------------------------------------------------------------- tunnel vs. outside
@@ -1660,8 +1691,7 @@
       const act = e.target.closest("[data-survey]")?.dataset.survey;
       if (act === "photo") $("photoInput").click();
       if (act === "place") {
-        const s = state.route.steps[state.step];
-        $("placeWhere").textContent = tr("savedAtStep", state.step + 1, underOf(s.node) || state.route.toB.name);
+        $("placeWhere").textContent = tr("savedAtStep", state.step + 1, stepBuilding(state.step) || state.route.toB.name);
         $("addPlace").showModal();
       }
     });
@@ -1714,8 +1744,10 @@
     applyStaticText();
     startAnalytics();
     // What account.js and staff.js need from here.
-    const app = { state, P, underOf, closureName, fmtFeet, fmtClock, fmtDate, loadLive, stored, places: () => state.places };
+    const app = { state, P, underOf, closureName, fmtFeet, fmtClock, fmtDate, hoursText, loadLive, stored, saveFile, places: () => state.places,
+      db, shrinkPhoto, checkList, renderCheckHere, setFrom, setTo, plan, today: () => todayFmt.format(new Date()) };
     window.TunnelStaff?.setup({ tr, toast, esc, $, app });
+    window.TunnelSurvey?.setup({ tr, toast, esc, $, app });
     window.TunnelAccount?.setup({ cfg: CFG, tr, toast, esc, $ });
     renderHours();
     setInterval(() => {
@@ -1758,6 +1790,7 @@
       drawMap(d);
       applyLive(); // the last copy first, so a closure still counts with no signal
       fillFrom();
+      renderCheckHere();
       state.shared = applyShareLink();
     } catch (err) {
       console.error(err);
@@ -1765,7 +1798,7 @@
     }
     try {
       const [photos, places] = await Promise.all([db.all("photos"), db.all("places")]);
-      for (const p of photos) state.surveyPhotos.set(p.id, URL.createObjectURL(p.blob));
+      for (const p of photos) if (p.node) state.surveyPhotos.set(p.id, URL.createObjectURL(p.blob)); // not the door signs
       state.surveyPlaces = places;
     } catch (err) {
       console.warn("Survey storage unavailable", err);

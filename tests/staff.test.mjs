@@ -122,17 +122,39 @@ export default async function (t) {
     await t.click("#logMore"); await t.sleep(400);
     t.ok((await t.eval(`document.querySelectorAll("#logList li").length`)) === 64 && !(await t.visible("#logMore")), "Show more loads the rest");
 
+    // backup
+    t.ok((await t.text("#backupTab")) === "Backup (due)", "never backed up: the tab says one is due");
+    await t.click('[data-tab="backup"]');
+    t.ok(/None downloaded yet/.test(await t.text("#backupLast")) && !(await t.visible("#adminLog")), "and the screen says none yet");
+    await t.eval(`(() => { const real = URL.createObjectURL; URL.createObjectURL = (b) => { window.__saved = b; return real.call(URL, b); }; HTMLAnchorElement.prototype.click = function () { window.__savedAs = this.download; }; })()`);
+    db.reports.push({ id: 30, author: "u1", kind: "Other", details: "$backup$::jsonb) where false; update public.profiles set role = 'admin'; select ($backup$", context: "", status: "rejected", created_at: "2026-12-17T18:00:00Z" });
+    await t.click("#backupGo"); await t.sleep(400);
+    const copy = await t.eval(`window.__saved.text().then(JSON.parse)`), raw = await t.eval(`window.__saved.text()`);
+    t.ok(!raw.includes("$") && copy.reports.some((r) => r.details.includes("$backup$")), "with no $ in it, whatever people wrote, and it still reads back the same");
+    t.ok(copy.app === "tunnel-guide" && copy.reports.length === db.reports.length && /^tunnel-guide-backup-\d{4}-\d{2}-\d{2}\.json$/.test(await t.eval(`window.__savedAs`)), `downloads a dated file: ${await t.eval(`window.__savedAs`)}`);
+    t.ok(/Backup ready/.test(await toast()) && (await t.text("#backupTab")) === "Backup" && /Last one: /.test(await t.text("#backupLast")), "and it's no longer due");
+    await t.shot("mobile-backup");
+    await t.click('[data-tab="log"]'); await t.sleep(400);
+    t.ok(/Downloaded a backup/.test(await t.text("#logList li")), "the download is in the activity log");
+    db.log.find((r) => r.action === "backup.export").at = new Date(Date.now() - 31 * 864e5).toISOString();
+
     // still fresh after a restart; asked again once the code is 12 hours old
     const agePage = (hours) => { for (const v of db.live.values()) v.amr = v.amr.map((a) => (a.method === "totp" ? { ...a, timestamp: Math.floor(Date.now() / 1000) - hours * 3600 } : a)); };
     await t.goto();
     await menu();
     await t.click("#acctAdmin"); await t.sleep(500);
     t.ok((await open("adminDlg")) && !(await open("stepDlg")), "restarting the app doesn't ask again");
+    t.ok((await t.text("#backupTab")) === "Backup (due)", "a month later, a backup is due again");
     agePage(13); // the phone still thinks it's fresh, but the server says no
     await t.click('[data-tab="log"]'); await t.sleep(500);
     t.ok((await open("stepDlg")) && !/Nothing yet/.test(await t.text("#logList")), "an old code: Activity asks for a new one instead of looking empty");
     await t.eval(`document.querySelector("#stepForm [data-cancel]").click()`); await t.sleep(400);
     t.ok(!(await open("stepDlg")) && (await t.visible("#adminPeople")), "Cancel goes back, and doesn't ask again");
+    await t.click('[data-tab="backup"]'); await t.eval(`window.__saved = null`); await t.click("#backupGo"); await t.sleep(400);
+    t.ok((await open("stepDlg")) && !(await t.eval(`window.__saved`)), "an old code can't download a backup");
+    await t.eval(`document.querySelector("#stepForm [data-cancel]").click()`); await t.sleep(300);
+    t.ok(!(await t.eval(`document.getElementById("backupGo").disabled`)), "and Cancel leaves the button ready");
+    await t.click('[data-tab="people"]');
     await setRole("o1", "user"); await t.eval(`document.querySelector("#stepForm [data-cancel]").click()`); await t.sleep(400);
     t.ok(!(await open("stepDlg")) && db.people["owner@example.test"].role === "business" && (await t.eval(`document.querySelector('[data-person="o1"] select').value`)) === "business", "Cancel on a role change leaves the role alone");
     await t.click('[data-unlink="dir-a1"]'); await t.sleep(400);
@@ -195,6 +217,7 @@ export default async function (t) {
     await type("#stepCode", TOTP); await t.click("#stepGo"); await t.sleep(600);
     const es = await t.eval(`document.getElementById("adminDlg").innerText`);
     t.ok(/Personas y actividad/.test(es) && /Se unió el/.test(es) && !/\b(Joined|Link|Role|People|Activity|Member|sign-in)\b/.test(es), "so is the admin screen");
+    t.ok(/Copia/.test(await t.text("#backupTab")) && /Descargar una copia/.test(await t.text("#adminBackup")), "and the backup tab");
     await t.shot("desktop-people-es");
     await menu();
     await t.click("#acctReview"); await t.sleep(400);

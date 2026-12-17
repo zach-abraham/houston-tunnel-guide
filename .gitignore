@@ -10,3 +10,6 @@ data/field-notes.md
 
 # test screenshots
 tests/out/
+
+# database backups hold people's reports
+tunnel-guide-backup-*

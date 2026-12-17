@@ -94,7 +94,7 @@
       youreIn: (b, ft) => `You're in ${b} (±${ft}).`, closestB: (b, ft) => `Closest: ${b} (±${ft}). Change it if that's wrong.`,
       noLocation: "Couldn't get your location. Pick your building from the list.",
       photoSaved: "Photo saved on this phone.", placeSaved: (p, b) => `Saved ${p} in ${b}.`, savedAtStep: (n, b) => `Saved at step ${n}, under ${b}.`,
-      exported: (p, ph, r, c) => `Exported ${p} places, ${ph} photos, ${r} reports, ${c} checks.`, reportThanks: "Thanks — saved on this phone. Export it from the menu.",
+      exported: (p, ph, r, c, d) => `Exported ${p} places, ${ph} photos, ${r} reports, ${c} checks and door hours for ${d} buildings.`, reportThanks: "Thanks — saved on this phone. Export it from the menu.",
       installIos: "In Safari: tap Share, then Add to Home Screen. Open it once with signal so it works offline.", installOther: "Use your browser menu: Install app / Add to Home screen.",
       // ---- METRORail stops
       line_Red: "Red", line_Green: "Green", line_Purple: "Purple", railLines: (l) => `${l.join(" and ")} Line${l.length > 1 ? "s" : ""}`,
@@ -122,7 +122,7 @@
       acctReview: (n) => `Review reports (${n})`, acctCodeSent: "Code sent. Check your email.", acctBadEmail: "Enter a valid email.", acctBadCode: "That code didn't work. Check it, or send a new one.",
       acctTooMany: "Too many codes requested. Wait a few minutes and try again.", acctNet: "Couldn't reach the server. Try again when you have signal.",
       acctPrivacy: "We store your email address and the reports you send. You can delete both anytime.", acctDelete: "Delete my account",
-      acctDeleteAsk: (e) => `Delete the account for ${e}? Your email and every report you've shared will be erased. This can't be undone.`, acctDeleted: "Your account and shared reports are deleted.",
+      acctDeleteAsk: (e) => `Delete the account for ${e}? Your email and every report you've shared will be erased. This can't be undone. Backup files may keep the reports, without your email address, for up to 90 days.`, acctDeleted: "Your account and shared reports are deleted.",
       reportLimit: "You've reached today's limit for shared reports. This one is saved on this phone.",
       reportSent: "Sent. A moderator will take a look.", reviewTitle: "Reports to review", reviewEmpty: "Nothing to review.", someone: "someone", you: "you", revMap: "Map",
       rev_fixed: "Fixed", rev_accepted: "Accept", rev_rejected: "Reject", revRefused: "Your account can't review reports anymore.",
@@ -152,6 +152,18 @@
       stepOpen: "Add on this phone", stepOther: "Using another device? Scan or copy the key", stepQr: "QR code for the authenticator app", stepCopy: "Copy key", stepCopied: "Key copied.",
       stepSave: "Keep a copy of the key somewhere safe, like a password manager. It gets you back in if you lose this phone.", stepType: "Enter the 6-digit code the app shows.", stepOn: "Two-step sign-in is on.", stepOtherApp: "That code is right, but it's from a different authenticator app than the one first set up for this account.",
       "log_step.on": (x) => `Turned on two-step sign-in (${x})`,
+
+      // ---- survey mode: door hours and the walk plan (survey.js)
+      doorHours: "Tunnel door hours", doorTodo: "not recorded yet", doorNone: "no hours posted", doorPhotoOnly: "photo saved, hours not typed in", doorPhotoNewer: "newer photo not typed in", doorType: "Type them", doorTypeAria: (b) => `Type the tunnel door hours for ${b}`, doorPhotoAria: (b) => `Photograph the hours sign at ${b}`,
+      doorNoneBox: "No hours posted on the door", doorNote: "Note (optional)", doorNotePh: "e.g. Saturday 8 to noon", doorSaved: (b) => `Door hours saved for ${b}.`, doorPhotoSaved: (b) => `Photo of the sign saved for ${b}.`, doorPhotoFailed: "That photo couldn't be saved. Try again, or type the hours.",
+      planTitle: "Plan a survey walk", planHelp: "Picks the round trip from your building that checks the most in the time you have.", planTime: "Time you have", planAll: "Everything, however long it takes", planGo: "Plan it",
+      planHead: (b, n) => `Survey walk from ${b}: about ${n} min`, planProgress: (a, n) => `${a} of ${n} buildings done`, planPlaces: (n) => (n === 1 ? "1 place" : `${n} places`), planDoor: "door hours", planStopDone: "✓ done", planWalk: (n) => `${n} min walk`,
+      planBack: (b, n) => `Back to ${b}${n ? `: ${n} min walk` : ""}`, planDirections: "Directions", planDirectionsAria: (a, b) => `Directions from ${a} to ${b}`, planNew: "Clear this plan", planNothing: "Nothing left to check within that time. Try a longer walk.", planOld: "That plan is from earlier. Plan a new walk.",
+
+      // ---- admin: backups
+      admBackup: "Backup", admBackupDue: "Backup (due)", backupHelp: "The database keeps no copies of its own. Download one about once a month and keep it somewhere private: it has every report, but no email addresses. Delete files older than 90 days.", backupGo: "Download a backup",
+      backupLast: (d) => `Last one: ${d}`, backupNever: "None downloaded yet.", backupDone: (r, p) => `Backup ready: ${r} reports, ${p} people. Check that the file is in your downloads.`,
+      "log_backup.export": () => "Downloaded a backup", "log_backup.restore": () => "Restored a backup",
     },
     es: {
       sub: "Centro de Houston · piloto", menu: "Menú", mapLabel: "Mapa de los túneles del centro", sheetLabel: "Indicaciones",
@@ -234,7 +246,7 @@
       youreIn: (b, ft) => `Está en ${b} (±${ft}).`, closestB: (b, ft) => `Más cercano: ${b} (±${ft}). Cámbielo si no es correcto.`,
       noLocation: "No se pudo obtener su ubicación. Elija su edificio de la lista.",
       photoSaved: "Foto guardada en este teléfono.", placeSaved: (p, b) => `Se guardó ${p} en ${b}.`, savedAtStep: (n, b) => `Se guardará en el paso ${n}, bajo ${b}.`,
-      exported: (p, ph, r, c) => `Se exportaron ${p} lugares, ${ph} fotos, ${r} reportes y ${c} verificaciones.`, reportThanks: "Gracias: se guardó en este teléfono. Expórtelo desde el menú.",
+      exported: (p, ph, r, c, d) => `Se exportaron ${p} lugares, ${ph} fotos, ${r} reportes, ${c} verificaciones y el horario de la puerta de ${d} edificios.`, reportThanks: "Gracias: se guardó en este teléfono. Expórtelo desde el menú.",
       installIos: "En Safari: toque Compartir y luego Agregar a inicio. Ábrala una vez con señal para que funcione sin conexión.", installOther: "Use el menú del navegador: Instalar app / Agregar a la pantalla de inicio.",
       line_Red: "Roja", line_Green: "Verde", line_Purple: "Morada", railLines: (l) => (l.length > 1 ? `Líneas ${l.join(" y ")}` : `Línea ${l[0]}`),
       railNear: (b, stop, lines, n) => `🚊 METRORail cerca de ${b}: ${stop} (${lines}), a unos ${n} min por fuera.`, railVia: (b, n) => `suba en ${b} y camine ${n} min por fuera`,
@@ -258,7 +270,7 @@
       acctReview: (n) => `Revisar reportes (${n})`, acctCodeSent: "Código enviado. Revise su correo.", acctBadEmail: "Escriba un correo válido.", acctBadCode: "Ese código no funcionó. Revíselo o pida uno nuevo.",
       acctTooMany: "Se pidieron demasiados códigos. Espere unos minutos e intente de nuevo.", acctNet: "No se pudo conectar con el servidor. Intente de nuevo cuando tenga señal.",
       acctPrivacy: "Guardamos su correo y los reportes que envíe. Puede borrar ambos cuando quiera.", acctDelete: "Borrar mi cuenta",
-      acctDeleteAsk: (e) => `¿Borrar la cuenta de ${e}? Se eliminarán su correo y todos los reportes que haya compartido. Esto no se puede deshacer.`, acctDeleted: "Se borraron su cuenta y sus reportes compartidos.",
+      acctDeleteAsk: (e) => `¿Borrar la cuenta de ${e}? Se eliminarán su correo y todos los reportes que haya compartido. Esto no se puede deshacer. Las copias de seguridad pueden conservar los reportes, sin su correo, hasta 90 días.`, acctDeleted: "Se borraron su cuenta y sus reportes compartidos.",
       reportLimit: "Llegó al límite de reportes compartidos de hoy. Este se guardó en este teléfono.",
       reportSent: "Enviado. Un moderador lo revisará.", reviewTitle: "Reportes por revisar", reviewEmpty: "Nada por revisar.", someone: "alguien", you: "usted", revMap: "Mapa",
       rev_fixed: "Corregido", rev_accepted: "Aceptar", rev_rejected: "Rechazar", revRefused: "Su cuenta ya no puede revisar reportes.",
@@ -287,6 +299,16 @@
       stepOpen: "Agregar en este teléfono", stepOther: "¿Usa otro dispositivo? Escanee o copie la clave", stepQr: "Código QR para la app de autenticación", stepCopy: "Copiar clave", stepCopied: "Clave copiada.",
       stepSave: "Guarde una copia de la clave en un lugar seguro, como un administrador de contraseñas. Le permite volver a entrar si pierde este teléfono.", stepType: "Escriba el código de 6 dígitos que muestra la app.", stepOn: "La verificación en dos pasos está activada.", stepOtherApp: "El código es correcto, pero es de una app de autenticación distinta de la que se configuró primero en esta cuenta.",
       "log_step.on": (x) => `Activó la verificación en dos pasos (${x})`,
+
+      doorHours: "Horario de la puerta del túnel", doorTodo: "aún sin registrar", doorNone: "sin horario publicado", doorPhotoOnly: "foto guardada, horario sin escribir", doorPhotoNewer: "foto más reciente sin escribir", doorType: "Escribir", doorTypeAria: (b) => `Escribir el horario de la puerta del túnel de ${b}`, doorPhotoAria: (b) => `Fotografiar el letrero de horario de ${b}`,
+      doorNoneBox: "La puerta no tiene horario publicado", doorNote: "Nota (opcional)", doorNotePh: "p. ej., sábado de 8 a 12", doorSaved: (b) => `Se guardó el horario de la puerta de ${b}.`, doorPhotoSaved: (b) => `Se guardó la foto del letrero de ${b}.`, doorPhotoFailed: "No se pudo guardar esa foto. Intente de nuevo o escriba el horario.",
+      planTitle: "Planear un recorrido", planHelp: "Elige el recorrido de ida y vuelta desde su edificio que verifica más en el tiempo que tiene.", planTime: "Tiempo disponible", planAll: "Todo, sin importar cuánto tome", planGo: "Planear",
+      planHead: (b, n) => `Recorrido desde ${b}: unos ${n} min`, planProgress: (a, n) => `${a} de ${n} edificios listos`, planPlaces: (n) => (n === 1 ? "1 lugar" : `${n} lugares`), planDoor: "horario de la puerta", planStopDone: "✓ listo", planWalk: (n) => `${n} min a pie`,
+      planBack: (b, n) => `De vuelta a ${b}${n ? `: ${n} min a pie` : ""}`, planDirections: "Indicaciones", planDirectionsAria: (a, b) => `Indicaciones de ${a} a ${b}`, planNew: "Borrar este plan", planNothing: "No queda nada por verificar en ese tiempo. Pruebe con un recorrido más largo.", planOld: "Ese plan es de antes. Planee un recorrido nuevo.",
+
+      admBackup: "Copia", admBackupDue: "Copia (pendiente)", backupHelp: "La base de datos no guarda copias propias. Descargue una cada mes, más o menos, y guárdela en un lugar privado: tiene todos los reportes, pero ningún correo electrónico. Borre los archivos de más de 90 días.", backupGo: "Descargar una copia",
+      backupLast: (d) => `La última: ${d}`, backupNever: "Aún no se ha descargado ninguna.", backupDone: (r, p) => `Copia lista: ${r} reportes, ${p} personas. Compruebe que el archivo esté en sus descargas.`,
+      "log_backup.export": () => "Descargó una copia de seguridad", "log_backup.restore": () => "Restauró una copia de seguridad",
     },
   };
 })();

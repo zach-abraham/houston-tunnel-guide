@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tunnel Guide · Downtown Houston (pilot)</title>
   <meta name="description" content="Walking directions through Houston's downtown tunnels that work without GPS.">
+  <!-- What Messages, Slack and others show for a shared link. The picture needs a full address; it's drawn by
+       tools/make_preview.mjs. No og:url on purpose: some apps open that address instead, which would drop the
+       shared route (?from=…&to=…). -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tunnel Guide">
+  <meta property="og:title" content="Tunnel Guide: downtown Houston's tunnels">
+  <meta property="og:description" content="Step-by-step walking directions underground. No GPS or signal needed.">
+  <meta property="og:image" content="https://houston-tunnel-guide.htxautomations.workers.dev/icons/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Map of the downtown Houston tunnels with a walking route marked">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#14181f">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -59,6 +71,7 @@
       </div>
       <div id="nearby" class="nearby" hidden></div>
       <div id="checkHere"></div>
+      <div id="surveyWalk"></div>
     </div>
 
     <p id="liveStatus" class="live" role="status" hidden></p>
@@ -192,6 +205,7 @@
     <div id="adminTabs" class="row tabs">
       <button class="chip cat" data-tab="people" aria-pressed="true" data-i18n="admPeople">People</button>
       <button class="chip cat" data-tab="log" aria-pressed="false" data-i18n="admLog">Activity</button>
+      <button id="backupTab" class="chip cat" data-tab="backup" aria-pressed="false" data-i18n="admBackup">Backup</button>
     </div>
     <div id="adminPeople">
       <input id="adminFind" type="search" placeholder="Find an email" data-i18n-ph="admFind" aria-label="Find an email" data-i18n-aria="admFind">
@@ -201,6 +215,11 @@
     <div id="adminLog" hidden>
       <ul id="logList" class="log"></ul>
       <button id="logMore" class="btn ghost small" data-i18n="logMore" hidden>Show more</button>
+    </div>
+    <div id="adminBackup" hidden>
+      <p data-i18n="backupHelp">The database keeps no copies of its own. Download one about once a month and keep it somewhere private: it has every report, but no email addresses. Delete files older than 90 days.</p>
+      <p id="backupLast" class="muted small"></p>
+      <p><button id="backupGo" class="btn primary" data-i18n="backupGo">Download a backup</button></p>
     </div>
     <form method="dialog"><button class="btn ghost" data-i18n="close">Close</button></form>
   </dialog>
@@ -239,6 +258,25 @@
     </form>
   </dialog>
 
+  <dialog id="doorDlg" aria-label="Tunnel door hours" data-i18n-aria="doorHours">
+    <form id="doorForm" method="dialog">
+      <h2 data-i18n="doorHours">Tunnel door hours</h2>
+      <p id="doorWhere" class="muted small"></p>
+      <fieldset id="doorTimes">
+        <legend data-i18n="ownDays">Open on</legend>
+        <div id="doorDays" class="days"></div>
+        <div class="row two"><label class="field"><span data-i18n="ownOpens">Opens</span><input id="doorOpen" type="time"></label>
+        <label class="field"><span data-i18n="ownCloses">Closes</span><input id="doorClose" type="time"></label></div>
+      </fieldset>
+      <label class="toggle"><input id="doorNone" type="checkbox"> <span data-i18n="doorNoneBox">No hours posted on the door</span></label>
+      <label class="field"><span data-i18n="doorNote">Note (optional)</span><input id="doorNote" maxlength="200" data-i18n-ph="doorNotePh" placeholder="e.g. Saturday 8 to noon"></label>
+      <div class="row">
+        <button type="button" data-cancel class="btn ghost" data-i18n="cancel">Cancel</button>
+        <button value="save" class="btn primary" data-i18n="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="shareDlg" aria-label="Share this route" data-i18n-aria="shareTitle">
     <h2 data-i18n="shareTitle">Share this route</h2>
     <p id="shareWhat" class="muted small"></p>
@@ -252,6 +290,7 @@
   </dialog>
 
   <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+  <input id="doorPhoto" type="file" accept="image/*" capture="environment" hidden>
   <div id="toast" class="toast" role="status" hidden></div>
   <div id="updateBar" class="update-bar" role="status" hidden>
     <span data-i18n="updateReady">A new version is ready.</span>
@@ -263,6 +302,7 @@
   <script src="i18n.js"></script>
   <script src="config.js"></script>
   <script src="staff.js"></script>
+  <script src="survey.js"></script>
   <script src="account.js"></script>
   <script src="app.js"></script>
 </body>

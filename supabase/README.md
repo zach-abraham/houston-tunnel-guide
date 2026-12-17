@@ -22,6 +22,8 @@ Signing in is optional. Without an account, or with `supabaseUrl` empty in `conf
 | Link a business to its listings | | | | | ✓ 🔐 |
 | Change someone's role | | | | | ✓ 🔐 (not their own) |
 | Read the audit log | | | | | ✓ 🔐 |
+| Download a backup | | | | | ✓ 🔐 |
+| Restore a backup | | | | | project owner only |
 | Edit or delete the audit log | | | | | |
 
 🔐 = also needs a code from an authenticator app in the last 12 hours (two-step sign-in).
@@ -41,7 +43,8 @@ The app runs on people's phones, so nothing it does can be trusted. Postgres enf
 7. **Public data holds nothing personal:** `closures` and `place_live` are readable without signing in. Column grants keep who closed a passage, and which report it came from, out of reach. Reporters' words are never published; the note on a closure is the moderator's own.
 8. **Nothing lasts by accident:** every closure has an end date, 31 days at most. Hours and hallways are checked by the database before they're stored, because every phone reads them.
 9. **Limits:** 20 reports and 20 listing updates per person per day, counted by the database.
-10. **Privacy:** an account is an email address plus the reports sent from it. "Delete my account" erases both.
+10. **Privacy:** an account is an email address plus the reports sent from it. "Delete my account" erases both. A backup made earlier still has the reports, though not the address, so backup files are deleted after 90 days (the app says this before you confirm).
+11. **Backups can't widen access:** the file has no email addresses or authenticator details, downloading one is logged, and restoring one never gives anyone a role or a listing.
 
 `tests.sql` acts as each role in turn and checks both what must work and what must be refused.
 
@@ -66,6 +69,25 @@ The app runs on people's phones, so nothing it does can be trusted. Postgres enf
 ## Changing the rules later
 
 `schema.sql` is the starting point and is never edited after it has been run. Each change is a new dated file in `updates/`, wrapped in one transaction. Run it in the SQL Editor *before* pushing app code that needs it, and add its checks to `tests.sql`.
+
+## Backups
+
+The free plan keeps none. **People and activity → Backup** downloads everything as one file, and the tab says when the last one is more than a month old. Keep them somewhere private and delete any older than 90 days: people's reports are in there, and the app promises that limit when someone deletes their account. Each person is listed with a hash of their email address, which hides it from a casual look but not from someone who already has a guess to check.
+
+To put one back:
+
+```
+python tools/restore_backup.py path/to/tunnel-guide-backup-YYYY-MM-DD.json
+```
+
+Then open the `.restore.sql` file it makes, run all of it in the SQL Editor, and delete it. **Never paste a backup into a query yourself:** it's full of text other people typed, the SQL Editor runs as the database owner, and a report written to look like SQL could run as one. The tool packs the file so that it can only be data.
+
+- It only adds what's missing, so it's safe to run twice. It lists what it added and what it left out. Newer hours, reopened passages and checks someone took back stay as they are now. Reports an admin deleted do come back.
+- It never changes a role or a listing's owner. The lines that say *give back by hand* show the access people had then and don't have now: check each one, then use **People and activity**.
+- **In a new project:** run the setup steps, then restore right away, before people use it. Reports and business hours wait for the person who sent them: have people sign in again with the same email address, then run it again. If new reports came in first, nothing is lost, but some old ones get new numbers.
+- People who deleted their account in this project stay deleted. A new project can't know about accounts deleted in the old one after the backup was made, or deleted in the new one before the first restore, so if someone like that signs up again, their old reports come back to them.
+- If you've moved projects more than once, restore only the newest project's backup: it already has the rest.
+- It doesn't bring back sign-ins or authenticator apps: those belong to Supabase.
 
 ## If an admin loses their authenticator app
 

@@ -16,6 +16,8 @@
   Cache-Control: no-cache
 /staff.js
   Cache-Control: no-cache
+/survey.js
+  Cache-Control: no-cache
 /style.css
   Cache-Control: no-cache
 /data/*
