@@ -1,5 +1,5 @@
-/* Optional sign-in, shared reports and the moderator queue (ROADMAP #10). Does nothing until
- * supabaseUrl and supabaseAnonKey are set in config.js.
+/* Sign-in, shared reports and the moderator queue (ROADMAP #10). Off when supabaseUrl or
+ * supabaseAnonKey is empty in config.js.
  *
  * Talks to Supabase's Auth and REST endpoints with fetch, so there's no library to vendor. Sign-in is
  * a 6-digit code by email rather than a link: on iPhone a link opens in Safari, which doesn't share

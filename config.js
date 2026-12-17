@@ -28,6 +28,6 @@ window.TUNNEL_CONFIG = {
   // Sign-in and shared reports (supabase/README.md has the setup steps). Empty = off.
   // The anon (publishable) key is meant to be public: the rules in supabase/schema.sql decide what it
   // can do. Never put the service_role or secret key here.
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://wjccymafcjybfltrvnqo.supabase.co",
+  supabaseAnonKey: "sb_publishable_WB-khZVTtBrL4QSw-mlqvg_Qm6lPxt1",
 };

@@ -35,5 +35,5 @@ export default async function (t) {
 
   // the real CSP (from _headers) must allow exactly these hosts
   const csp = t.read("_headers").match(/Content-Security-Policy: (.*)/)[1];
-  t.ok(/script-src 'self' https:\/\/static\.cloudflareinsights\.com;/.test(csp) && /connect-src 'self' https:\/\/cloudflareinsights\.com;/.test(csp), "CSP allows only Cloudflare's beacon and report hosts");
+  t.ok(/script-src 'self' https:\/\/static\.cloudflareinsights\.com;/.test(csp) && /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/[a-z]{20}\.supabase\.co;/.test(csp), "CSP allows only the stats hosts and one Supabase project");
 }

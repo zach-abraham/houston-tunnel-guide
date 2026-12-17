@@ -54,12 +54,18 @@ export default async function (t) {
   try {
     await t.preload(STUBS);
     await t.size(375, 812, true);
+    // what ships: the address is allowed by the CSP, and the key is the public kind
+    const cfg = t.read("config.js"), live = cfg.match(/supabaseUrl: "([^"]*)"/)[1], key = cfg.match(/supabaseAnonKey: "([^"]*)"/)[1];
+    t.ok(!live || t.read("_headers").match(/connect-src ([^;]*)/)[1].split(" ").includes(live), "the CSP allows the configured Supabase project");
+    t.ok(!key || key.startsWith("sb_publishable_"), "the key in config.js is the publishable one, never a secret");
+    const config = (url, k) => t.override("/config.js", cfg.replace(/supabaseUrl: "[^"]*"/, `supabaseUrl: "${url}"`).replace(/supabaseAnonKey: "[^"]*"/, `supabaseAnonKey: "${k}"`));
+    config("", "");
     await t.goto();
     t.ok(await t.eval(`document.getElementById("account").hidden`), "not set up: no sign-in section");
     await report("local only");
     t.ok(/saved on this phone/.test(await toast()) && db.calls.length === 0, "not set up: reports stay on the phone");
 
-    t.override("/config.js", t.read("config.js").replace('supabaseUrl: ""', `supabaseUrl: "${fake.url}"`).replace('supabaseAnonKey: ""', 'supabaseAnonKey: "public-key"'));
+    config(fake.url, "public-key");
     await t.goto();
     await t.click("#menuBtn");
     t.ok(await t.visible("#acctEmail"), "set up: the menu offers sign-in");

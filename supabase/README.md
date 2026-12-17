@@ -1,6 +1,6 @@
 # Accounts, shared reports and moderation
 
-Optional, and **off** until `supabaseUrl` and `supabaseAnonKey` are set in `config.js`. Without them the app works as before: reports stay on the phone.
+Signing in is optional. Without an account, or with `supabaseUrl` empty in `config.js`, reports stay on the phone.
 
 > **Tested:** GitHub runs `tests.sql` on a real Postgres on every push (`ci-stub.sql` stands in for Supabase's own parts), and `node tests/run.mjs account` checks the app against a fake server.
 
@@ -41,7 +41,7 @@ The app runs on people's phones, so nothing it does can be trusted. Postgres enf
 1. Create a free project at [supabase.com](https://supabase.com).
 2. **SQL Editor:** paste and run `schema.sql`, then `tests.sql`. The second should end with "all access checks passed". It rolls itself back.
 3. Set up **custom SMTP** (Authentication → Emails → SMTP Settings). It's required, not optional: free projects created since June 2026 can't edit the email text without it, and the default email has a sign-in link but no code. The built-in sender also only reaches the project's own team, a couple of emails an hour.
-4. **Authentication → Emails:** add `{{ .Token }}` to both *Magic link or OTP* and *Confirm sign up*, so the email contains the code. Set the code length to 6 in the email provider settings, and the Site URL (URL Configuration) to the live address.
+4. **Authentication → Emails:** paste `sign-in-email.html` into both *Magic link or OTP* and *Confirm sign up*, with the subject `{{ .Token }} is your Tunnel Guide code`. In the email provider settings, set the code length to 6 and the expiration to 600 seconds. Set the Site URL (URL Configuration) to the live address.
 5. In `config.js`, set `supabaseUrl` and `supabaseAnonKey` (the anon or publishable key, which is meant to be public). **Never** use the `service_role` or secret key: it skips every rule above.
 6. In `_headers`, add the exact project URL to `connect-src`, and bump `VERSION` in `sw.js`.
 7. Sign in once in the app, then make yourself the first admin in the SQL Editor:

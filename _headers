@@ -19,10 +19,10 @@
 /data/*
   Cache-Control: no-cache
 
-# Security headers for every page. The only outside host is Cloudflare Web Analytics (its beacon
-# script and where it reports), used only when analyticsToken is set in config.js.
+# Security headers for every page. Outside hosts: Cloudflare Web Analytics (its beacon script and where
+# it reports) and this app's own Supabase project (sign-in and shared reports). Both are set in config.js.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com https://wjccymafcjybfltrvnqo.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(self), camera=(), microphone=()
