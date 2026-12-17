@@ -74,6 +74,7 @@
       liveFinding: "Finding your location…", liveOff: "Live location is off. Follow the signs and tap “I'm here” at each turn.",
       liveFuzzy: (ft) => `Location is fuzzy here (±${ft}). Follow the signs and tap “I'm here”.`,
       liveOffRoute: (ft, st) => `Live location ±${ft} · you look off the route${st ? ` · ${st}` : ""}.`, liveOnRoute: (ft, st) => `Live location ±${ft} · on route${st ? ` · ${st}` : ""}`,
+      liveFar: "You're not near the tunnels yet. Live location will pick up when you get there.",
       stepToast: (n, text) => `Step ${n}: ${text}`, noRouteHere: "No tunnel route from here in our map. Head back toward the last building you passed.",
       newRouteToast: "New route from where you are.", madeIt: (b) => `You made it to ${b}.`,
 
@@ -105,7 +106,7 @@
       acctPrivacy: "We store your email address and the reports you send. You can delete both anytime.", acctDelete: "Delete my account",
       acctDeleteAsk: (e) => `Delete the account for ${e}? Your email and every report you've shared will be erased. This can't be undone.`, acctDeleted: "Your account and shared reports are deleted.",
       reportLimit: "You've reached today's limit for shared reports. This one is saved on this phone.",
-      reportSent: "Sent. A moderator will take a look.", reviewTitle: "Reports to review", reviewEmpty: "Nothing to review.", someone: "someone", revMap: "Map",
+      reportSent: "Sent. A moderator will take a look.", reviewTitle: "Reports to review", reviewEmpty: "Nothing to review.", someone: "someone", you: "you", revMap: "Map",
       rev_fixed: "Fixed", rev_accepted: "Accept", rev_rejected: "Reject", revRefused: "Your account can't review reports anymore.",
     },
     es: {
@@ -171,6 +172,7 @@
       liveFinding: "Buscando su ubicación…", liveOff: "La ubicación en vivo está apagada. Siga las señales y toque «Estoy aquí» en cada giro.",
       liveFuzzy: (ft) => `La ubicación es imprecisa aquí (±${ft}). Siga las señales y toque «Estoy aquí».`,
       liveOffRoute: (ft, st) => `Ubicación en vivo ±${ft} · parece que salió de la ruta${st ? ` · ${st}` : ""}.`, liveOnRoute: (ft, st) => `Ubicación en vivo ±${ft} · en la ruta${st ? ` · ${st}` : ""}`,
+      liveFar: "Aún no está cerca de los túneles. La ubicación en vivo empezará cuando llegue.",
       stepToast: (n, text) => `Paso ${n}: ${text}`, noRouteHere: "No hay ruta por túnel desde aquí en nuestro mapa. Regrese hacia el último edificio por el que pasó.",
       newRouteToast: "Nueva ruta desde donde está.", madeIt: (b) => `¡Llegó a ${b}!`,
 
@@ -199,7 +201,7 @@
       acctPrivacy: "Guardamos su correo y los reportes que envíe. Puede borrar ambos cuando quiera.", acctDelete: "Borrar mi cuenta",
       acctDeleteAsk: (e) => `¿Borrar la cuenta de ${e}? Se eliminarán su correo y todos los reportes que haya compartido. Esto no se puede deshacer.`, acctDeleted: "Se borraron su cuenta y sus reportes compartidos.",
       reportLimit: "Llegó al límite de reportes compartidos de hoy. Este se guardó en este teléfono.",
-      reportSent: "Enviado. Un moderador lo revisará.", reviewTitle: "Reportes por revisar", reviewEmpty: "Nada por revisar.", someone: "alguien", revMap: "Mapa",
+      reportSent: "Enviado. Un moderador lo revisará.", reviewTitle: "Reportes por revisar", reviewEmpty: "Nada por revisar.", someone: "alguien", you: "usted", revMap: "Mapa",
       rev_fixed: "Corregido", rev_accepted: "Aceptar", rev_rejected: "Rechazar", revRefused: "Su cuenta ya no puede revisar reportes.",
     },
   };

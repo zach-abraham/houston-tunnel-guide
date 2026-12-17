@@ -850,6 +850,7 @@
   // about ±15 m (probably Wi-Fi; GPS doesn't reach). We only trust a position that good. When it's
   // fuzzy, the signs, photos and "I'm here" taps lead, as before.
   const GOOD_ACC = 30; // meters, ~100 ft
+  const NEAR_TUNNELS = 400; // meters, about a 5-minute walk. Farther out you're planning, not lost.
   const live = { watch: null, layer: null, off: 0, fix: null };
 
   function liveStatus(text, cls) {
@@ -907,6 +908,12 @@
     }
     const r = onRoute(p);
     if (r.off > Math.max(35, acc + 10)) {
+      if (nearestNode(p).d > NEAR_TUNNELS) {
+        live.off = 0;
+        $("reroute").hidden = true;
+        liveStatus(tr("liveFar"), "fuzzy");
+        return;
+      }
       // two fixes in a row, so one bad reading doesn't cry wolf
       if (++live.off >= 2) { const st = streetPhrase(p); liveStatus(tr("liveOffRoute", ft, st), "warn"); $("reroute").hidden = false; }
       return;
@@ -940,10 +947,15 @@
     showResult(steps, state.route.total);
     return true;
   }
+  // The tunnel point closest to p, and how far away it is (m).
+  function nearestNode(p) {
+    let node = null, d = Infinity;
+    for (const n of state.adj.keys()) { const x = meters(p, P(n)); if (x < d) { d = x; node = n; } }
+    return { node, d };
+  }
   function rerouteFromHere() {
     if (!live.fix || !state.route) return;
-    let best = null, bd = Infinity;
-    for (const n of state.adj.keys()) { const d = meters(live.fix.p, P(n)); if (d < bd) { bd = d; best = n; } }
+    const best = nearestNode(live.fix.p).node;
     const walking = !$("walk").hidden;
     if (!best || !routeFromNode(best, state.route.toB)) { toast(tr("noRouteHere")); return; }
     state.step = 0;
@@ -1176,8 +1188,35 @@
     }
   }
 
+  // ---------------------------------------------------------------- iPhone keyboard gap
+  // iOS bug in Home Screen apps: after the keyboard closes, the page can stay too short (innerHeight and
+  // 100dvh both shrink), leaving a blank strip along the bottom. Hiding and showing the full-height
+  // element within one frame makes iOS measure again. Same trick as
+  // dev.to/cederhook/fixing-the-ios-standalone-pwa-keyboard-bug-that-shrinks-your-viewport-for-good-63d
+  function watchKeyboardGap() {
+    if (!navigator.standalone) return; // only exists on iOS, and only true from the Home Screen
+    const tallest = new Map(); // screen width -> full height, so turning or unfolding the phone isn't a "gap"
+    const measure = () => tallest.set(innerWidth, Math.max(tallest.get(innerWidth) || 0, innerHeight));
+    const heal = () => {
+      const typing = document.activeElement?.matches("input:not([type=checkbox]), textarea, select");
+      if (typing || (tallest.get(innerWidth) || 0) - innerHeight <= 4) return;
+      const scrolled = [...document.body.querySelectorAll("*")].filter((e) => e.scrollTop || e.scrollLeft).map((e) => [e, e.scrollTop, e.scrollLeft]);
+      document.body.style.display = "none";
+      void document.body.offsetHeight; // lay out now, before anything is painted
+      document.body.style.display = "";
+      for (const [e, top, left] of scrolled) { e.scrollTop = top; e.scrollLeft = left; }
+    };
+    // Once as the keyboard goes, and again after its animation has surely finished.
+    const soon = () => { setTimeout(heal, 150); setTimeout(heal, 700); };
+    measure();
+    addEventListener("resize", measure);
+    document.addEventListener("focusout", soon);
+    document.addEventListener("close", soon, true); // a dialog closing can take the keyboard with it
+  }
+
   // ---------------------------------------------------------------- wiring
   function wire() {
+    watchKeyboardGap();
     $("from").addEventListener("change", (e) => { setFrom(e.target.value); $("altFrom").hidden = true; });
     $("altFrom").addEventListener("click", (e) => {
       const name = e.target.closest("[data-alt]")?.dataset.alt;

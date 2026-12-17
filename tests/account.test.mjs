@@ -6,8 +6,8 @@ import { STUBS, planCFA } from "./helpers.mjs";
 function fakeSupabase() {
   const people = { "member@example.test": { id: "u1", role: "user" }, "mod@example.test": { id: "m1", role: "moderator" } };
   const db = { calls: [], down: false, refuse: false, n: 0, live: new Map(), reports: [
-    { id: 7, kind: "Wrong hours", details: "Closes at 2, not 3 <img src=x onerror=window.__xss=1>", context: "No route open", lat: 29.7575, lng: -95.3655, status: "new", created_at: "2026-12-16T18:00:00Z", who: { display_name: "Sam" } },
-    { id: 8, kind: "Other", details: "", context: "No route open", lat: null, lng: null, status: "new", created_at: "2026-12-16T19:00:00Z", who: null }] };
+    { id: 7, author: "u1", kind: "Wrong hours", details: "Closes at 2, not 3 <img src=x onerror=window.__xss=1>", context: "No route open", lat: 29.7575, lng: -95.3655, status: "new", created_at: "2026-12-16T18:00:00Z", who: { display_name: "Sam" } },
+    { id: 8, author: "m1", kind: "Other", details: "", context: "No route open", lat: null, lng: null, status: "new", created_at: "2026-12-16T19:00:00Z", who: null }] };
   const session = (email) => { const t = `tok${++db.n}`; db.live.set(t, email); return { access_token: t, refresh_token: `ref:${email}`, expires_in: 3600, user: { id: people[email].id, email } }; };
   const server = createServer((req, res) => {
     let raw = "";
@@ -124,6 +124,7 @@ export default async function (t) {
     t.ok(/Moderator/.test(await t.text("#account")) && (await t.text("#acctReview")) === "Review reports (2)", "a moderator sees the queue size");
     await t.click("#acctReview"); await t.sleep(400);
     t.ok((await t.eval(`document.querySelectorAll("#reviewList .rev").length`)) === 2 && /Sam/.test(await t.text("#reviewList")), "the queue lists both reports");
+    t.ok(/[?&,=]author,/.test(decodeURIComponent(last("/rest/v1/reports", "GET").query)) && /· you$/m.test(await t.text('.rev[data-id="8"]')) && !/· you$/m.test(await t.text('.rev[data-id="7"]')), "your own report says it's from you");
     t.ok(await t.eval(`!window.__xss && !document.querySelector("#reviewList img")`), "markup inside a report is shown as text, never run");
     await t.shot("mobile-queue");
     await t.click('.rev[data-id="7"] [data-status="fixed"]'); await t.sleep(400);

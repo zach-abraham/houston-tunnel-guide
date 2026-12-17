@@ -53,7 +53,7 @@
     if (isStaff()) await loadQueue();
   }
   async function loadQueue() {
-    queue = (await rest("reports?status=eq.new&select=id,kind,details,context,lat,lng,created_at,who:profiles!author(display_name)&order=created_at.asc&limit=100")) || [];
+    queue = (await rest("reports?status=eq.new&select=id,author,kind,details,context,lat,lng,created_at,who:profiles!author(display_name)&order=created_at.asc&limit=100")) || [];
   }
 
   // ---------------------------------------------------------------- menu section
@@ -119,7 +119,7 @@
   // ---------------------------------------------------------------- moderator queue
   function renderQueue() {
     $("reviewList").innerHTML = queue.length ? queue.map((r) => `<article class="rev" data-id="${Number(r.id)}">
-      <p><b>${esc(r.kind)}</b><br><small class="muted">${esc(new Date(r.created_at).toLocaleString())} · ${esc(r.who?.display_name || tr("someone"))}</small></p>
+      <p><b>${esc(r.kind)}</b><br><small class="muted">${esc(new Date(r.created_at).toLocaleString())} · ${esc(r.author === session?.id ? tr("you") : r.who?.display_name || tr("someone"))}</small></p>
       ${r.details ? `<p>${esc(r.details)}</p>` : ""}
       <p class="muted small">${esc(r.context)}${r.lat != null && r.lng != null ? ` <a href="https://www.openstreetmap.org/?mlat=${Number(r.lat)}&mlon=${Number(r.lng)}#map=19/${Number(r.lat)}/${Number(r.lng)}" target="_blank" rel="noopener">${esc(tr("revMap"))}</a>` : ""}</p>
       <div class="row">${["fixed", "accepted", "rejected"].map((s) => `<button class="btn ghost small" data-status="${s}">${esc(tr(`rev_${s}`))}</button>`).join("")}</div>

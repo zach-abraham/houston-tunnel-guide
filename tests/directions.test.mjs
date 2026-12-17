@@ -43,6 +43,13 @@ export default async function (t) {
   const off = await pointOffRoute(t);
   await t.eval(`__geo.push(${off[0]}, ${off[1]}, 10); __geo.push(${off[0]}, ${off[1]}, 10);`);
   t.ok(await t.visible("#reroute"), "two off-route fixes offer Re-route from here");
+  // planning from home: a mile away isn't "off the route"
+  await t.eval(`__geo.push(29.7420, -95.3770, 7); __geo.push(29.7420, -95.3770, 7);`);
+  t.ok(!(await t.visible("#reroute")) && /not near the tunnels yet/.test(await t.text("#liveStatus")), "far from downtown: no off-route warning, just says you're not there yet");
+  await t.eval(`__geo.push(${off[0]}, ${off[1]}, 10);`);
+  t.ok(!(await t.visible("#reroute")), "back near the tunnels, one fix isn't enough to warn");
+  await t.eval(`__geo.push(${off[0]}, ${off[1]}, 10);`);
+  t.ok(await t.visible("#reroute"), "a second one is");
   await t.click("#rerouteBtn");
   sp = await t.eval(`window.__spoken.slice()`);
   t.ok(/New route from where you are/.test(sp.at(-1)), `re-route reads the new first step: "${sp.at(-1)}"`);
