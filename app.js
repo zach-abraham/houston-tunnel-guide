@@ -1368,7 +1368,7 @@
     $("photoInput").addEventListener("change", (e) => { const f = e.target.files?.[0]; if (f) savePhoto(f); e.target.value = ""; });
     $("placeForm").addEventListener("submit", (e) => { if (e.submitter?.value === "save") savePlace(); });
     $("grip").addEventListener("click", () => $("sheet").classList.toggle("tall"));
-    $("menuBtn").addEventListener("click", () => $("menu").showModal());
+    $("menuBtn").addEventListener("click", () => { $("menu").showModal(); window.TunnelAccount?.refresh(); });
     $("reportBtn").addEventListener("click", () => {
       // ROADMAP 11: map mistakes get fixed upstream in OpenStreetMap. Open a note right where the
       // person is looking.

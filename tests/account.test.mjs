@@ -134,6 +134,25 @@ export default async function (t) {
     db.refuse = true;
     await t.click('.rev[data-id="8"] [data-status="rejected"]'); await t.sleep(400);
     t.ok((await toastOnTop()) && /can't review/.test(await toast()) && (await t.eval(`document.querySelectorAll("#reviewList .rev").length`)) === 1, "if the database refuses, it says so and keeps the report");
+    db.refuse = false;
+
+    // the count in the menu keeps up without restarting the app
+    const closeAll = () => t.eval(`document.querySelectorAll("dialog[open]").forEach((d) => d.close())`);
+    await closeAll();
+    db.reports.push({ ...db.reports[1], id: 9, status: "new" });
+    await t.click("#menuBtn"); await t.sleep(400);
+    t.ok((await t.text("#acctReview")) === "Review reports (2)", "opening the menu counts a report that just came in");
+    await closeAll();
+    db.down = true;
+    await t.goto();
+    await t.click("#menuBtn"); await t.sleep(400);
+    t.ok(/Signed in as mod@/.test(await t.text("#account")) && !(await t.visible("#acctReview")), "started with no signal: still signed in, no review button yet");
+    await closeAll();
+    db.down = false;
+    await t.click("#menuBtn"); await t.sleep(400);
+    t.ok((await t.text("#acctReview")) === "Review reports (2)", "signal back: opening the menu brings the review button");
+    await t.click("#acctOut"); await closeAll(); await t.click("#menuBtn"); await t.sleep(300);
+    t.ok((await t.visible("#acctEmail")) && !(await t.visible("#acctReview")), "signed out: opening the menu just offers sign-in");
     // the browser logs the failed requests this test makes on purpose
     t.logs.splice(0, t.logs.length, ...t.logs.filter((l) => !(l.type === "log:error" && l.text.includes(fake.url))));
   } finally { fake.close(); }

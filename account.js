@@ -48,12 +48,14 @@
   const rest = async (path, opts = {}) => call(`/rest/v1/${path}`, { ...opts, token: await token() });
 
   async function loadRole() {
-    const rows = await rest(`profiles?id=eq.${encodeURIComponent(session.id)}&select=role`);
+    const me = session.id, rows = await rest(`profiles?id=eq.${encodeURIComponent(me)}&select=role`);
+    if (session?.id !== me) return; // signed out while this was loading
     role = rows?.[0]?.role || "user";
-    if (isStaff()) await loadQueue();
+    if (isStaff()) await loadQueue(); else queue = [];
   }
   async function loadQueue() {
-    queue = (await rest("reports?status=eq.new&select=id,author,kind,details,context,lat,lng,created_at,who:profiles!author(display_name)&order=created_at.asc&limit=100")) || [];
+    const rows = await rest("reports?status=eq.new&select=id,author,kind,details,context,lat,lng,created_at,who:profiles!author(display_name)&order=created_at.asc&limit=100");
+    if (session) queue = rows || [];
   }
 
   // ---------------------------------------------------------------- menu section
@@ -163,6 +165,14 @@
       try { session = JSON.parse(localStorage.getItem(STORE) || "null"); } catch { session = null; }
       render();
       if (session) { await loadRole().catch(() => {}); render(); } // quiet when offline: you stay signed in
+    },
+    // The menu just opened: pick up new reports, a changed role, or a role that couldn't load at startup
+    // because there was no signal. Redraws only if something changed, so buttons don't jump.
+    async refresh() {
+      if (!cfg || !enabled() || !session) return;
+      const shown = () => `${role} ${queue.length}`, before = shown();
+      await loadRole().catch(() => {}); // quiet when offline
+      if (shown() !== before) render();
     },
     // Share a report if signed in. "sent" = the server has it, "limit" = today's limit is used up,
     // false = it's only on this phone.
