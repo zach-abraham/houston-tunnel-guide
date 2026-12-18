@@ -10,6 +10,9 @@
   --ok: #5fd39a;
   --warn: #ff8a7a;
   --radius: 14px;
+  /* arrow colors on the tunnel signs: used by the step chips and by the map (app.js tunnelColor) */
+  --sign-red: #ef5350; --sign-blue: #4b8cf0; --sign-green: #43c463; --sign-yellow: #ffd23f; --sign-teal: #26c6c6;
+  --sign-orange: #ff9d3d; --sign-purple: #b388ff; --sign-pink: #ff80b5;
   --sheet-h: 46vh;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -53,6 +56,11 @@ h1 { font-size: 17px; margin: 0; line-height: 1.1; }
 .street-label::before { display: none; }
 .bldg-label { background: rgba(20,24,31,.85); border: 1px solid var(--line); color: var(--ink); font-size: 11px; padding: 2px 6px; border-radius: 6px; box-shadow: none; }
 .bldg-label::before { display: none; }
+/* tunnel names on the map, with the tunnel's sign color */
+.tunnel-label { background: rgba(13,16,21,.92); border: 1px solid rgba(255,255,255,.08); border-radius: 5px; box-shadow: none; color: var(--ink);
+  font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1; padding: 4px 7px; white-space: nowrap; }
+.tunnel-label::before { display: none; }
+.tunnel-label i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
 .leaflet-popup-content .btn { color: var(--ink); } /* popups are white with dark text */
 .pin { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--bg); box-shadow: 0 0 0 2px var(--accent); background: var(--accent); }
 .pin.start { background: var(--ok); box-shadow: 0 0 0 2px var(--ok); }
@@ -179,14 +187,14 @@ textarea { resize: vertical; }
 .sign-chip.t-left svg { transform: rotate(-90deg); }
 .sign-chip.t-sharp-right svg { transform: rotate(135deg); }
 .sign-chip.t-sharp-left svg { transform: rotate(-135deg); }
-.sign-chip.c-red { --c: #ef5350; }
-.sign-chip.c-blue { --c: #4b8cf0; }
-.sign-chip.c-green { --c: #43c463; }
-.sign-chip.c-yellow { --c: #ffd23f; }
-.sign-chip.c-teal { --c: #26c6c6; }
-.sign-chip.c-orange { --c: #ff9d3d; }
-.sign-chip.c-purple { --c: #b388ff; }
-.sign-chip.c-pink { --c: #ff80b5; }
+.sign-chip.c-red { --c: var(--sign-red); }
+.sign-chip.c-blue { --c: var(--sign-blue); }
+.sign-chip.c-green { --c: var(--sign-green); }
+.sign-chip.c-yellow { --c: var(--sign-yellow); }
+.sign-chip.c-teal { --c: var(--sign-teal); }
+.sign-chip.c-orange { --c: var(--sign-orange); }
+.sign-chip.c-purple { --c: var(--sign-purple); }
+.sign-chip.c-pink { --c: var(--sign-pink); }
 .card .sign-chip { font-size: 14px; margin-bottom: 8px; }
 .card .sign-chip .mark { width: 30px; height: 30px; }
 .card .sign-chip .mark:empty { width: 18px; height: 18px; margin: 6px; }

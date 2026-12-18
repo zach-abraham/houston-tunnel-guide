@@ -463,7 +463,16 @@
 
   // ---------------------------------------------------------------- map
   let map;
-  const PALETTE = ["#ffb547", "#6cc3ff", "#b78cff", "#5fd39a", "#ff7a9c", "#ffd84d", "#4fd1c5", "#ff8a5b", "#9fb3ff", "#c3e88d"];
+  // A tunnel is drawn in the arrow color of its own signs (data/signs.json), the same colors the step chips
+  // use (--sign-* in style.css), so the map, the steps and the signs overhead agree. Until 12/18 the map had
+  // a palette of its own: the Loop was drawn blue while its signs, and our steps, say red. A tunnel whose
+  // sign color hasn't been recorded on a walk yet is gray.
+  const NO_SIGN_COLOR = "#8d98a8";
+  function tunnelColor(name) {
+    const c = signOf(name)?.color;
+    return (/^[a-z]+$/.test(c || "") && getComputedStyle(document.documentElement).getPropertyValue(`--sign-${c}`).trim()) || NO_SIGN_COLOR;
+  }
+  const tunnelShort = (name) => name.replace(/\bTunnel\b/g, "").replace(/\s+/g, " ").trim(); // "Tunnel Loop" → "Loop"
   function drawMap(d) {
     map = L.map("map", { zoomSnap: 0.5, minZoom: 14, maxZoom: 20, preferCanvas: true }).setView([29.7585, -95.3655], 16);
     map.attributionControl.setPrefix(false);
@@ -495,18 +504,39 @@
     }
 
     const tunnels = (state.layers.tunnels = L.layerGroup().addTo(map));
-    const color = new Map();
+    const color = new Map(), parts = new Map(); // tunnel name -> its color, its pieces
     for (const [a, b, , wi, verified] of d.edges) {
       const w = d.ways[wi];
-      if (!color.has(w.name)) color.set(w.name, w.name ? PALETTE[color.size % PALETTE.length] : "#8a96a8");
+      if (!color.has(w.name)) color.set(w.name, tunnelColor(w.name));
+      if (w.name) parts.set(w.name, [...(parts.get(w.name) || []), [d.nodes[a], d.nodes[b]]]);
       L.polyline([d.nodes[a], d.nodes[b]], {
         color: verified ? color.get(w.name) : "#d0d6df", weight: 5, opacity: 0.95,
-        dashArray: verified ? null : "4 6", lineCap: "round", interactive: false,
+        dashArray: verified ? null : "4 6", lineCap: "round", interactive: false, tunnel: w.name,
       }).addTo(tunnels);
+    }
+    // Name each tunnel on the map, near its middle. A name takes the piece of its tunnel closest to the middle
+    // that keeps clear of the names already placed (sized as at zoom 16, where names first show) and of the
+    // other tunnels, so names don't pile up where tunnels meet.
+    const tunnelNames = (state.layers.tunnelNames = L.layerGroup());
+    const lengthOf = (list) => list.reduce((s, [p, q]) => s + meters(p, q), 0), placed = [];
+    const mpp = (156543.03392 * Math.cos(rad(29.76))) / 2 ** 16;
+    const clash = (a, b) => meters(a.at, [a.at[0], b.at[1]]) < a.w + b.w && meters(a.at, [b.at[0], a.at[1]]) < a.h + b.h;
+    for (const [name, list] of [...parts].sort((a, b) => lengthOf(b[1]) - lengthOf(a[1]))) { // the long tunnels pick first
+      if (!/\bTunnel\b/.test(name)) continue; // a passage named after a building is not one of the signed tunnels
+      const text = tunnelShort(name), others = [...parts].filter(([n]) => n !== name).flatMap(([, l]) => l.flat());
+      const mids = list.map(([p, q]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]);
+      const middle = [mids.reduce((s, m) => s + m[0], 0) / mids.length, mids.reduce((s, m) => s + m[1], 0) / mids.length];
+      const tries = mids.map((at) => ({ at, w: ((text.length * 7.6 + 34) * mpp) / 2, h: (26 * mpp) / 2 })).sort((a, b) => meters(a.at, middle) - meters(b.at, middle));
+      const free = tries.filter((c) => !placed.some((o) => clash(c, o)));
+      const spot = free.find((c) => Math.min(...others.map((o) => meters(c.at, o))) > 25) || free[0] || tries[0];
+      placed.push(spot);
+      L.tooltip({ permanent: true, direction: "center", className: "tunnel-label", interactive: false }).setLatLng(spot.at)
+        .setContent(`<i style="background:${color.get(name)}"></i>${esc(text)}`).addTo(tunnelNames);
     }
 
     const zoomLabels = () => {
       if (map.getZoom() >= 17) labels.addTo(map); else labels.remove();
+      if (map.getZoom() >= 16) tunnelNames.addTo(map); else tunnelNames.remove();
       map.getContainer().classList.toggle("far", map.getZoom() < 16); // small signs on the overview
     };
     map.on("zoomend", zoomLabels);
@@ -1816,6 +1846,6 @@
   }
 
   // expose a tiny hook for automated checks
-  window.__tunnel = { state, plan, setFrom, setTo, live, loadLive, applyLive };
+  window.__tunnel = { state, plan, setFrom, setTo, live, loadLive, applyLive, get map() { return map; } };
   main();
 })();

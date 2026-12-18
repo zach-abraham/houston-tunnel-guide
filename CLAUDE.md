@@ -14,7 +14,7 @@ An offline walking-directions web app (PWA) for Houston's downtown pedestrian tu
 | `sw.js` | Offline cache. **Bump `VERSION` whenever app files or data change**, or installed phones keep the old copy. |
 | `_headers` | Cloudflare headers. The CSP allows `'self'` scripts only (plus Cloudflare's analytics beacon), so put libraries in `vendor/`, never a CDN. |
 | `data/houston.json` | Tunnel graph, buildings and streets, plus METRORail stops (`rail`), built from OpenStreetMap by `tools/fetch_osm.py` and `tools/build_data.py`. |
-| `data/signs.json` | Sign text and arrow color per tunnel, OSM-to-sign building renames, landmarks. |
+| `data/signs.json` | Sign text and arrow color per tunnel, OSM-to-sign building renames, landmarks. The color drives both the step chips and the tunnel's line on the map (`--sign-*` in style.css; gray until recorded), so color means one thing everywhere. |
 | `data/places.json` | Businesses. Every entry has `checked: null` until someone confirms it in person. `tools/import_directory.py` imports the Downtown Houston+ listing. |
 | `data/photos.json`, `photos/` | Step photos keyed `node:FACING`. Add them with `tools/add_photo.py`. |
 | `survey.js` | Survey mode's tunnel-door hours and walk planner. The photos, places and "Still here" taps are in app.js. `tools/import_survey.py` puts door hours in `data/doors.json` (made by the first import; the app doesn't read it yet). |

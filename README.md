@@ -9,7 +9,7 @@ Walking directions through Houston's downtown tunnels that work **without GPS**.
 - Category chips (Food, Coffee, Shops, Services) list places closest first by tunnel walking time from your building.
 - Search for a building or business. Routing finds the shortest tunnel path, prefers flat paths over stairs, and avoids unconfirmed links when it can.
 - Step-by-step directions with distances and landmarks, a list view and a one-step-at-a-time walk view.
-- Each step shows a chip in the arrow color of the tunnel's signs (red Loop, blue Lamar and so on), with the turn drawn as an arrow. **Read aloud** in walk view speaks each step as you reach it.
+- The map draws each tunnel in the arrow color of its signs (red Loop, blue Lamar and so on) and names it; a tunnel whose sign color isn't recorded yet is gray. Each step shows a chip in the same color, with the turn drawn as an arrow. **Read aloud** in walk view speaks each step as you reach it.
 - Each step and the live dot name the nearest street corner ("nearest corner: McKinney & Travis"). Routes show the arrival time and when you'd be back with a 15–60 min stop.
 - Places show "✓ checked" with a date, or "not confirmed".
 - Posted hours for about 80 places (from each business's own page or its Downtown Houston+ listing; see `hoursSource`). Lists show open, closing soon, closed or unknown; an **Open now** chip filters them, and a route warns when the place will be closed by the time you arrive.
@@ -94,7 +94,7 @@ Everything stays marked "not confirmed" until someone sees it in person.
 
 `data/signs.json` makes the directions match the real signs:
 
-- **Segments:** each tunnel's sign text and arrow color, keyed by its OpenStreetMap name. The steps then read like "Turn left and follow the red arrow signs for Downtown Tunnel Loop."
+- **Segments:** each tunnel's sign text and arrow color, keyed by its OpenStreetMap name. The color is also how the map draws that tunnel, so recording a color on a walk turns a gray tunnel into its real color. The steps then read like "Turn left and follow the red arrow signs for Downtown Tunnel Loop."
 - **Building names:** renames OSM names to what the signs say (for example, McKinney Garage becomes McKinney Place).
 - **Landmarks:** buildings you pass but don't walk under, for example CenterPoint Energy Tower.
 
