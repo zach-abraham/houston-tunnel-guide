@@ -52,6 +52,10 @@ export default async function (t) {
   const line = await t.eval(`(() => { const out = []; window.__tunnel.state.layers.route.eachLayer((l) => { if (l.options?.weight === 5) out.push(l.options.color); }); const tips = [...document.querySelectorAll(".pin-label")].map((e) => e.textContent); return { out, tips }; })()`);
   t.ok(line.out.length >= 1 && line.tips.includes("One Shell Plaza") && line.tips.length === 2, `the line wears sign colors (${line.out.join(", ")}) and both ends are named (${line.tips.join(" / ")})`);
   t.ok((await t.eval(`document.querySelectorAll(".tunnel-label").length`)) === 0, "tunnel names step aside for the route's own labels");
+  await t.sleep(400);
+  const ends = await t.eval(`(() => { const m = document.getElementById("map").getBoundingClientRect(), sheet = document.getElementById("sheet").getBoundingClientRect(), bar = document.getElementById("hours").getBoundingClientRect();
+    return [...document.querySelectorAll(".pin-label")].map((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent, ok: r.left >= 0 && r.right <= innerWidth && r.bottom <= sheet.top && r.top >= bar.bottom }; }); })()`);
+  t.ok(ends.length === 2 && ends.every((e) => e.ok), `both end names are in view, clear of the top bar and the sheet (${ends.map((e) => e.text + (e.ok ? "" : " CLIPPED")).join(", ")})`);
   await t.shot("route");
 
   // ---- walking: the sign is the screen

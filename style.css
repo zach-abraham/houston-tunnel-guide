@@ -462,7 +462,6 @@ fieldset:disabled { opacity: .4; }
 @keyframes fade-in { from { opacity: 0; } }
 .search:not([hidden]) { animation: rise .18s ease-out; }
 .leaflet-pane .route-line { animation: fade-in .35s ease-out; }
-.sheet { transition: max-height .25s ease; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -488,7 +487,7 @@ h1, .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar .fab, .pill { box-shadow: none; }
   .topbar .fab { background: transparent; border-color: transparent; }
   #map { grid-column: 2; grid-row: 2; height: auto; }
-  .sheet { grid-column: 1; grid-row: 2; max-height: none; height: auto; min-height: 0; margin-top: 0; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); box-shadow: none; padding-top: 14px; transition: none; }
+  .sheet { grid-column: 1; grid-row: 2; max-height: none; height: auto; min-height: 0; margin-top: 0; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); box-shadow: none; padding-top: 14px; }
   .grip { display: none; }
   /* search takes over the side panel, not the map */
   .search { position: relative; inset: auto; grid-column: 1; grid-row: 2; height: auto; min-height: 0; z-index: 1200; border-right: 1px solid var(--line); padding-top: 14px; }

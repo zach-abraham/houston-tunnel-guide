@@ -1082,13 +1082,15 @@
       ({ path, steps, total } = state.routeOpts?.[routeMode()] || fast);
     }
     setRoute(path, steps, toB, total, state.from.name);
-    fitRoute();
     showResult(steps, total);
+    fitRoute(); // after the sheet has taken its size, so the map is fitted to what's left of the screen
   }
-  // Show the whole route, clear of the bar that floats over the top of the map on a phone (so the far end's name isn't under it).
+  // Show the whole route with room for the names at both ends: clear of the bar that floats over the top of the
+  // map on a phone, and of the sheet's rounded top at the bottom.
   function fitRoute() {
     const floating = getComputedStyle(document.querySelector(".topbar")).position === "absolute";
-    map.fitBounds(L.latLngBounds(state.route.coords), { maxZoom: 18, paddingTopLeft: [44, floating ? 96 : 56], paddingBottomRight: [44, 56] });
+    map.invalidateSize();
+    map.fitBounds(L.latLngBounds(state.route.coords), { maxZoom: 18, paddingTopLeft: [60, floating ? 112 : 60], paddingBottomRight: [60, floating ? 80 : 60] });
   }
   function optionFrom(path, toB) {
     const steps = directions(path, state.from, toB, state.to);
