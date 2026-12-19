@@ -9,9 +9,11 @@
     en: {
       // ---- page (static)
       sub: "Downtown Houston · pilot", menu: "Menu", mapLabel: "Map of the downtown tunnels", sheetLabel: "Directions",
-      from: "From", startBuilding: "Start building", locateMe: "📍 Locate me", locateTitle: "Find which tunnel building you're in using your phone's location",
-      to: "To", toPh: "Building or business (e.g. Chick-fil-A)", go: "Get directions", browseLabel: "Browse places near you",
-      openNow: "Open now", chipFood: "🍔 Food", chipCoffee: "☕ Coffee", chipShop: "🛍️ Shops", chipService: "✂️ Services",
+      from: "From", startBuilding: "Start building", locateMe: "Locate me", locateTitle: "Find which tunnel building you're in using your phone's location",
+      pickStart: "Pick your building", whereTo: "Where to?", fromPh: "Search buildings", destination: "Destination", searchLabel: "Search",
+      swap: "Swap start and destination", wayBack: "Way back", noBuilding: "No building by that name.",
+      to: "To", toPh: "Building or business (e.g. Chick-fil-A)", browseLabel: "Browse places near you",
+      openNow: "Open now", chipFood: "Food", chipCoffee: "Coffee", chipShop: "Shops", chipService: "Services",
       offRoute: "You look off the route.", rerouteBtn: "Re-route from here", start: "Start", newRoute: "New route", share: "Share",
       routeType: "Route type", listView: "List view", back: "Back", reportBtn: "Something wrong? Report it",
       menuIntro: "Directions through Houston's downtown tunnels that work without GPS: pick the building you're in, then follow the steps and tap <b>I'm here</b> at each turn.",
@@ -52,7 +54,7 @@
       notCheckedYet: "not checked yet", speakWalk: (ft) => ` Walk about ${ft}.`,
 
       // ---- planner and search
-      pickBuilding: "Pick the building you're in…", groupMain: "Connected tunnel network", groupOther: "Separate tunnel pieces (not linked yet)",
+      groupMain: "Connected tunnel network", groupOther: "Separate tunnel pieces (not linked yet)",
       inThisBuilding: "in this building · ", minWalk: (n) => `${n} min walk · `, notOnMapYet: " (not on the map yet)", buildingWord: "Building",
       recent: "Recent", restroomNote: "Restrooms aren't on the map yet. Most building lobbies have one; ask at the desk.",
       noMatch: "No match. Try a name, a building, or a word like coffee, ATM or haircut.",
@@ -64,13 +66,17 @@
       inBuilding: (b) => `In ${b}`, showAllPlaces: (n) => `Show all ${n} places`, showAll: (n) => `Show all ${n}`,
       nearbyHead: (cat, b, openNow, closed) => `${cat} from ${b} · ${openNow ? "open now, " : ""}closest first${closed ? " · tunnels are closed now" : ""}`,
       hiddenCount: (n) => `${n} closed or with unknown hours hidden.`, nothingOpen: "Nothing open right now by posted hours.",
-      nothingListed: "Nothing listed near here yet. Add places in survey mode.", pickFirst: "Pick your building, or tap 📍 Locate me, first.",
+      nothingListed: "Nothing listed near here yet. Add places in survey mode.", pickFirst: "Pick your building, or tap Locate me, first.",
       notRight: "Not right?", startingFrom: (b) => `Starting from ${b}.`,
 
       // ---- walk view and live location
-      stepOf: (i, n) => `Step ${i} of ${n}`, noPhoto: "No photo of this turn yet.<br>Look for the building name signs.", done: "Done ✓", imHere: "I'm here →",
-      addPhoto: "📷 Add photo of this turn", replacePhoto: "📷 Replace photo of this turn", placeHere: "＋ Place here", photoKey: (k) => `Photo key: ${k}`,
-      readAloud: "🔈 Read aloud", readAloudOn: "🔊 Read aloud: on",
+      stepOf: (i, n) => `Step ${i} of ${n}`, done: "Done", imHere: "I'm here",
+      // the big sign on a walking step, the line under it, and the route overview's strip of signs
+      signArrows: (color) => `Follow the ${color} arrows`, signFollow: "Follow the signs for", signTunnel: "The tunnel", signGoDown: "Go down to the", signTunnelLevel: "Tunnel level",
+      signFromHere: "New route from", signArrive: "Arrive at", thenLabel: "Then", leftToGo: (min, dist) => `${min} min · ${dist} left`, photoAlt: "Photo of this turn",
+      followLabel: "Follow", turnsCount: (n) => (n === 1 ? "1 turn" : `${n} turns`),
+      addPhoto: "Add photo of this turn", replacePhoto: "Replace photo of this turn", placeHere: "＋ Place here", photoKey: (k) => `Photo key: ${k}`,
+      readAloud: "Read aloud", readAloudOn: "Read aloud: on",
       liveFinding: "Finding your location…", liveOff: "Live location is off. Follow the signs and tap “I'm here” at each turn.",
       liveFuzzy: (ft) => `Location is fuzzy here (±${ft}). Follow the signs and tap “I'm here”.`,
       liveOffRoute: (ft, st) => `Live location ±${ft} · you look off the route${st ? ` · ${st}` : ""}.`, liveOnRoute: (ft, st) => `Live location ±${ft} · on route${st ? ` · ${st}` : ""}`,
@@ -98,7 +104,7 @@
       installIos: "In Safari: tap Share, then Add to Home Screen. Open it once with signal so it works offline.", installOther: "Use your browser menu: Install app / Add to Home screen.",
       // ---- METRORail stops
       line_Red: "Red", line_Green: "Green", line_Purple: "Purple", railLines: (l) => `${l.join(" and ")} Line${l.length > 1 ? "s" : ""}`,
-      railNear: (b, stop, lines, n) => `🚊 METRORail near ${b}: ${stop} (${lines}), about ${n} min outside.`, railVia: (b, n) => `come up at ${b}, then ${n} min outside`,
+      railNear: (b, stop, lines, n) => `METRORail near ${b}: ${stop} (${lines}), about ${n} min outside.`, railVia: (b, n) => `come up at ${b}, then ${n} min outside`,
       arriveStop: (b, stop, n) => `Go up to the street at ${b}. The ${stop} stop is about ${n} min outside.`, arriveStopMeta: "METRORail", popFrom: "Start here", popTo: "Go here",
 
       // ---- closed passages
@@ -154,7 +160,7 @@
       "log_step.on": (x) => `Turned on two-step sign-in (${x})`,
 
       // ---- survey mode: door hours and the walk plan (survey.js)
-      doorHours: "Tunnel door hours", doorTodo: "not recorded yet", doorNone: "no hours posted", doorPhotoOnly: "photo saved, hours not typed in", doorPhotoNewer: "newer photo not typed in", doorType: "Type them", doorTypeAria: (b) => `Type the tunnel door hours for ${b}`, doorPhotoAria: (b) => `Photograph the hours sign at ${b}`,
+      doorHours: "Tunnel door hours", doorTodo: "not recorded yet", doorNone: "no hours posted", doorPhotoOnly: "photo saved, hours not typed in", doorHasPhoto: "photo", doorPhotoNewer: "newer photo not typed in", doorType: "Type them", doorTypeAria: (b) => `Type the tunnel door hours for ${b}`, doorPhotoAria: (b) => `Photograph the hours sign at ${b}`,
       doorNoneBox: "No hours posted on the door", doorNote: "Note (optional)", doorNotePh: "e.g. Saturday 8 to noon", doorSaved: (b) => `Door hours saved for ${b}.`, doorPhotoSaved: (b) => `Photo of the sign saved for ${b}.`, doorPhotoFailed: "That photo couldn't be saved. Try again, or type the hours.",
       planTitle: "Plan a survey walk", planHelp: "Picks the round trip from your building that checks the most in the time you have.", planTime: "Time you have", planAll: "Everything, however long it takes", planGo: "Plan it",
       planHead: (b, n) => `Survey walk from ${b}: about ${n} min`, planProgress: (a, n) => `${a} of ${n} buildings done`, planPlaces: (n) => (n === 1 ? "1 place" : `${n} places`), planDoor: "door hours", planStopDone: "✓ done", planWalk: (n) => `${n} min walk`,
@@ -167,9 +173,11 @@
     },
     es: {
       sub: "Centro de Houston · piloto", menu: "Menú", mapLabel: "Mapa de los túneles del centro", sheetLabel: "Indicaciones",
-      from: "Desde", startBuilding: "Edificio de salida", locateMe: "📍 Ubicarme", locateTitle: "Averigüe en qué edificio con túnel está, con la ubicación de su teléfono",
-      to: "Hasta", toPh: "Edificio o negocio (p. ej., Chick-fil-A)", go: "Cómo llegar", browseLabel: "Lugares cerca de usted",
-      openNow: "Abierto ahora", chipFood: "🍔 Comida", chipCoffee: "☕ Café", chipShop: "🛍️ Tiendas", chipService: "✂️ Servicios",
+      from: "Desde", startBuilding: "Edificio de salida", locateMe: "Ubicarme", locateTitle: "Averigüe en qué edificio con túnel está, con la ubicación de su teléfono",
+      pickStart: "Elija su edificio", whereTo: "¿A dónde va?", fromPh: "Buscar edificios", destination: "Destino", searchLabel: "Buscar",
+      swap: "Intercambiar salida y destino", wayBack: "Ruta de regreso", noBuilding: "Ningún edificio con ese nombre.",
+      to: "Hasta", toPh: "Edificio o negocio (p. ej., Chick-fil-A)", browseLabel: "Lugares cerca de usted",
+      openNow: "Abierto ahora", chipFood: "Comida", chipCoffee: "Café", chipShop: "Tiendas", chipService: "Servicios",
       offRoute: "Parece que salió de la ruta.", rerouteBtn: "Nueva ruta desde aquí", start: "Iniciar", newRoute: "Nueva ruta", share: "Compartir",
       routeType: "Tipo de ruta", listView: "Ver lista", back: "Atrás", reportBtn: "¿Algo está mal? Repórtelo",
       menuIntro: "Indicaciones por los túneles del centro de Houston que funcionan sin GPS: elija el edificio donde está, siga los pasos y toque <b>Estoy aquí</b> en cada giro.",
@@ -207,7 +215,7 @@
       alreadyIn: (b) => `Ya está en ${b}.`, alreadyInMeta: "Consulte el directorio del vestíbulo o el nivel del túnel de este edificio.",
       notCheckedYet: "aún sin verificar", speakWalk: (ft) => ` Camine unos ${ft}.`,
 
-      pickBuilding: "Elija el edificio donde está…", groupMain: "Red de túneles conectada", groupOther: "Tramos de túnel separados (aún sin conectar)",
+      groupMain: "Red de túneles conectada", groupOther: "Tramos de túnel separados (aún sin conectar)",
       inThisBuilding: "en este edificio · ", minWalk: (n) => `${n} min a pie · `, notOnMapYet: " (aún no está en el mapa)", buildingWord: "Edificio",
       recent: "Recientes", restroomNote: "Los baños aún no están en el mapa. La mayoría de los vestíbulos tiene uno; pregunte en recepción.",
       noMatch: "Sin resultados. Pruebe con un nombre, un edificio o una palabra como café, cajero o corte de pelo.",
@@ -219,12 +227,15 @@
       inBuilding: (b) => `En ${b}`, showAllPlaces: (n) => `Ver los ${n} lugares`, showAll: (n) => `Ver los ${n}`,
       nearbyHead: (cat, b, openNow, closed) => `${cat} desde ${b} · ${openNow ? "abiertos ahora, " : ""}los más cercanos primero${closed ? " · los túneles están cerrados ahora" : ""}`,
       hiddenCount: (n) => `${n} cerrados o sin horario, ocultos.`, nothingOpen: "Nada abierto ahora según los horarios publicados.",
-      nothingListed: "Aún no hay nada cerca de aquí. Agregue lugares en el modo de recorrido.", pickFirst: "Primero elija su edificio o toque 📍 Ubicarme.",
+      nothingListed: "Aún no hay nada cerca de aquí. Agregue lugares en el modo de recorrido.", pickFirst: "Primero elija su edificio o toque Ubicarme.",
       notRight: "¿No es correcto?", startingFrom: (b) => `Saliendo desde ${b}.`,
 
-      stepOf: (i, n) => `Paso ${i} de ${n}`, noPhoto: "Aún no hay foto de este giro.<br>Busque los letreros con el nombre del edificio.", done: "Listo ✓", imHere: "Estoy aquí →",
-      addPhoto: "📷 Agregar foto de este giro", replacePhoto: "📷 Cambiar la foto de este giro", placeHere: "＋ Lugar aquí", photoKey: (k) => `Clave de foto: ${k}`,
-      readAloud: "🔈 Leer pasos", readAloudOn: "🔊 Leer pasos: sí",
+      stepOf: (i, n) => `Paso ${i} de ${n}`, done: "Listo", imHere: "Estoy aquí",
+      signArrows: (color) => `Siga la flecha ${ARROW_ES[color] || color}`, signFollow: "Siga las señales de", signTunnel: "El túnel", signGoDown: "Baje al", signTunnelLevel: "Nivel del túnel",
+      signFromHere: "Nueva ruta desde", signArrive: "Llegada a", thenLabel: "Luego", leftToGo: (min, dist) => `faltan ${min} min · ${dist}`, photoAlt: "Foto de este giro",
+      followLabel: "Siga", turnsCount: (n) => (n === 1 ? "1 giro" : `${n} giros`),
+      addPhoto: "Agregar foto de este giro", replacePhoto: "Cambiar la foto de este giro", placeHere: "＋ Lugar aquí", photoKey: (k) => `Clave de foto: ${k}`,
+      readAloud: "Leer pasos", readAloudOn: "Leer pasos: sí",
       liveFinding: "Buscando su ubicación…", liveOff: "La ubicación en vivo está apagada. Siga las señales y toque «Estoy aquí» en cada giro.",
       liveFuzzy: (ft) => `La ubicación es imprecisa aquí (±${ft}). Siga las señales y toque «Estoy aquí».`,
       liveOffRoute: (ft, st) => `Ubicación en vivo ±${ft} · parece que salió de la ruta${st ? ` · ${st}` : ""}.`, liveOnRoute: (ft, st) => `Ubicación en vivo ±${ft} · en la ruta${st ? ` · ${st}` : ""}`,
@@ -249,7 +260,7 @@
       exported: (p, ph, r, c, d) => `Se exportaron ${p} lugares, ${ph} fotos, ${r} reportes, ${c} verificaciones y el horario de la puerta de ${d} edificios.`, reportThanks: "Gracias: se guardó en este teléfono. Expórtelo desde el menú.",
       installIos: "En Safari: toque Compartir y luego Agregar a inicio. Ábrala una vez con señal para que funcione sin conexión.", installOther: "Use el menú del navegador: Instalar app / Agregar a la pantalla de inicio.",
       line_Red: "Roja", line_Green: "Verde", line_Purple: "Morada", railLines: (l) => (l.length > 1 ? `Líneas ${l.join(" y ")}` : `Línea ${l[0]}`),
-      railNear: (b, stop, lines, n) => `🚊 METRORail cerca de ${b}: ${stop} (${lines}), a unos ${n} min por fuera.`, railVia: (b, n) => `suba en ${b} y camine ${n} min por fuera`,
+      railNear: (b, stop, lines, n) => `METRORail cerca de ${b}: ${stop} (${lines}), a unos ${n} min por fuera.`, railVia: (b, n) => `suba en ${b} y camine ${n} min por fuera`,
       arriveStop: (b, stop, n) => `Suba a la calle en ${b}. La parada ${stop} está a unos ${n} min por fuera.`, arriveStopMeta: "METRORail", popFrom: "Salir de aquí", popTo: "Ir aquí",
 
       passage: "Pasillo", passageNear: (name, b) => `${name} cerca de ${b}`, closedTitle: (x) => `Cerrado: ${x}`, closuresTitle: "Pasillos cerrados", noClosures: "No hay pasillos cerrados ahora.",
@@ -300,7 +311,7 @@
       stepSave: "Guarde una copia de la clave en un lugar seguro, como un administrador de contraseñas. Le permite volver a entrar si pierde este teléfono.", stepType: "Escriba el código de 6 dígitos que muestra la app.", stepOn: "La verificación en dos pasos está activada.", stepOtherApp: "El código es correcto, pero es de una app de autenticación distinta de la que se configuró primero en esta cuenta.",
       "log_step.on": (x) => `Activó la verificación en dos pasos (${x})`,
 
-      doorHours: "Horario de la puerta del túnel", doorTodo: "aún sin registrar", doorNone: "sin horario publicado", doorPhotoOnly: "foto guardada, horario sin escribir", doorPhotoNewer: "foto más reciente sin escribir", doorType: "Escribir", doorTypeAria: (b) => `Escribir el horario de la puerta del túnel de ${b}`, doorPhotoAria: (b) => `Fotografiar el letrero de horario de ${b}`,
+      doorHours: "Horario de la puerta del túnel", doorTodo: "aún sin registrar", doorNone: "sin horario publicado", doorPhotoOnly: "foto guardada, horario sin escribir", doorHasPhoto: "foto", doorPhotoNewer: "foto más reciente sin escribir", doorType: "Escribir", doorTypeAria: (b) => `Escribir el horario de la puerta del túnel de ${b}`, doorPhotoAria: (b) => `Fotografiar el letrero de horario de ${b}`,
       doorNoneBox: "La puerta no tiene horario publicado", doorNote: "Nota (opcional)", doorNotePh: "p. ej., sábado de 8 a 12", doorSaved: (b) => `Se guardó el horario de la puerta de ${b}.`, doorPhotoSaved: (b) => `Se guardó la foto del letrero de ${b}.`, doorPhotoFailed: "No se pudo guardar esa foto. Intente de nuevo o escriba el horario.",
       planTitle: "Planear un recorrido", planHelp: "Elige el recorrido de ida y vuelta desde su edificio que verifica más en el tiempo que tiene.", planTime: "Tiempo disponible", planAll: "Todo, sin importar cuánto tome", planGo: "Planear",
       planHead: (b, n) => `Recorrido desde ${b}: unos ${n} min`, planProgress: (a, n) => `${a} de ${n} edificios listos`, planPlaces: (n) => (n === 1 ? "1 lugar" : `${n} lugares`), planDoor: "horario de la puerta", planStopDone: "✓ listo", planWalk: (n) => `${n} min a pie`,

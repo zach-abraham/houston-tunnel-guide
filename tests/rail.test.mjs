@@ -21,8 +21,7 @@ export default async function (t) {
   const hit = (await search("main street square"))[0];
   t.ok(/^Main Street Square \(METRORail\)\d+ min walk · Red Line · come up at .+, then \d+ min outside$/.test(hit), `result: "${hit}"`);
   await t.shot("mobile-search");
-  await t.eval(`document.querySelector("#suggest li[data-i]").click()`);
-  await t.click("#go");
+  await t.eval(`document.querySelector("#suggest li[data-i]").click()`); // both ends are known now, so the route shows by itself
   const end = await t.eval(`(() => { const s = window.__tunnel.state.route.steps.at(-1); return { text: s.text, meta: s.meta }; })()`);
   t.ok(/^Go up to the street at .+\. The Main Street Square stop is about \d+ min outside\.$/.test(end.text) && /Red Line/.test(end.meta), `last step: "${end.text}"`);
   t.ok(!(await t.visible("#railNote")), "no extra rail line when you're already going to one");
@@ -44,7 +43,7 @@ export default async function (t) {
 
   // the closest stop to a normal destination
   await planCFA(t);
-  t.ok((await t.visible("#railNote")) && /^🚊 METRORail near One Allen Center: .+ \((Red Line|Green and Purple Lines)\), about \d+ min outside\.$/.test(await t.text("#railNote")), `on a route: "${await t.text("#railNote")}"`);
+  t.ok((await t.visible("#railNote")) && /^METRORail near One Allen Center: .+ \((Red Line|Green and Purple Lines)\), about \d+ min outside\.$/.test(await t.text("#railNote")), `on a route: "${await t.text("#railNote")}"`);
   await t.click("#clearRoute");
 
   // the sign on the map

@@ -51,7 +51,7 @@ export default async function (t) {
   await photograph(); await until(async () => (await doors())["Pennzoil Place"]);
   t.ok((await doors())["Pennzoil Place"].photoOn && !(await doors())["Pennzoil Place"].on && /photo saved, hours not typed in/.test(await t.text("#checkHere .door-row")), "one tap and a photo is enough");
   await t.click('#checkHere [data-door="type"]'); await t.eval(`document.getElementById("doorForm").requestSubmit()`);
-  t.ok((await doors())["Pennzoil Place"].photoOn && /6 AM–6 PM · 📷/.test(await t.text("#checkHere .door-row")), "typing them later keeps the photo");
+  t.ok((await doors())["Pennzoil Place"].photoOn && /6 AM–6 PM · photo/.test(await t.text("#checkHere .door-row")), "typing them later keeps the photo");
   await t.eval(`(() => { const d = JSON.parse(localStorage.getItem("doorHours")); d["Pennzoil Place"] = { hours: null, none: true, on: "2026-12-01", note: "", photoOn: null }; localStorage.setItem("doorHours", JSON.stringify(d)); })()`);
   await photograph(); await until(async () => (await doors())["Pennzoil Place"].photoOn);
   t.ok((await doors())["Pennzoil Place"].none === false && !(await doors())["Pennzoil Place"].on, "photographing a sign takes back \"no hours posted\"");

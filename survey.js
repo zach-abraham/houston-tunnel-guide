@@ -30,10 +30,10 @@
   function doorText(d) {
     if (!d) return tr("doorTodo");
     const what = d.hours ? app.hoursText(d.hours) : d.none ? tr("doorNone") : "", newer = d.photoOn && d.photoOn > (d.on || "");
-    return `✓ ${[what, what && newer ? tr("doorPhotoNewer") : d.photoOn ? (what ? "📷" : tr("doorPhotoOnly")) : "", d.note].filter(Boolean).join(" · ")}`;
+    return `✓ ${[what, what && newer ? tr("doorPhotoNewer") : d.photoOn ? (what ? tr("doorHasPhoto") : tr("doorPhotoOnly")) : "", d.note].filter(Boolean).join(" · ")}`;
   }
-  const doorInner = (building) => `<span>🚪 ${esc(tr("doorHours"))}<br><small class="muted">${esc(building)}:</small> <small class="${doorDue(building) ? "muted" : "ok"}">${esc(doorText(doors()[building]))}</small></span>
-    <span class="row"><button class="btn ghost small" data-door="photo" aria-label="${esc(tr("doorPhotoAria", building))}">📷</button>
+  const doorInner = (building) => `<span>${esc(tr("doorHours"))}<br><small class="muted">${esc(building)}:</small> <small class="${doorDue(building) ? "muted" : "ok"}">${esc(doorText(doors()[building]))}</small></span>
+    <span class="row"><button class="btn ghost small" data-door="photo" aria-label="${esc(tr("doorPhotoAria", building))}">${app.icon.camera}</button>
     <button class="btn ghost small" data-door="type" aria-label="${esc(tr("doorTypeAria", building))}">${esc(tr("doorType"))}</button></span>`;
   const doorRow = (building) => `<div class="door-row" data-building="${esc(building)}">${doorInner(building)}</div>`;
   function showDoor(building) {
@@ -231,7 +231,7 @@
       $("surveyWalk").addEventListener("click", (e) => {
         const leg = e.target.closest("[data-leg]");
         if (leg) showLeg(+leg.dataset.leg);
-        if (e.target.closest("#planGo")) { if (app.state.from) makePlan(+$("planMin").value); else { toast(tr("pickFirst")); $("from").focus(); } }
+        if (e.target.closest("#planGo")) { if (app.state.from) makePlan(+$("planMin").value); else { toast(tr("pickFirst")); app.pickFrom(); } }
         if (e.target.closest("#planNew")) { localStorage.removeItem("surveyWalk"); renderPlan(); app.renderCheckHere(); }
       });
     },

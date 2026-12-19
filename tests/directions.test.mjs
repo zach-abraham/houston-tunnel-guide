@@ -83,7 +83,7 @@ export default async function (t) {
   t.ok((await t.eval(`window.__spoken.length`)) === 1, "Read aloud remembered: Start reads step 1");
   await t.click("#nextStep"); await t.click("#nextStep");
   await t.shot("mobile-walk");
-  const fit = await t.eval(`(() => { const h = document.querySelector(".walk-head"); const els = [...h.querySelectorAll("button, #walkCount")].filter((e) => !e.hidden); const tops = els.map((e) => e.getBoundingClientRect().top); return h.scrollWidth <= h.clientWidth && Math.max(...tops) - Math.min(...tops) < 20; })()`);
-  t.ok(fit, "walk header fits on one line at 375 px");
-  t.ok(await t.eval(`(() => { const c = document.querySelector("#walkCard .sign-chip"); return !c || c.getBoundingClientRect().right <= document.querySelector("#walkCard .body").getBoundingClientRect().right; })()`), "walk card chip stays inside the card");
+  const fit = await t.eval(`(() => { const h = document.querySelector(".walk-head"); const els = [...h.children].filter((e) => !e.hidden); const tops = els.map((e) => e.getBoundingClientRect().top); return h.scrollWidth <= h.clientWidth && Math.max(...tops) - Math.min(...tops) < 20; })()`);
+  t.ok(fit, "walk header (step count, time left) fits on one line at 375 px");
+  t.ok(await t.eval(`(() => { const c = document.querySelector("#walkCard .sign").getBoundingClientRect(), n = document.querySelector(".walk-nav").getBoundingClientRect(), b = document.getElementById("sheet").getBoundingClientRect(); return c.left >= b.left && c.right <= b.right && n.left >= b.left && n.right <= b.right && c.width > 300; })()`), "the walking sign and the thumb row stay inside the sheet");
 }

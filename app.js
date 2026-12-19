@@ -57,6 +57,29 @@
   }
   const minutes = (m) => Math.max(1, Math.round(m / CFG.walkMetersPerMinute));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // ---------------------------------------------------------------- icons
+  // Drawn icons instead of emoji, which look different on every phone (design review 12/18). Markup puts
+  // <span data-icon="name"></span> where one goes and applyIcons() fills it in.
+  const svg = (inner, filled) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${filled ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"'}>${inner}</svg>`;
+  const ICON = {
+    arrow: svg(`<path d="M12 3l7 8h-4.5v10h-5V11H5z"/>`, true), // points up; turned by a t-left / t-right class
+    menu: svg(`<path d="M4 7h16M4 12h16M4 17h10"/>`),
+    back: svg(`<path d="M15 5l-7 7 7 7"/>`),
+    locate: svg(`<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3"/>`),
+    swap: svg(`<path d="M8 4v15M8 4L4.5 7.5M8 4l3.5 3.5M16 20V5M16 20l-3.5-3.5M16 20l3.5-3.5"/>`),
+    food: svg(`<path d="M6 3v7a2.2 2.2 0 0 0 4.4 0V3M8.2 3v18M17.5 21V3c-2.4 1.2-3.6 4-3.6 7.5 0 1.7 1.4 2.5 3.6 2.5"/>`),
+    coffee: svg(`<path d="M4.5 9h11v5.5a4.5 4.5 0 0 1-4.5 4.5h-2a4.5 4.5 0 0 1-4.5-4.5zM15.5 10.5h1.7a2.3 2.3 0 0 1 0 4.6h-1.7M8 3.2v2.6M11.5 3.2v2.6"/>`),
+    bag: svg(`<path d="M5 8h14l-1 12.5H6zM9 8V6.5a3 3 0 0 1 6 0V8"/>`),
+    scissors: svg(`<circle cx="6" cy="6.5" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><path d="M8.2 8.2L20 19M8.2 15.8L20 5"/>`),
+    share: svg(`<path d="M12 15V3.5M12 3.5L8 7.5M12 3.5l4 4M5.5 12v7.5h13V12"/>`),
+    tram: svg(`<rect x="6" y="4" width="12" height="13" rx="3"/><path d="M6 11.5h12M9 20.5l1.5-3.5M15 20.5L13.5 17M9.3 14.3h.01M14.7 14.3h.01"/>`),
+    speaker: svg(`<path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>`),
+    stairs: svg(`<path d="M4 19h4v-4h4v-4h4V7h4"/>`),
+    signpost: svg(`<path d="M12 3v18M12 5.5h6l2.5 2.5-2.5 2.5h-6M12 13H6l-2.5 2.5L6 18h6"/>`),
+    camera: svg(`<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3"/>`),
+  };
+  function applyIcons(root = document) { for (const el of root.querySelectorAll("[data-icon]")) el.innerHTML = ICON[el.dataset.icon] || ""; }
+
   let toastTimer;
   function toast(msg, ms = 3200) {
     const t = $("toast");
@@ -366,12 +389,13 @@
   // Field test 12/16: every tunnel has its own arrow color on the signs (blue Lamar, red Loop, yellow
   // S. Louisiana, teal W. Dallas). Each step gets a chip in that color with the turn drawn as an arrow,
   // so you can match the step to the sign at a glance. Colors we haven't recorded yet show gray.
-  const ARROW_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 8h-4.5v10h-5V11H5z"/></svg>`;
+  const ARROW_SVG = ICON.arrow;
+  const signColor = (sign) => (/^[a-z]+$/.test(sign?.color || "") ? sign.color : ""); // a color we have a class for
   function chipFor(s) {
     if (s.seg == null) return ""; // the "go down" and "arrive" steps
     const special = s.kind === "stairs" ? tr("stairs") : s.kind === "elevator" ? tr("elevator") : "";
     const sign = special ? null : signOf(s.seg);
-    const color = /^[a-z]+$/.test(sign?.color || "") ? sign.color : "";
+    const color = signColor(sign);
     const label = special || sign?.sign || s.seg;
     if (!label && !s.turn) return "";
     const mark = s.turn ? ARROW_SVG : "";
@@ -462,7 +486,7 @@
   }
 
   // ---------------------------------------------------------------- map
-  let map;
+  let map, routeSvg, refreshLabels = () => {};
   // A tunnel is drawn in the arrow color of its own signs (data/signs.json), the same colors the step chips
   // use (--sign-* in style.css), so the map, the steps and the signs overhead agree. Until 12/18 the map had
   // a palette of its own: the Loop was drawn blue while its signs, and our steps, say red. A tunnel whose
@@ -481,7 +505,7 @@
     const streets = L.layerGroup().addTo(map), labels = L.layerGroup();
     const seen = new Map();
     for (const s of d.streets) {
-      L.polyline(s.line, { color: "#26303b", weight: 5, interactive: false }).addTo(streets);
+      L.polyline(s.line, { color: "#19202a", weight: 5, interactive: false }).addTo(streets);
       const len = s.line.length > 1 ? meters(s.line[0], s.line[s.line.length - 1]) : 0;
       if (s.name && len > (seen.get(s.name)?.len ?? 60)) seen.set(s.name, { len, s });
     }
@@ -494,8 +518,8 @@
     for (const b of d.buildings) {
       const tunnel = !!b.tunnel;
       const poly = L.polygon(b.poly, {
-        stroke: true, weight: 0.7, color: tunnel ? "#53637a" : "#262e38",
-        fillColor: tunnel ? "#2a3445" : "#1a2028", fillOpacity: 1, interactive: !!(tunnel && b.name),
+        stroke: true, weight: 0.7, color: tunnel ? "#3f4c5e" : "#1b212a",
+        fillColor: tunnel ? "#1f2733" : "#12171e", fillOpacity: 1, interactive: !!(tunnel && b.name),
       }).addTo(buildings);
       if (tunnel && b.name) {
         poly.bindTooltip(esc(b.name), { className: "bldg-label", sticky: true });
@@ -536,20 +560,38 @@
 
     const zoomLabels = () => {
       if (map.getZoom() >= 17) labels.addTo(map); else labels.remove();
-      if (map.getZoom() >= 16) tunnelNames.addTo(map); else tunnelNames.remove();
+      if (map.getZoom() >= 16 && !state.route) tunnelNames.addTo(map); else tunnelNames.remove(); // a route names its own two ends
       map.getContainer().classList.toggle("far", map.getZoom() < 16); // small signs on the overview
+      const wide = map.getZoom() >= 18 ? 8 : map.getZoom() >= 16 ? 5 : 3; // streets thin out as you zoom out, so they stay a backdrop
+      if (wide !== streets.wide) { streets.wide = wide; streets.eachLayer((l) => l.setStyle({ weight: wide })); }
     };
     map.on("zoomend", zoomLabels);
+    refreshLabels = zoomLabels;
     zoomLabels();
     for (const stop of state.rail) for (const at of stop.at) {
-      L.marker(at, { icon: L.divIcon({ className: "", html: '<div class="rail" aria-hidden="true">🚊</div>', iconSize: [20, 20] }), title: `${stopLabel(stop)} · ${railLines(stop)}` })
+      L.marker(at, { icon: L.divIcon({ className: "", html: `<div class="rail" aria-hidden="true">${ICON.tram}</div>`, iconSize: [20, 20] }), title: `${stopLabel(stop)} · ${railLines(stop)}` })
         .on("click", () => stopPopup(stop, at)).addTo(map);
     }
     state.layers.route = L.layerGroup().addTo(map);
+    routeSvg = L.svg({ padding: 0.5 }); // the route is drawn as SVG (the rest is canvas) so it can fade in
     state.layers.closures = L.layerGroup().addTo(map);
+    // "Locate me" on the map itself, while you're planning (syncView hides it on a route).
+    const Locate = L.Control.extend({ options: { position: "bottomright" }, onAdd() {
+      const b = L.DomUtil.create("button", "fab locate-ctl");
+      b.id = "locateFab"; b.type = "button"; b.innerHTML = ICON.locate; b.title = tr("locateTitle");
+      b.setAttribute("aria-label", tr("locateMe"));
+      L.DomEvent.disableClickPropagation(b);
+      b.addEventListener("click", locate);
+      return b;
+    } });
+    map.addControl(new Locate());
     // The bottom sheet grows and shrinks; tell the map so centering stays right.
     if ("ResizeObserver" in window) new ResizeObserver(() => map.invalidateSize()).observe($("map"));
-    map.fitBounds(L.latLngBounds(Object.values(d.nodes)).pad(0.05));
+    // Show every tunnel if the names stay readable (zoom 16 and up). A phone can't, so it opens on the middle of
+    // the connected network instead.
+    const all = L.latLngBounds(Object.values(d.nodes)).pad(0.05), main = state.tunnelBuildings.filter((b) => b.main).map((b) => P(String(b.entry)));
+    if (map.getBoundsZoom(all) >= 16 || !main.length) map.fitBounds(all, { animate: false });
+    else map.setView([main.reduce((t, q) => t + q[0], 0) / main.length, main.reduce((t, q) => t + q[1], 0) / main.length], 16, { animate: false });
   }
 
   function buildingPopup(name, latlng) {
@@ -744,30 +786,100 @@
   }
 
   // ---------------------------------------------------------------- planner UI
+  // The trip box shows both ends; tapping one opens the search screen for it.
+  function renderTrip() {
+    const f = $("fromText"), t = $("toText");
+    f.textContent = state.from ? state.from.name : tr("pickStart");
+    f.classList.toggle("ph", !state.from);
+    t.textContent = state.to ? state.to.label : tr("whereTo");
+    t.classList.toggle("ph", !state.to);
+    $("swap").disabled = !state.from && !state.to;
+  }
   function fillFrom() {
-    const sel = $("from");
-    const main = state.tunnelBuildings.filter((b) => b.main), other = state.tunnelBuildings.filter((b) => !b.main);
-    sel.innerHTML = `<option value="">${esc(tr("pickBuilding"))}</option>` +
-      `<optgroup label="${esc(tr("groupMain"))}">${main.map((b) => `<option>${esc(b.name)}</option>`).join("")}</optgroup>` +
-      (other.length ? `<optgroup label="${esc(tr("groupOther"))}">${other.map((b) => `<option>${esc(b.name)}</option>`).join("")}</optgroup>` : "");
     const last = localStorage.getItem("from");
-    if (last && state.tunnelBuildings.some((b) => b.name === last)) setFrom(last);
+    if (last && state.tunnelBuildings.some((b) => b.name === last)) setFrom(last); else renderTrip();
   }
   function setFrom(name) {
     state.from = state.tunnelBuildings.find((b) => b.name === name) || null;
-    $("from").value = state.from ? state.from.name : "";
     if (state.from) localStorage.setItem("from", state.from.name);
-    updateGo();
-    if (state.nearCat && !$("nearby").hidden) nearbyList(state.nearCat); // walk times from the new start
+    renderTrip();
+    if (state.nearCat && !$("nearby").hidden) { if (state.from) nearbyList(state.nearCat); else closeNearby(); } // walk times from the new start
     renderCheckHere();
   }
   function setTo(item) {
     state.to = item;
     $("to").value = item ? item.label : "";
     $("suggest").hidden = true;
-    updateGo();
+    renderTrip();
   }
-  const updateGo = () => ($("go").disabled = !(state.from && state.to));
+
+  // ---------------------------------------------------------------- picking the start and the destination
+  // One screen for both, with the box at the top, so the phone's keyboard never covers the results
+  // (design review 12/18: the old list dropped down from a box at the bottom of the screen).
+  const fingers = matchMedia("(pointer: coarse)").matches;
+  // While search is open the screens behind it are out of reach (for a keyboard or screen reader too). On a wide
+  // screen the map stays usable beside it: "Start here" on a building is another way to pick.
+  function behindSearch(off) {
+    const phone = getComputedStyle($("search")).position === "fixed";
+    for (const el of [document.querySelector(".topbar"), $("sheet")]) el.inert = off;
+    $("map").inert = off && phone;
+  }
+  function openSearch(mode) {
+    const from = mode === "from";
+    if (!state.searching) history.pushState({ search: true }, ""); // so the phone's Back button closes search, not the app
+    state.searching = mode;
+    $("fromPane").hidden = $("nearMe").hidden = $("fromList").hidden = !from;
+    $("toPane").hidden = from;
+    $("suggest").hidden = true;
+    $("search").hidden = false;
+    behindSearch(true);
+    if (from) {
+      $("fromQ").value = "";
+      renderFromList();
+      // On a phone the whole list and Locate me stay in view (typing is optional), so no keyboard yet.
+      $(fingers ? "searchBack" : "fromQ").focus();
+    } else {
+      $("to").value = state.to?.label || "";
+      renderSuggest();
+      $("to").focus();
+      $("to").select();
+    }
+  }
+  let backing = false; // our own history.back() is on its way: its popstate isn't the person pressing Back
+  function closeSearch(byBack = false) {
+    const mode = state.searching;
+    state.wantCat = null;
+    if (!mode) return;
+    state.searching = null;
+    $("search").hidden = true;
+    behindSearch(false);
+    if (!byBack && history.state?.search) { backing = true; history.back(); } // drop the entry openSearch added
+    if (!$("planner").hidden) $(mode === "from" ? "fromBtn" : "toBtn").focus();
+  }
+  // Both ends known: show the way at once (there's no "Get directions" button to find). One missing: ask for it.
+  function afterPick() {
+    const cat = state.wantCat; // a category chip was tapped before there was a start building
+    $("toast").hidden = true; // "pick your building first" has been answered
+    if (state.to && !state.from) { openSearch("from"); toast(tr("pickFirst")); return; } // the open screen switches over
+    closeSearch();
+    if (state.from && state.to) plan();
+    else if (state.from && cat) nearbyList(cat);
+  }
+  function renderFromList() {
+    const words = norm($("fromQ").value).split(" ").filter(Boolean);
+    const hit = (b) => !words.length || matchScore(words, "", `${b.name} ${b.address || ""}`, b.name) != null;
+    const row = (b) => `<li role="option" data-name="${esc(b.name)}" aria-selected="${b.name === state.from?.name}">${esc(b.name)}${b.address ? `<small>${esc(b.address)}</small>` : ""}</li>`;
+    const group = (key, list) => (list.length ? `<li class="suggest-head" role="presentation">${esc(tr(key))}</li>${list.map(row).join("")}` : "");
+    const main = state.tunnelBuildings.filter((b) => b.main && hit(b)), other = state.tunnelBuildings.filter((b) => !b.main && hit(b));
+    $("fromList").innerHTML = group("groupMain", main) + group("groupOther", other) || `<li class="suggest-note" role="presentation">${esc(tr("noBuilding"))}</li>`;
+  }
+  // Turn the trip around: the way back, or the trip box's swap button. A business or a rail stop starts from its building.
+  function turnAround() {
+    const f = state.from, toB = state.to && state.tunnelBuildings.find((b) => b.name === state.to.name);
+    setFrom(toB ? toB.name : "");
+    setTo(f ? { type: "building", name: f.name, label: f.name } : null);
+    if (state.from && state.to) plan();
+  }
 
   // Walking cost from the chosen start to a building, so search can rank chains (two Chick-fil-As,
   // three Starbucks...) by which one is actually closest. Field test 12/16: we walked to the far one.
@@ -866,8 +978,10 @@
   function placeItem(p) {
     const onMap = state.tunnelBuildings.some((b) => b.name === p.building);
     const cost = onMap ? walkCost(p.building) : null;
+    const st = p.hours ? placeStatus(p) : null, head = `${walkLabel(cost)}${tr(`cat_${p.category}`)} · ${p.building}${p.spot ? " " + p.spot : ""}${onMap ? "" : tr("notOnMapYet")}`;
     return { type: "place", name: p.building, label: p.name, cost, ok: onMap,
-      sub: `${walkLabel(cost)}${tr(`cat_${p.category}`)} · ${p.building}${p.spot ? " " + p.spot : ""}${onMap ? "" : tr("notOnMapYet")}${p.hours ? ` · ${placeStatus(p).text}` : ""} · ${checkedText(p)}` };
+      sub: `${head}${st ? ` · ${st.text}` : ""} · ${checkedText(p)}`,
+      subHtml: `${esc(head)}${st ? ` · <span class="${st.cls}">${esc(st.text)}</span>` : ""} · ${esc(checkedText(p))}` };
   }
   function buildingItem(b) {
     const cost = walkCost(b.name);
@@ -921,12 +1035,13 @@
     else if (words.length && !items.length) notes.push(tr("noMatch"));
     const head = !words.length && items.length ? `<li class="suggest-head" role="presentation">${esc(tr("recent"))}</li>` : "";
     list.innerHTML = head + notes.map((n) => `<li class="suggest-note" role="presentation">${esc(n)}</li>`).join("") +
-      items.map((it, i) => `<li role="option" data-i="${i}" aria-disabled="${!it.ok}">${esc(it.label)}<small>${esc(it.sub)}</small></li>`).join("");
+      items.map((it, i) => `<li role="option" data-i="${i}" aria-disabled="${!it.ok}">${esc(it.label)}<small>${it.subHtml || esc(it.sub)}</small></li>`).join("");
     list.hidden = !items.length && !notes.length;
   }
 
   function plan() {
     if (!state.from || !state.to) return;
+    closeSearch();
     rememberDest(state.to);
     const toB = state.tunnelBuildings.find((b) => b.name === state.to.name);
     if (!toB) { toast(tr("placeNotOnMap")); return; }
@@ -952,6 +1067,7 @@
         L.polyline([P(startNodes[0]), P(endNodes[0])], { color: "#ffb547", weight: 4, dashArray: "2 8" }).addTo(state.layers.route);
         stopLive();
         state.route = null; // nothing to follow (and no stale times from the previous route)
+        refreshLabels();
         state.routeOpts = null;
         clearTrip();
         showResult([], 0);
@@ -965,9 +1081,14 @@
       state.routeOpts = worth ? { fastest: fast, simplest: simple } : null;
       ({ path, steps, total } = state.routeOpts?.[routeMode()] || fast);
     }
-    setRoute(path, steps, toB, total);
-    map.fitBounds(L.latLngBounds(state.route.coords).pad(0.25), { maxZoom: 18 });
+    setRoute(path, steps, toB, total, state.from.name);
+    fitRoute();
     showResult(steps, total);
+  }
+  // Show the whole route, clear of the bar that floats over the top of the map on a phone (so the far end's name isn't under it).
+  function fitRoute() {
+    const floating = getComputedStyle(document.querySelector(".topbar")).position === "absolute";
+    map.fitBounds(L.latLngBounds(state.route.coords), { maxZoom: 18, paddingTopLeft: [44, floating ? 96 : 56], paddingBottomRight: [44, 56] });
   }
   function optionFrom(path, toB) {
     const steps = directions(path, state.from, toB, state.to);
@@ -983,15 +1104,29 @@
   }
 
   // Draw a route and remember where along it each step starts (for the live dot).
-  function setRoute(path, steps, toB, total) {
+  function setRoute(path, steps, toB, total, fromName = "") {
     state.layers.route.clearLayers();
-    const coords = path.map(P);
+    const coords = path.map(P), end = coords[coords.length - 1];
     state.layers.tunnels.eachLayer((l) => l.setStyle({ opacity: 0.25 }));
-    L.polyline(coords, { color: "#14181f", weight: 12, opacity: 0.95, lineCap: "round" }).addTo(state.layers.route);
-    L.polyline(coords, { color: "#ffffff", weight: 7, lineCap: "round" }).addTo(state.layers.route);
+    const line = (pts, color, weight) => L.polyline(pts, { color, weight, opacity: 1, lineCap: "round", lineJoin: "round", interactive: false, renderer: routeSvg, className: "route-line" }).addTo(state.layers.route);
+    line(coords, "#0b0e13", 14);
+    line(coords, "#ffffff", 9.5);
+    // Inside its white edge the route wears each tunnel's sign color, so the map matches the arrows you're following.
+    let run = [coords[0]], cur = "";
+    for (let k = 1; k < path.length; k++) {
+      const name = state.edgeIndex.get(`${path[k - 1]}|${path[k]}`)?.way.name || "";
+      if (k > 1 && name !== cur) { line(run, tunnelColor(cur), 5); run = [coords[k - 1]]; }
+      cur = name;
+      run.push(coords[k]);
+    }
+    if (run.length > 1) line(run, tunnelColor(cur), 5);
     const pin = (cls, ll) => L.marker(ll, { icon: L.divIcon({ className: "", html: `<div class="pin ${cls}"></div>`, iconSize: [16, 16] }), interactive: false }).addTo(state.layers.route);
-    pin("start", coords[0]);
-    pin("", coords[coords.length - 1]);
+    // Name both ends, each on the side away from the other so the names don't cover the line.
+    const up = coords[0][0] > end[0], named = (ll, text, above) => text && L.tooltip({ permanent: true, direction: above ? "top" : "bottom", offset: [0, above ? -12 : 12], className: "pin-label", interactive: false })
+      .setLatLng(ll).setContent(esc(text)).addTo(state.layers.route);
+    if (path.length > 1) { pin("start", coords[0]); named(coords[0], fromName, up); }
+    pin("", end);
+    named(end, toB.name, !up || path.length < 2);
     state.hereMarker = pin("here", coords[0]);
     const cum = [0];
     for (let k = 1; k < path.length; k++) cum.push(cum[k - 1] + meters(coords[k - 1], coords[k]));
@@ -1001,13 +1136,17 @@
     state.step = 0;
     speech.last = -1; // a new route reads from its first step
     $("closedAhead").hidden = true;
+    refreshLabels();
   }
 
   function showResult(steps, total) {
     $("planner").hidden = true;
     $("result").hidden = false;
     $("walk").hidden = true;
-    $("sumTime").textContent = steps.length ? tr("min", minutes(total)) : tr("noTunnelRoute");
+    const mins = tr("min", minutes(total)).split(" "); // "3 min": the number big, the unit small
+    $("sumTime").classList.toggle("none", !steps.length);
+    if (steps.length) $("sumTime").innerHTML = `${esc(mins[0])}<small> ${esc(mins.slice(1).join(" "))}</small>`;
+    else $("sumTime").textContent = tr("noTunnelRoute");
     $("sumDist").textContent = steps.length ? fmtFeet(total) : "";
     $("startWalk").hidden = !steps.length;
     const unverified = steps.some((s) => s.verified === false);
@@ -1021,20 +1160,52 @@
     const SHOW = 3; // keep the directions near the top; the rest of the building's shops fold away
     const rail = toB && steps.length && state.to?.type !== "stop" ? railNear(toB.name) : null;
     $("railNote").hidden = !rail || railWalk(rail.d) > 10;
-    if (rail) $("railNote").textContent = tr("railNear", toB.name, rail.stop.name, railLines(rail.stop), railWalk(rail.d));
+    if (rail) $("railNote").innerHTML = `<span data-icon="tram">${ICON.tram}</span><span>${esc(tr("railNear", toB.name, rail.stop.name, railLines(rail.stop), railWalk(rail.d)))}</span>`;
     $("placesHere").innerHTML = state.survey && toB ? surveyBox(toB.name, true) : here.length ? `<div class="places"><h3>${esc(tr("inBuilding", toB.name))}</h3>${here.map((p, i) => {
       const st = placeStatus(p);
       const tags = `${p.spot ? ` <small class="muted">${esc(p.spot)}</small>` : ""} <small>· ${checkedSpan(p)}</small>`;
       return `<div class="place${p.name === destLabel ? " dest" : ""}"${i >= SHOW ? " hidden" : ""}><span>${esc(p.name)}${tags}</span><span class="${st.cls}">${esc(st.text)}</span></div>`;
     }).join("")}${here.length > SHOW ? `<button class="link more" data-more>${esc(tr("showAllPlaces", here.length))}</button>` : ""}</div>` : "";
-    $("steps").innerHTML = steps.map((s, i) => `<li data-i="${i}">
-      <div>${chipFor(s)}<p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ` · <span class="unverified">${esc(tr("notCheckedYet"))}</span>` : ""}</p></div></li>`).join("");
+    // A step shows its tunnel's name only where the tunnel changes, so the list isn't the same name over and over.
+    $("steps").innerHTML = steps.map((s, i) => `<li data-i="${i}"${s.seg && steps[i - 1]?.seg === s.seg ? ' class="same-sign"' : ""}>
+      <div>${chipFor(s) || stepIcon(s)}<p class="step-text">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ` · <span class="unverified">${esc(tr("notCheckedYet"))}</span>` : ""}</p></div></li>`).join("");
     $("sheet").classList.add("tall");
+    renderDest();
+    renderStrip(steps);
     renderOutside();
     renderTimes();
     renderModes();
     $("shareRoute").hidden = !steps.length;
+    $("wayBack").hidden = !steps.length || !state.from || state.from.name === toB?.name;
     if (steps.length) { startLive(); saveTrip(); } // show "you are here" as soon as there's a route to follow
+  }
+
+  // The mark beside a step that has no sign chip: stairs down at the start (or "from here" on a re-route),
+  // a square where you arrive, a plain arrow otherwise.
+  function stepIcon(s) {
+    if (s.kind === "arrive") return `<span class="step-ico end" aria-hidden="true"></span>`;
+    return `<span class="step-ico" aria-hidden="true">${s.kind === "start" ? (state.route?.fromNode ? ICON.locate : ICON.stairs) : ICON.arrow}</span>`;
+  }
+  // Where you're going, and whether it's open: "Chick-fil-A · Pennzoil Place   ● open · closes 4 PM"
+  function renderDest() {
+    const el = $("destLine"), r = state.route, to = state.to;
+    if (!r?.steps.length || !to) { el.hidden = true; return; }
+    const p = to.type === "place" ? allPlaces().find((x) => x.name === to.label && x.building === to.name) : null;
+    const st = p?.hours ? placeStatus(p) : null;
+    el.innerHTML = `<span class="where"><b>${esc(to.label)}</b>${to.label !== r.toB.name ? `<span> · ${esc(r.toB.name)}</span>` : ""}</span>${st ? `<span class="st ${st.cls}">${esc(st.text)}</span>` : ""}`;
+    el.hidden = false;
+  }
+  // The route at a glance: the tunnels whose signs you'll follow, in order, each in its sign color
+  // (the way transit apps list which lines to ride), and how many turns.
+  function renderStrip(steps) {
+    const box = $("signStrip"), names = [];
+    for (const s of steps) if (s.seg && s.kind !== "stairs" && s.kind !== "elevator" && names[names.length - 1] !== s.seg) names.push(s.seg);
+    if (!names.length) { box.hidden = true; return; }
+    box.innerHTML = `<div class="cap"><small>${esc(tr("followLabel"))}</small><span>${esc(tr("turnsCount", turnsIn(steps)))}</span></div>` + names.map((name, k) => {
+      const sign = signOf(name), color = signColor(sign);
+      return `<span class="hop"><span class="sg${color ? ` c-${color}` : ""}"><i></i>${esc(tunnelShort(sign?.sign || name))}</span>${k < names.length - 1 ? `<span class="sep" aria-hidden="true">›</span>` : ""}</span>`;
+    }).join("");
+    box.hidden = false;
   }
 
   function focusStep(i) {
@@ -1056,18 +1227,45 @@
     if (i === 0 && !r.fromNode) return state.from.name;
     return underOf(r.steps[i].node);
   }
+  // What the big sign on a walking step shows: the arrow in the tunnel's sign color and the name to look for overhead.
+  function signFor(s) {
+    const r = state.route;
+    if (s.kind === "start") return r.fromNode
+      ? { cls: "plain", icon: ICON.locate, eyebrow: tr("signFromHere"), title: whereIs(s.node)?.name || tr("signTunnel") }
+      : { cls: "plain", icon: ICON.stairs, eyebrow: tr("signGoDown"), title: tr("signTunnelLevel") };
+    if (s.kind === "arrive") return { cls: "plain end", icon: "", eyebrow: tr("signArrive"), title: r.toB.name };
+    const special = s.kind === "stairs" ? tr("stairs") : s.kind === "elevator" ? tr("elevator") : "";
+    const sign = special ? null : signOf(s.seg), color = signColor(sign);
+    // The first stretch has no turn yet: you're looking for the signs, so no arrow that could be read as "straight on".
+    return { cls: `${color ? `c-${color}` : ""}${s.turn ? ` t-${s.turn}` : " look"}`, icon: s.turn ? ICON.arrow : ICON.signpost,
+      eyebrow: special ? tr(`turn_${s.turn || "straight"}`) : color ? tr("signArrows", color) : tr("signFollow"), title: special || sign?.sign || s.seg || tr("signTunnel") };
+  }
+  // The small mark in the "Then" line.
+  function miniFor(s) {
+    if (s.kind === "arrive") return `<span class="mini plain end" aria-hidden="true"></span>`;
+    if (s.seg == null) return `<span class="mini plain" aria-hidden="true">${ICON.stairs}</span>`;
+    const color = s.kind === "stairs" || s.kind === "elevator" ? "" : signColor(signOf(s.seg));
+    return `<span class="mini${color ? ` c-${color}` : ""}${s.turn ? ` t-${s.turn}` : ""}" aria-hidden="true">${s.turn ? ICON.arrow : ""}</span>`;
+  }
   function renderWalk() {
-    const steps = state.route.steps, i = state.step, s = steps[i];
+    const steps = state.route.steps, i = state.step, s = steps[i], next = steps[i + 1];
     focusStep(i);
-    const photo = photoFor(s);
+    const photo = photoFor(s), sign = signFor(s);
     const surveyBtns = state.survey ? `<div class="survey-row">
-        <button class="btn ghost small" data-survey="photo">${esc(tr(photo ? "replacePhoto" : "addPhoto"))}</button>
+        <button class="btn ghost small" data-survey="photo">${ICON.camera}${esc(tr(photo ? "replacePhoto" : "addPhoto"))}</button>
         <button class="btn ghost small" data-survey="place">${esc(tr("placeHere"))}</button></div>
         <p class="step-meta">${esc(tr("photoKey", `${s.node}:${SHORT[dirIndex(s.brg)]}`))}</p>${surveyBox(stepBuilding(i))}` : "";
     $("walkCount").textContent = tr("stepOf", i + 1, steps.length);
+    const left = Math.max(0, state.route.cumTotal - state.route.stepPos[i]);
+    $("walkLeft").textContent = next && left >= 1 ? tr("leftToGo", minutes(left), fmtFeet(left)) : "";
+    $("walkProg").innerHTML = steps.map((_, j) => `<i${j <= i ? ' class="d"' : ""}></i>`).join("");
+    // Design review 12/18: the biggest thing here used to be an empty "No photo of this turn yet" box, on nearly
+    // every step. Now it's the sign to match overhead; a photo shows only when there is one.
     $("walkCard").innerHTML = `<div class="card">
-      <div class="photo" ${photo ? `style="background-image:url('${photo}')"` : ""}>${photo ? "" : tr("noPhoto")}</div>
-      <div class="body">${chipFor(s)}<p class="big">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ` · <span class="unverified">${esc(tr("notCheckedYet"))}</span>` : ""}</p>${surveyBtns}</div></div>`;
+      <div class="sign ${sign.cls}"><div class="arrow" aria-hidden="true">${sign.icon}</div><div class="txt"><small>${esc(sign.eyebrow)}</small><b>${esc(sign.title)}</b></div></div>
+      <div class="body"><p class="big${s.text.length > 34 ? " long" : ""}">${esc(s.text)}</p><p class="step-meta">${esc(s.meta)}${s.verified === false ? ` · <span class="unverified">${esc(tr("notCheckedYet"))}</span>` : ""}</p>
+      ${photo ? `<div class="photo" role="img" aria-label="${esc(tr("photoAlt"))}" style="background-image:url('${photo}')"></div>` : ""}
+      ${next ? `<div class="then"><small>${esc(tr("thenLabel"))}</small>${miniFor(next)}<span>${esc(next.text)}</span></div>` : ""}${surveyBtns}</div></div>`;
     $("prevStep").disabled = i === 0;
     $("nextStep").textContent = i === steps.length - 1 ? tr("done") : tr("imHere");
     if (i !== speech.last) speakStep(i);
@@ -1099,7 +1297,8 @@
     const b = $("speakToggle");
     b.hidden = !speech.ok;
     b.setAttribute("aria-pressed", String(speech.on));
-    b.textContent = speech.on ? tr("readAloudOn") : tr("readAloud");
+    b.setAttribute("aria-label", tr("readAloud"));
+    b.title = tr(speech.on ? "readAloudOn" : "readAloud");
   }
 
   // ---------------------------------------------------------------- live "you are here" (walk mode)
@@ -1200,7 +1399,7 @@
     if (!res) return false;
     $("closedNote").hidden = true;
     const steps = directions(res.path, { name: whereIs(node)?.name || "", here: true, ...from }, toB, state.to);
-    setRoute(res.path, steps, toB, steps.reduce((s, x) => s + (x.len || 0), 0));
+    setRoute(res.path, steps, toB, steps.reduce((s, x) => s + (x.len || 0), 0)); // no name at the start: it's a point in a tunnel
     state.route.fromNode = node;
     showResult(steps, state.route.total);
     return true;
@@ -1369,6 +1568,7 @@
     if (r.fromNode || !state.from) { box.hidden = true; return; }
     const back = walk * 2 + stay;
     const chip = `<button class="chip stay" data-stay aria-label="${esc(tr("stayAria", stay))}">${esc(tr("min", stay))}</button>`;
+    box.classList.toggle("urgent", shut(walk) || shut(back)); // a closing-time warning goes above the steps
     box.innerHTML = tr("backBy", esc(state.from.name), esc(clockIn(back)), chip) +
       (shut(walk) ? ` · <span class="warn-text">${esc(tr("closeBeforeArrive", fmtClock(h.close)))}</span>`
         : shut(back) ? ` · <span class="warn-text">${esc(tr("closeAt", fmtClock(h.close)))}</span>` : "");
@@ -1445,13 +1645,13 @@
     setFrom(fromB.name);
     setTo(t.to);
     if (t.fromNode && state.adj.has(String(t.fromNode))) {
-      if (routeFromNode(String(t.fromNode), toB)) map.fitBounds(L.latLngBounds(state.route.coords).pad(0.25), { maxZoom: 18 });
+      if (routeFromNode(String(t.fromNode), toB)) fitRoute();
     } else plan();
     // The route isn't the one you were walking anymore (a passage closed or reopened, or the map changed):
     // go on from the point you'd reached, not from the same step number of another route.
     if (t.step > 0 && state.adj.has(t.node) && String(state.route?.steps[t.step]?.node) !== t.node) {
       t.step = 0;
-      if (routeFromNode(t.node, toB, { text: tr("goBackTo", whereIs(t.node)?.name || ""), meta: tr("goOnMeta") })) map.fitBounds(L.latLngBounds(state.route.coords).pad(0.25), { maxZoom: 18 });
+      if (routeFromNode(t.node, toB, { text: tr("goBackTo", whereIs(t.node)?.name || ""), meta: tr("goOnMeta") })) fitRoute();
       else t.walk = false;
     }
     if (!state.route) return false;
@@ -1473,7 +1673,7 @@
   }
   function nearbyList(cat, all = false) {
     const box = $("nearby");
-    if (!state.from) { toast(tr("pickFirst")); $("from").focus(); return; }
+    if (!state.from) { openSearch("from"); state.wantCat = cat; toast(tr("pickFirst")); return; } // afterPick opens the list
     state.nearCat = cat;
     renderCats();
     const onMap = new Set(state.tunnelBuildings.map((b) => b.name));
@@ -1554,18 +1754,104 @@
     document.addEventListener("close", soon, true); // a dialog closing can take the keyboard with it
   }
 
+  // "Locate me": which tunnel building is this phone in? (From the search screen and from the map's button.)
+  function locate() {
+    if (!navigator.geolocation) { toast(tr("noGeo")); return; }
+    toast(tr("findingClosest"));
+    const asked = state.from?.name || "";
+    navigator.geolocation.getCurrentPosition((pos) => {
+      // The answer can take ten seconds. If a route is up by then, or the start was picked by hand, leave things alone.
+      if (state.route || (state.from?.name || "") !== asked) return;
+      const me = [pos.coords.latitude, pos.coords.longitude], acc = Math.round(pos.coords.accuracy);
+      // Show where the phone thinks it is and how sure it is (the blue circle), so we can see how
+      // good location is underground (cell + Wi-Fi, little or no GPS).
+      state.layers.me?.remove();
+      state.layers.me = L.layerGroup([
+        L.circle(me, { radius: acc, color: "#6cc3ff", weight: 1, fillOpacity: 0.12 }),
+        L.circleMarker(me, { radius: 7, color: "#fff", weight: 2, fillColor: "#2f8cff", fillOpacity: 1 }),
+      ]).addTo(map);
+      map.setView(me, Math.max(map.getZoom(), 17));
+      // Field test 12/16: sitting in 1000 Main, this picked McKinney Place, because it compared you to
+      // each building's tunnel entrance point. Now it checks which building outline you're inside,
+      // then the nearest outline, and offers the runner-up when the two are within the GPS margin.
+      const cands = buildingsNear(me);
+      const best = cands[0];
+      if (!best || (!best.inside && best.d > 300)) { toast(tr("notDowntown", acc)); return; }
+      setFrom(best.name);
+      const bestD = best.inside ? 0 : best.d, alt = cands[1];
+      // Indoors the phone's own margin is often too optimistic, so be generous: if the dot isn't
+      // inside any building, or the next building is within ~2× the margin, offer it.
+      const close = alt && (!best.inside || alt.d - bestD <= Math.max(acc * 2, 25));
+      $("altFrom").innerHTML = close ? `${esc(tr("notRight"))} <button class="chip" data-alt="${esc(alt.name)}">${esc(alt.name)}</button>` : "";
+      $("altFrom").hidden = !close;
+      const ft = tr("ft", Math.round(acc * 3.281));
+      if (state.searching !== "to") afterPick(); // not while they're typing a destination: picking it draws the route
+      toast(best.inside ? tr("youreIn", best.name, ft) : tr("closestB", best.name, ft), 5000);
+      console.info("location test", { acc, building: best.name, inside: best.inside, runnerUp: alt?.name });
+    }, () => toast(tr("noLocation")), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  }
+
   // ---------------------------------------------------------------- wiring
   function wire() {
     watchKeyboardGap();
-    $("from").addEventListener("change", (e) => { setFrom(e.target.value); $("altFrom").hidden = true; });
+    // Which screen the sheet shows (plan, route or walk) decides the corner's back button and the map's Locate button.
+    // The menu stays put: survey mode, language and sign-in are needed mid-route too.
+    const syncView = () => {
+      const v = !$("walk").hidden ? "walk" : !$("result").hidden ? "route" : "plan";
+      document.body.dataset.view = v;
+      $("clearRoute").hidden = v !== "route";
+      $("exitWalk").hidden = v !== "walk";
+      if ($("locateFab")) $("locateFab").hidden = v !== "plan";
+    };
+    new MutationObserver(syncView).observe($("sheet"), { attributes: true, attributeFilter: ["hidden"], subtree: true });
+    state.syncView = syncView;
+    syncView();
+    // Keep the search screen as tall as what's visible, so the keyboard never covers the results.
+    const vv = window.visualViewport;
+    if (vv) { const fit = () => document.documentElement.style.setProperty("--vvh", `${Math.round(vv.height)}px`); vv.addEventListener("resize", fit); fit(); }
+    if (history.state?.search) history.replaceState(null, ""); // a reload with search open: start clean
+    addEventListener("popstate", () => { if (backing) backing = false; else closeSearch(true); });
+    $("fromBtn").addEventListener("click", () => openSearch("from"));
+    $("toBtn").addEventListener("click", () => openSearch("to"));
+    $("searchBack").addEventListener("click", () => closeSearch());
+    document.addEventListener("keydown", (e) => {
+      if (!state.searching) return;
+      if (e.key === "Escape") { closeSearch(); return; }
+      if (!e.target.closest?.("#search input")) return;
+      const rows = [...$(state.searching === "from" ? "fromList" : "suggest").querySelectorAll('li[data-name], li[data-i]:not([aria-disabled="true"])')];
+      const lit = rows.findIndex((li) => li.classList.contains("lit"));
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { // the arrow keys walk the results; the lit one is what Enter takes
+        e.preventDefault();
+        if (!rows.length) return;
+        const to = e.key === "ArrowDown" ? Math.min(lit + 1, rows.length - 1) : Math.max(lit - 1, 0);
+        rows[lit]?.classList.remove("lit");
+        rows[to].classList.add("lit");
+        rows[to].scrollIntoView({ block: "nearest" });
+        e.target.setAttribute("aria-activedescendant", (rows[to].id ||= `row-${to}`));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        (rows[lit] || rows[0])?.click(); // with nothing lit, Enter takes the first result
+      }
+    });
+    $("fromQ").addEventListener("input", renderFromList);
+    $("fromList").addEventListener("click", (e) => {
+      const name = e.target.closest("li[data-name]")?.dataset.name;
+      if (!name) return;
+      setFrom(name);
+      $("altFrom").hidden = true;
+      afterPick();
+    });
+    $("swap").addEventListener("click", turnAround);
+    $("wayBack").addEventListener("click", turnAround);
     $("altFrom").addEventListener("click", (e) => {
       const name = e.target.closest("[data-alt]")?.dataset.alt;
       if (!name) return;
       setFrom(name);
       $("altFrom").hidden = true;
       toast(tr("startingFrom", name));
+      if (state.route && state.to) plan(); // Locate me had already drawn a route from the other building
     });
-    $("to").addEventListener("input", () => { state.to = null; updateGo(); renderSuggest(); });
+    $("to").addEventListener("input", () => { state.to = null; renderTrip(); renderSuggest(); });
     $("to").addEventListener("focus", () => { if (!state.to) renderSuggest(); });
     $("suggest").addEventListener("click", (e) => {
       const li = e.target.closest("li[data-i]");
@@ -1573,48 +1859,20 @@
       const it = state.suggest[+li.dataset.i];
       if (!it.ok) { toast(tr("buildingNotOnMap")); return; }
       setTo(it);
+      afterPick();
     });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) $("suggest").hidden = true; });
-    $("go").addEventListener("click", plan);
-    $("nearMe").addEventListener("click", () => {
-      if (!navigator.geolocation) { toast(tr("noGeo")); return; }
-      toast(tr("findingClosest"));
-      navigator.geolocation.getCurrentPosition((pos) => {
-        const me = [pos.coords.latitude, pos.coords.longitude], acc = Math.round(pos.coords.accuracy);
-        // Show where the phone thinks it is and how sure it is (the blue circle), so we can see how
-        // good location is underground (cell + Wi-Fi, little or no GPS).
-        state.layers.me?.remove();
-        state.layers.me = L.layerGroup([
-          L.circle(me, { radius: acc, color: "#6cc3ff", weight: 1, fillOpacity: 0.12 }),
-          L.circleMarker(me, { radius: 7, color: "#fff", weight: 2, fillColor: "#2f8cff", fillOpacity: 1 }),
-        ]).addTo(map);
-        map.setView(me, Math.max(map.getZoom(), 17));
-        // Field test 12/16: sitting in 1000 Main, this picked McKinney Place, because it compared you to
-        // each building's tunnel entrance point. Now it checks which building outline you're inside,
-        // then the nearest outline, and offers the runner-up when the two are within the GPS margin.
-        const cands = buildingsNear(me);
-        const best = cands[0];
-        if (!best || (!best.inside && best.d > 300)) { toast(tr("notDowntown", acc)); return; }
-        setFrom(best.name);
-        const bestD = best.inside ? 0 : best.d, alt = cands[1];
-        // Indoors the phone's own margin is often too optimistic, so be generous: if the dot isn't
-        // inside any building, or the next building is within ~2× the margin, offer it.
-        const close = alt && (!best.inside || alt.d - bestD <= Math.max(acc * 2, 25));
-        $("altFrom").innerHTML = close ? `${esc(tr("notRight"))} <button class="chip" data-alt="${esc(alt.name)}">${esc(alt.name)}</button>` : "";
-        $("altFrom").hidden = !close;
-        const ft = tr("ft", Math.round(acc * 3.281));
-        toast(best.inside ? tr("youreIn", best.name, ft) : tr("closestB", best.name, ft), 5000);
-        console.info("location test", { acc, building: best.name, inside: best.inside, runnerUp: alt?.name });
-      }, () => toast(tr("noLocation")), { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
-    });
+    $("nearMe").addEventListener("click", locate);
     $("clearRoute").addEventListener("click", () => {
       stopLive();
       clearTrip();
       state.route = null; state.layers.route.clearLayers();
       state.layers.tunnels.eachLayer((l) => l.setStyle({ opacity: 0.95 }));
+      setTo(null); // back to "Where to?"; the start stays
+      $("altFrom").hidden = true;
       $("result").hidden = true; $("walk").hidden = true; $("planner").hidden = false;
       $("sheet").classList.remove("tall");
       $("closedAhead").hidden = true;
+      refreshLabels();
       renderCheckHere();
     });
     $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) focusStep(+li.dataset.i); });
@@ -1772,17 +2030,18 @@
   // ---------------------------------------------------------------- start
   async function main() {
     applyStaticText();
+    applyIcons();
     startAnalytics();
     // What account.js and staff.js need from here.
     const app = { state, P, underOf, closureName, fmtFeet, fmtClock, fmtDate, hoursText, loadLive, stored, saveFile, places: () => state.places,
-      db, shrinkPhoto, checkList, renderCheckHere, setFrom, setTo, plan, today: () => todayFmt.format(new Date()) };
+      db, shrinkPhoto, checkList, renderCheckHere, setFrom, setTo, plan, pickFrom: () => openSearch("from"), icon: ICON, today: () => todayFmt.format(new Date()) };
     window.TunnelStaff?.setup({ tr, toast, esc, $, app });
     window.TunnelSurvey?.setup({ tr, toast, esc, $, app });
     window.TunnelAccount?.setup({ cfg: CFG, tr, toast, esc, $ });
     renderHours();
     setInterval(() => {
       renderHours();
-      if (state.route && !$("result").hidden) renderTimes();
+      if (state.route && !$("result").hidden) { renderTimes(); renderDest(); }
       if (!document.hidden && Date.now() - liveAt > LIVE_EVERY) loadLive();
       else applyLive(); // closures run out on their own
     }, 60000);

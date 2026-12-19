@@ -5,10 +5,10 @@ Walking directions through Houston's downtown tunnels that work **without GPS**.
 ## What's in the pilot
 
 - Offline map of about 4.5 miles of mapped tunnels and 50 tunnel-connected buildings (from OpenStreetMap).
-- "From" building picker, plus **📍 Locate me**, which uses the phone's location (GPS outside, Wi-Fi underground) to pick the building you're in.
+- A trip box with two lines, **From** and **To**. Tapping either opens a search screen with its box at the top, so the phone's keyboard never covers the results. **Locate me** (first in the From list, and a button on the map) uses the phone's location (GPS outside, Wi-Fi underground) to pick the building you're in. The route shows as soon as both ends are known; there is no "Get directions" button.
 - Category chips (Food, Coffee, Shops, Services) list places closest first by tunnel walking time from your building.
 - Search for a building or business. Routing finds the shortest tunnel path, prefers flat paths over stairs, and avoids unconfirmed links when it can.
-- Step-by-step directions with distances and landmarks, a list view and a one-step-at-a-time walk view.
+- Step-by-step directions with distances and landmarks. The route overview leads with the time, the destination's hours and the signs you'll follow in order; **Way back** turns the trip around. The walk view shows one step at a time as a sign: a large arrow in the tunnel's color, the name to look for overhead, the next turn, and how far is left.
 - The map draws each tunnel in the arrow color of its signs (red Loop, blue Lamar and so on) and names it; a tunnel whose sign color isn't recorded yet is gray. Each step shows a chip in the same color, with the turn drawn as an arrow. **Read aloud** in walk view speaks each step as you reach it.
 - Each step and the live dot name the nearest street corner ("nearest corner: McKinney & Travis"). Routes show the arrival time and when you'd be back with a 15–60 min stop.
 - Places show "✓ checked" with a date, or "not confirmed".
@@ -53,6 +53,15 @@ git push
 ```
 
 When the data or app files change, also bump `VERSION` in `sw.js` so installed copies update.
+
+## Look
+
+The app is meant to look like the signs in the tunnels (design review 12/18, using Awwwards' map and transit entries as references):
+
+- **Color means one thing:** the tunnel whose arrows you follow. The map, the step blocks, the route line and the walking sign all take it from `data/signs.json`. Buttons are white on black so none is mistaken for a tunnel. Open, closing soon and closed use small green, amber and red text.
+- **Lettering:** headings, numbers, buttons and signs use Overpass, drawn from US highway-sign lettering. It is bundled in `vendor/overpass/` (SIL Open Font License) so it works offline and no outside font host is contacted.
+- **Icons** are drawn (`ICON` in `app.js`, placed with `<span data-icon="name">`), never emoji, so the app looks the same on every phone.
+- **Phone layout:** the map runs edge to edge with floating controls. The menu is always in the corner; a back button joins it on a route ("new route") and while walking ("back to the list").
 
 ## Tests
 
@@ -125,6 +134,7 @@ Start with the Tunnel Loop and the route from 1000 Main to One Allen Center.
 - Tunnel, building and street outlines: © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright). Credit is shown on the map. If you publish improved tunnel geometry, share it back to OSM under the same license.
 - Businesses (`data/places.json`) and turn photos are this project's own data. Don't copy Google, Yelp or the Downtown District PDF map.
 - Leaflet 1.9.4 (BSD-2-Clause) is in `vendor/leaflet/`.
+- Overpass (SIL Open Font License 1.1, © The Overpass Project Authors) is in `vendor/overpass/`, with its license. It's the Latin subset from Google Fonts.
 
 ## Next steps (from the research report)
 

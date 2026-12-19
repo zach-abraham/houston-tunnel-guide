@@ -17,18 +17,24 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Map of the downtown Houston tunnels with a walking route marked">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#14181f">
+  <meta name="theme-color" content="#0d1015">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="vendor/overpass/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <button id="menuBtn" class="icon-btn" aria-label="Menu" data-i18n-aria="menu" aria-haspopup="dialog">☰</button>
+    <!-- The corner: a back button on a route ("new route") or while walking ("back to the list"), then the menu, which is always there. -->
+    <div class="corner">
+      <button id="clearRoute" class="fab" aria-label="New route" data-i18n-aria="newRoute" hidden><span data-icon="back"></span></button>
+      <button id="exitWalk" class="fab" aria-label="List view" data-i18n-aria="listView" hidden><span data-icon="back"></span></button>
+      <button id="menuBtn" class="fab" aria-label="Menu" data-i18n-aria="menu" aria-haspopup="dialog"><span data-icon="menu"></span></button>
+    </div>
     <div class="brand">
       <span class="logo" aria-hidden="true"></span>
       <div>
@@ -46,35 +52,27 @@
 
     <div id="planner">
       <button id="closureBar" class="closure-bar" hidden></button>
-      <label class="field">
-        <span data-i18n="from">From</span>
-        <div class="row">
-          <select id="from" aria-label="Start building" data-i18n-aria="startBuilding"></select>
-          <button id="nearMe" class="btn ghost" title="Find which tunnel building you're in using your phone's location" data-i18n="locateMe" data-i18n-title="locateTitle">📍 Locate me</button>
+      <div class="trip">
+        <div class="ends" aria-hidden="true"><i class="o"></i><i class="l"></i><i class="s"></i></div>
+        <div class="trip-rows">
+          <button id="fromBtn" class="trow" aria-haspopup="dialog"><small data-i18n="from">From</small><span id="fromText"></span></button>
+          <button id="toBtn" class="trow" aria-haspopup="dialog"><small data-i18n="to">To</small><span id="toText"></span></button>
         </div>
-      </label>
-      <p id="altFrom" class="alt-from" hidden></p>
-      <div class="field">
-        <span><label for="to" data-i18n="to">To</label></span>
-        <div class="search-wrap">
-          <input id="to" type="search" placeholder="Building or business (e.g. Chick-fil-A)" data-i18n-ph="toPh" autocomplete="off" aria-autocomplete="list" aria-controls="suggest">
-          <ul id="suggest" class="suggest" role="listbox" hidden></ul>
-        </div>
+        <button id="swap" class="round" aria-label="Swap start and destination" data-i18n-aria="swap"><span data-icon="swap"></span></button>
       </div>
-      <button id="go" class="btn primary" disabled data-i18n="go">Get directions</button>
       <div id="cats" class="cats" role="group" aria-label="Browse places near you" data-i18n-aria="browseLabel">
         <button id="openNow" class="chip cat open-now" aria-pressed="false" data-i18n="openNow">Open now</button>
-        <button class="chip cat" data-cat="Food" aria-pressed="false" data-i18n="chipFood">🍔 Food</button>
-        <button class="chip cat" data-cat="Coffee" aria-pressed="false" data-i18n="chipCoffee">☕ Coffee</button>
-        <button class="chip cat" data-cat="Shop" aria-pressed="false" data-i18n="chipShop">🛍️ Shops</button>
-        <button class="chip cat" data-cat="Service" aria-pressed="false" data-i18n="chipService">✂️ Services</button>
+        <button class="chip cat" data-cat="Food" aria-pressed="false"><span data-icon="food"></span><span data-i18n="chipFood">Food</span></button>
+        <button class="chip cat" data-cat="Coffee" aria-pressed="false"><span data-icon="coffee"></span><span data-i18n="chipCoffee">Coffee</span></button>
+        <button class="chip cat" data-cat="Shop" aria-pressed="false"><span data-icon="bag"></span><span data-i18n="chipShop">Shops</span></button>
+        <button class="chip cat" data-cat="Service" aria-pressed="false"><span data-icon="scissors"></span><span data-i18n="chipService">Services</span></button>
       </div>
       <div id="nearby" class="nearby" hidden></div>
       <div id="checkHere"></div>
       <div id="surveyWalk"></div>
     </div>
 
-    <p id="liveStatus" class="live" role="status" hidden></p>
+    <p id="altFrom" class="alt-from" hidden></p>
     <div id="reroute" class="note row" hidden>
       <span data-i18n="offRoute">You look off the route.</span>
       <button id="rerouteBtn" class="btn small" data-i18n="rerouteBtn">Re-route from here</button>
@@ -85,56 +83,80 @@
       <button id="goAround" class="btn small" data-i18n="goAround">Go around it</button>
     </div>
 
+    <!-- Route overview. Notes that change what you'd do come before the steps; the rest are moved below them by style.css. -->
     <div id="result" hidden>
       <div class="summary">
-        <div>
+        <div class="sum-main">
           <strong id="sumTime"></strong>
           <span id="sumDist" class="muted"></span>
         </div>
-        <div class="row">
-          <button id="startWalk" class="btn primary small" data-i18n="start">Start</button>
-          <button id="clearRoute" class="btn ghost small" data-i18n="newRoute">New route</button>
-        </div>
+        <button id="shareRoute" class="round" aria-label="Share" data-i18n-aria="share"><span data-icon="share"></span></button>
+        <button id="startWalk" class="btn primary go"><span data-i18n="start">Start</span><span data-icon="arrow"></span></button>
       </div>
-      <div id="routeModes" class="modes" role="group" aria-label="Route type" data-i18n-aria="routeType" hidden></div>
-      <div class="route-extras">
-        <p id="outside" class="outside"></p>
-        <button id="shareRoute" class="btn ghost small" data-i18n="share">Share</button>
-      </div>
-      <p id="backBy" class="backby" hidden></p>
+      <p id="destLine" class="dest-line" hidden></p>
       <p id="destHours" class="outside warn" hidden></p>
       <p id="closedNote" class="note" hidden></p>
       <p id="routeNote" class="note" hidden></p>
+      <p id="outside" class="outside"></p>
+      <p id="backBy" class="backby" hidden></p>
+      <div id="routeModes" class="modes" role="group" aria-label="Route type" data-i18n-aria="routeType" hidden></div>
+      <div id="signStrip" class="strip" hidden></div>
+      <ol id="steps" class="steps"></ol>
       <p id="railNote" class="outside" hidden></p>
       <div id="placesHere"></div>
-      <ol id="steps" class="steps"></ol>
+      <div class="quiet">
+        <button id="wayBack" class="btn ghost small"><span data-icon="swap"></span><span data-i18n="wayBack">Way back</span></button>
+      </div>
     </div>
 
     <div id="walk" hidden>
+      <div id="walkProg" class="prog" aria-hidden="true"></div>
       <div class="walk-head">
-        <span id="walkCount" class="muted"></span>
-        <div class="row">
-          <button id="speakToggle" class="btn ghost small" aria-pressed="false" hidden>🔈 Read aloud</button>
-          <button id="exitWalk" class="btn ghost small" data-i18n="listView">List view</button>
-        </div>
+        <span id="walkCount"></span>
+        <span id="walkLeft" class="muted"></span>
       </div>
       <div id="walkCard"></div>
-      <div class="row walk-nav">
-        <button id="prevStep" class="btn ghost" data-i18n="back">Back</button>
-        <button id="nextStep" class="btn primary">I'm here →</button>
+      <div class="walk-nav">
+        <button id="prevStep" class="round" aria-label="Back" data-i18n-aria="back"><span data-icon="back"></span></button>
+        <button id="nextStep" class="btn primary">I'm here</button>
+        <button id="speakToggle" class="round" aria-pressed="false" hidden><span data-icon="speaker"></span></button>
       </div>
     </div>
 
+    <p id="liveStatus" class="live" role="status" hidden></p>
     <button id="reportBtn" class="link" data-i18n="reportBtn">Something wrong? Report it</button>
   </section>
 
+  <!-- Picking a start or a destination: a full screen on a phone, the side panel on a wide screen. -->
+  <section id="search" class="search" role="dialog" aria-modal="true" aria-label="Search" data-i18n-aria="searchLabel" hidden>
+    <div class="search-bar">
+      <button id="searchBack" class="round" aria-label="Back" data-i18n-aria="back"><span data-icon="back"></span></button>
+      <div id="fromPane" class="search-wrap" hidden>
+        <input id="fromQ" type="search" placeholder="Search buildings" data-i18n-ph="fromPh" autocomplete="off" aria-controls="fromList" aria-label="Start building" data-i18n-aria="startBuilding">
+      </div>
+      <div id="toPane" class="search-wrap" hidden>
+        <input id="to" type="search" placeholder="Building or business (e.g. Chick-fil-A)" data-i18n-ph="toPh" autocomplete="off" aria-autocomplete="list" aria-controls="suggest" aria-label="Destination" data-i18n-aria="destination">
+      </div>
+    </div>
+    <div class="search-body">
+      <button id="nearMe" class="locate-row" hidden><span data-icon="locate"></span><span><b data-i18n="locateMe">Locate me</b><small data-i18n="locateTitle">Find which tunnel building you're in using your phone's location</small></span></button>
+      <ul id="fromList" class="suggest" role="listbox" aria-label="Start building" data-i18n-aria="startBuilding" hidden></ul>
+      <ul id="suggest" class="suggest" role="listbox" aria-label="Destination" data-i18n-aria="destination" hidden></ul>
+    </div>
+  </section>
+
   <dialog id="menu" aria-label="Menu" data-i18n-aria="menu">
-    <h2>Tunnel Guide (pilot)</h2>
+    <div class="menu-head">
+      <span class="logo" aria-hidden="true"></span>
+      <div><h2>Tunnel Guide</h2><p data-i18n="sub">Downtown Houston · pilot</p></div>
+    </div>
     <p data-i18n-html="menuIntro">Directions through Houston's downtown tunnels that work without GPS: pick the building you're in, then follow the steps and tap <b>I'm here</b> at each turn.</p>
-    <label class="toggle"><input id="surveyMode" type="checkbox"> <span data-i18n="surveyMode">Survey mode (add photos and places while you walk)</span></label>
-    <label class="field"><span data-i18n="language">Language / Idioma</span>
-      <select id="langSel"><option value="en">English</option><option value="es">Español</option></select>
-    </label>
+    <div class="settings">
+      <label class="field"><span data-i18n="language">Language / Idioma</span>
+        <select id="langSel"><option value="en">English</option><option value="es">Español</option></select>
+      </label>
+      <label class="toggle"><input id="surveyMode" type="checkbox"> <span data-i18n="surveyMode">Survey mode (add photos and places while you walk)</span></label>
+    </div>
     <div id="account" class="account" hidden></div>
     <div class="menu-actions">
       <button id="exportData" class="btn ghost" data-i18n="exportBtn">Export my reports, photos and places</button>

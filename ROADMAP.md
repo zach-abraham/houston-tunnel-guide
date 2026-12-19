@@ -6,7 +6,7 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 
 - Share a route (link and QR code), Food open near me, and the tunnel-vs-outside time comparison (items 1–3 below).
 - Colored arrow chips and spoken steps (item 4): each step shows a chip in its tunnel's sign color with the turn as an arrow, and **Read aloud** in walk view speaks each step as you reach it.
-- "📍 Locate me" (was "Near me"), and Food, Coffee, Shops and Services chips under the search box, listed closest first (this replaces the single food button).
+- "Locate me" (was "Near me"), and Food, Coffee, Shops and Services chips under the search box, listed closest first (this replaces the single food button).
 - Posted business hours (81 of 106 places) with an Open now filter and "closes before you arrive" warnings (part of item 6; building tunnel-door hours still need walks), smarter search with recents, the simplest-route option (item 17), browser tests in `tests/`, and usage stats on the live site (item 5, Cloudflare Web Analytics).
 - Spanish (item 18), a "Leave a note on OpenStreetMap" link with a map-refresh safety check (part of item 11), and sign-in with shared reports and a moderator queue (item 10; shared photos are still to do).
 - Items 13–16 below: nearest street corner on each step and the live dot, "✓ checked" or "not confirmed" on every place, arrival and "back by" times with a changeable stop length (and a warning when the tunnels close first), and trips that survive a reload, plus an "A new version is ready · Update" banner.
@@ -20,6 +20,10 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 - One-tap "Still here" and "Gone" checks in survey mode. A moderator's checks go live for everyone.
 - Survey walk planner, and tunnel-door hours in survey mode (the recording half of item 6; warnings and routing need the data first). Checking all 43 connected buildings takes about 200 minutes, so plan on four or five walks.
 - Backups an admin can download and the owner can restore, a check-in job that watches the site and the database, and a picture for shared links.
+
+## Shipped 12/18
+
+- Design pass, "follow the signs" (references: Awwwards' map and transit entries). The map now draws each tunnel in its sign color and names it (it had its own palette, so the Loop was blue on the map and red on the signs). New trip box and full-screen search, a route that shows as soon as both ends are known, a route overview that leads with the steps, a walking view built around a large sign instead of an empty photo box, drawn icons instead of emoji, a bundled sign typeface, white buttons, and short transitions. Tunnels with no recorded sign color are gray until a walk records them (item 6's walks can note them).
 
 ## Borrowed from other wayfinding apps (scan 12/16)
 

@@ -1,5 +1,5 @@
 // Service worker: keeps the app and the tunnel map on the phone so it works underground with no signal.
-const VERSION = "tg-pilot-28";
+const VERSION = "tg-pilot-29";
 const SHELL = [
   "./",
   "index.html",
@@ -18,6 +18,7 @@ const SHELL = [
   "vendor/leaflet/leaflet.js",
   "vendor/qrcode/qrcode.js",
   "vendor/leaflet/leaflet.css",
+  "vendor/overpass/overpass-latin.woff2",
   "vendor/leaflet/images/marker-icon.png",
   "vendor/leaflet/images/marker-icon-2x.png",
   "vendor/leaflet/images/marker-shadow.png",

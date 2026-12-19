@@ -12,9 +12,9 @@ export default async function (t) {
   await t.goto();
 
   t.ok((await t.eval(`document.documentElement.lang`)) === "es", "page language is es");
-  t.ok((await t.text("#nearMe")) === "📍 Ubicarme" && (await t.text("#go")) === "Cómo llegar", "buttons are in Spanish");
+  t.ok((await t.text("#nearMe b")) === "Ubicarme" && (await t.text("#toText")) === "¿A dónde va?" && (await t.text("#fromText")) === "Elija su edificio", "the trip box and Locate me are in Spanish");
   t.ok((await t.eval(`document.getElementById("to").placeholder`)).startsWith("Edificio o negocio"), "search placeholder is in Spanish");
-  t.ok((await t.text('#cats [data-cat="Food"]')) === "🍔 Comida", "category chips are in Spanish");
+  t.ok((await t.text('#cats [data-cat="Food"]')) === "Comida", "category chips are in Spanish");
   t.ok(/Túneles|túneles/.test(await t.text("#hours")), `hours pill: "${await t.text("#hours")}"`);
 
   const r = await planCFA(t);
@@ -33,12 +33,12 @@ export default async function (t) {
 
   // walk view and voice
   await t.click("#startWalk");
-  t.ok((await t.text("#walkCount")) === "Paso 1 de 17" && (await t.text("#nextStep")) === "Estoy aquí →", "walk view in Spanish");
+  t.ok((await t.text("#walkCount")) === "Paso 1 de 17" && (await t.text("#nextStep")) === "Estoy aquí" && (await t.text("#walkCard .sign small")) === "Baje al" && (await t.text("#walkCard .then small")) === "Luego", "walk view in Spanish");
   await t.click("#speakToggle");
   t.ok((await t.eval(`window.__lang`)) === "es-US" && /^Baje al nivel/.test(await t.eval(`window.__spoken[0]`)), "speaks in Spanish (es-US)");
   await t.click("#nextStep");
   t.ok(/Camine unos \d+ pies\.$/.test(await t.eval(`window.__spoken[1]`)), `spoken distance: "${await t.eval(`window.__spoken[1]`)}"`);
-  const fit = await t.eval(`(() => { const h = document.querySelector(".walk-head"); const tops = [...h.querySelectorAll("button, #walkCount")].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect().top); return h.scrollWidth <= h.clientWidth && Math.max(...tops) - Math.min(...tops) < 20; })()`);
+  const fit = await t.eval(`(() => { const h = document.querySelector(".walk-head"); const tops = [...h.children].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect().top); return h.scrollWidth <= h.clientWidth && Math.max(...tops) - Math.min(...tops) < 20; })()`);
   t.ok(fit, "walk header fits on one line at 375 px in Spanish");
   await t.shot("walk");
   await t.click("#speakToggle");
@@ -64,7 +64,7 @@ export default async function (t) {
   await planCFA(t);
   await t.eval(`(() => { const s = document.getElementById("langSel"); s.value = "en"; s.dispatchEvent(new Event("change")); })()`);
   await t.sleep(1500); await t.ready();
-  t.ok((await t.eval(`document.documentElement.lang`)) === "en" && (await t.text("#nearMe")) === "📍 Locate me", "menu switch back to English works");
+  t.ok((await t.eval(`document.documentElement.lang`)) === "en" && (await t.text("#nearMe b")) === "Locate me", "menu switch back to English works");
   t.ok((await t.eval(`window.__tunnel.state.route?.steps[0].text`)) === "Go down to the tunnel level in 1000 Main.", "the open trip comes back, in English");
   await t.click("#clearRoute");
 }
