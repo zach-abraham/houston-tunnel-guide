@@ -48,6 +48,13 @@ export default async function (t) {
   await t.eval(`window.__tunnel.setTo({ type: "building", name: "Total Plaza", label: "Total Plaza" }); window.__tunnel.plan(); document.getElementById("clearRoute").click();`);
   r = await search(t, "");
   t.ok(r.labels[0] === "Total Plaza" && /Chick-fil-A/.test(r.labels[1] || ""), "newest recent first, no duplicates");
+  // A building with many shops still comes up by its own name (12/22: 18 more shops pushed the Shops at Houston Center off).
+  const lost = await t.eval(`(() => { const s = window.__tunnel.state, i = document.getElementById("to"), out = [];
+    const find = (q) => { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); return s.suggest; };
+    for (const b of s.tunnelBuildings) for (const q of [b.name, b.name.replace(/^The /, "")]) { const top = find(q)[0]; if (top?.type !== "building" || top.label !== b.name) out.push(q); }
+    if (!find("chase").some((x) => x.type === "building")) out.push("chase");
+    return out; })()`);
+  t.ok(!lost.length, `every building comes first when you type its name${lost.length ? `: not ${lost.join(", ")}` : ""}`);
   await t.size(375, 812, true);
   await search(t, "");
   await t.shot("mobile-recent");

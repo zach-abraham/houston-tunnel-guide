@@ -1186,9 +1186,12 @@
       .filter((x) => x.score === 0).map((x) => ({ ...stopItem(x.st), score: 0 })).sort(byRank);
     // A building you're naming ("1000 main") comes first, then exact matches (places, then buildings),
     // then the typo and everyday-word matches.
-    const typed = words.join(" "), named = (x) => norm(x.label).startsWith(typed);
+    const typed = words.join(" ").replace(/^the (?=.)/, ""), named = (x) => { const n = norm(x.label).replace(/^the /, ""); return n.startsWith(typed) || (words.length > 1 && n.includes(typed)); };
     const exact = (x) => x.score === 0;
-    return [...blds.filter(named), ...places.filter(exact), ...blds.filter((x) => exact(x) && !named(x)),
+    // Buildings full of shops must not push the building itself off the list (12/22: the Shops at Houston Center).
+    const inIt = places.filter(exact), also = blds.filter((x) => exact(x) && !named(x)), first = also.length ? 8 : 12;
+    const whole = (x) => norm(x.label).replace(/^the /, "") === typed; // "Bank of America Tower", not its garage
+    return [...blds.filter(named).sort((a, b) => whole(b) - whole(a)), ...inIt.slice(0, first), ...also.slice(0, 3), ...inIt.slice(first), ...also.slice(3),
       ...stops, ...places.filter((x) => !exact(x)), ...blds.filter((x) => !exact(x) && !named(x))].slice(0, 12);
   }
   // Recent destinations, newest first (shown when the To box is empty).

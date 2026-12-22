@@ -123,16 +123,6 @@
       "checked": null
     },
     {
-      "id": "dir-b5",
-      "name": "Shula's Steak House",
-      "category": "Food",
-      "building": "Hyatt Regency Houston",
-      "spot": "B-5",
-      "hours": null,
-      "source": "directory-sign-2026-12-16",
-      "checked": null
-    },
-    {
       "id": "dir-b6",
       "name": "Revivance Hair Salon",
       "category": "Service",
@@ -191,16 +181,6 @@
       "category": "Shop",
       "building": "One Allen Center",
       "spot": "D-4",
-      "hours": null,
-      "source": "directory-sign-2026-12-16",
-      "checked": null
-    },
-    {
-      "id": "dir-d5",
-      "name": "Murphy's Deli",
-      "category": "Food",
-      "building": "One Allen Center",
-      "spot": "D-5",
       "hours": null,
       "source": "directory-sign-2026-12-16",
       "checked": null
@@ -416,7 +396,7 @@
     },
     {
       "id": "dh-comerica-bank-811-louisiana-st",
-      "name": "Comerica Bank",
+      "name": "Fifth Third Bank",
       "category": "Service",
       "building": "811 Louisiana",
       "address": "811 Louisiana St",
@@ -436,7 +416,10 @@
       "checked": null,
       "hoursPosted": "Mon–Fri 9AM–4PM",
       "hoursSource": "https://downtownhouston.org/go/comerica-bank",
-      "hoursSeen": "2026-12-16"
+      "hoursSeen": "2026-12-16",
+      "formerly": "Comerica Bank",
+      "level": "tunnel",
+      "suite": "M220"
     },
     {
       "id": "dh-district-7-grill-1001-louisiana-st",
@@ -2205,6 +2188,721 @@
       "hoursPosted": "Mon–Fri 10:30AM–2PM",
       "hoursSource": "https://downtownhouston.org/go/top-taste-asian",
       "hoursSeen": "2026-12-16"
+    },
+    {
+      "id": "ov-craft-burger-the-shops-at-houston-center",
+      "name": "Craft Burger",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "345",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-orange-taco-the-shops-at-houston-center",
+      "name": "Orange Taco",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "321",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-doozo-s-dumplings-noodles-the-shops-at-houston-center",
+      "name": "Doozo's Dumplings & Noodles",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "379",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-otto-s-bbq-the-shops-at-houston-center",
+      "name": "Otto's BBQ",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "333",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-leaf-grain-the-shops-at-houston-center",
+      "name": "Leaf & Grain",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "479",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-pappas-bros-steakhouse-the-shops-at-houston-center",
+      "name": "Pappas Bros. Steakhouse",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "106",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-potbelly-the-shops-at-houston-center",
+      "name": "Potbelly",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "380",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-simon-s-caf-the-shops-at-houston-center",
+      "name": "Simon's Café",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "341",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-wok-roll-the-shops-at-houston-center",
+      "name": "Wok & Roll",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "365",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-central-mart-the-shops-at-houston-center",
+      "name": "Central Mart",
+      "category": "Shop",
+      "building": "The Shops at Houston Center",
+      "suite": "389",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-gateway-corner-the-shops-at-houston-center",
+      "name": "Gateway Corner",
+      "category": "Shop",
+      "building": "The Shops at Houston Center",
+      "suite": "406",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-gnc-the-shops-at-houston-center",
+      "name": "GNC",
+      "category": "Shop",
+      "building": "The Shops at Houston Center",
+      "suite": "421",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-berkeley-eye-institute-the-shops-at-houston-center",
+      "name": "Berkeley Eye Institute",
+      "category": "Service",
+      "building": "The Shops at Houston Center",
+      "suite": "411",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-immersive-gamebox-the-shops-at-houston-center",
+      "name": "Immersive Gamebox",
+      "category": "Service",
+      "building": "The Shops at Houston Center",
+      "suite": "313",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-puttshack-the-shops-at-houston-center",
+      "name": "Puttshack",
+      "category": "Service",
+      "building": "The Shops at Houston Center",
+      "suite": "100 and 300",
+      "source": "https://thehighlighthouston.com/directory/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-aloha-poke-co-the-shops-at-houston-center",
+      "name": "Aloha Poke Co",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "319",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:30",
+        "close": "15:00"
+      },
+      "source": "https://thehighlighthouston.com/directory/",
+      "hoursPosted": "Mon–Fri 10:30 AM–3 PM; Sat–Sun closed",
+      "hoursSource": "https://downtownhouston.org/go/aloha-poke-co",
+      "hoursSeen": "2026-12-21",
+      "checked": null
+    },
+    {
+      "id": "ov-bullritos-the-shops-at-houston-center",
+      "name": "Bullritos",
+      "category": "Food",
+      "building": "The Shops at Houston Center",
+      "suite": "326",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "15:00"
+      },
+      "source": "https://thehighlighthouston.com/directory/",
+      "hoursPosted": "Mon–Fri 10 AM–3 PM",
+      "hoursSource": "https://downtownhouston.org/go/bullritos",
+      "hoursSeen": "2026-12-21",
+      "checked": null
+    },
+    {
+      "id": "ov-kelsey-seybold-clinic-the-shops-at-houston-center",
+      "name": "Kelsey-Seybold Clinic",
+      "category": "Service",
+      "building": "The Shops at Houston Center",
+      "suite": "473",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:30",
+        "close": "16:30"
+      },
+      "source": "https://thehighlighthouston.com/directory/",
+      "hoursPosted": "Mon–Fri 7:30 AM–4:30 PM",
+      "hoursSource": "https://kelsey-seybold.com/find-a-location/downtown-clinic",
+      "hoursSeen": "2026-12-21",
+      "checked": null
+    },
+    {
+      "id": "ov-leaf-grain-one-allen-center",
+      "name": "Leaf & Grain",
+      "category": "Food",
+      "building": "One Allen Center",
+      "level": "tunnel",
+      "suite": "T-07",
+      "source": "https://www.allencenterhouston.com/explore",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-doozo-dumplings-one-allen-center",
+      "name": "Doozo Dumplings",
+      "category": "Food",
+      "building": "One Allen Center",
+      "level": "tunnel",
+      "suite": "T26",
+      "source": "https://www.allencenterhouston.com/explore",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-supercuts-one-allen-center",
+      "name": "Supercuts",
+      "category": "Service",
+      "building": "One Allen Center",
+      "level": "tunnel",
+      "suite": "T08",
+      "source": "https://careers.regiscorp.com/stylist/job/1C833A5735F3A5DCCF889BB7ED9B353A",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-just-falafel-one-allen-center",
+      "name": "Just Falafel",
+      "category": "Food",
+      "building": "One Allen Center",
+      "source": "https://www.allencenterhouston.com/explore",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-tikka-one-allen-center",
+      "name": "Tikka",
+      "category": "Food",
+      "building": "One Allen Center",
+      "source": "https://www.allencenterhouston.com/explore",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-fresh-healthy-cafe-one-allen-center",
+      "name": "Fresh Healthy Cafe",
+      "category": "Food",
+      "building": "One Allen Center",
+      "source": "https://www.allencenterhouston.com/explore",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-101-eatery-asian-kitchen-one-allen-center",
+      "name": "101 Eatery Asian Kitchen",
+      "category": "Food",
+      "building": "One Allen Center",
+      "source": "https://www.allencenterhouston.com/explore",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-ono-poke-one-allen-center",
+      "name": "Ono Poke",
+      "category": "Food",
+      "building": "One Allen Center",
+      "source": "https://www.allencenterhouston.com/explore",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-chase-bank-one-allen-center",
+      "name": "Chase Bank",
+      "category": "Service",
+      "building": "One Allen Center",
+      "source": "https://www.allencenterhouston.com/explore",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-guard-and-grace-one-allen-center",
+      "name": "Guard and Grace",
+      "category": "Food",
+      "building": "One Allen Center",
+      "source": "https://www.guardandgrace.com/houston",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-salata-pennzoil-place",
+      "name": "Salata",
+      "category": "Food",
+      "building": "Pennzoil Place",
+      "level": "tunnel",
+      "source": "https://pennzoilplace.com/amenities.php",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-treebeards-pennzoil-place",
+      "name": "Treebeards",
+      "category": "Food",
+      "building": "Pennzoil Place",
+      "level": "tunnel",
+      "source": "https://pennzoilplace.com/amenities.php",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-chihuahua-texmex-pennzoil-place",
+      "name": "Chihuahua TexMex",
+      "category": "Food",
+      "building": "Pennzoil Place",
+      "level": "tunnel",
+      "source": "https://pennzoilplace.com/amenities.php",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-starbucks-pennzoil-place",
+      "name": "Starbucks",
+      "category": "Coffee",
+      "building": "Pennzoil Place",
+      "level": "tunnel",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:00",
+        "close": "17:00"
+      },
+      "source": "https://pennzoilplace.com/amenities.php",
+      "hoursPosted": "Mon–Fri 6 AM–5 PM",
+      "hoursSource": "https://pennzoilplace.com/amenities.php",
+      "hoursSeen": "2026-12-21",
+      "checked": null
+    },
+    {
+      "id": "ov-greenworks-flowers-pennzoil-place",
+      "name": "Greenworks Flowers",
+      "category": "Shop",
+      "building": "Pennzoil Place",
+      "level": "tunnel",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "08:00",
+        "close": "15:00"
+      },
+      "source": "https://pennzoilplace.com/amenities.php",
+      "hoursPosted": "Mon–Fri 8 AM–3 PM",
+      "hoursSource": "https://pennzoilplace.com/amenities.php",
+      "hoursSeen": "2026-12-21",
+      "checked": null
+    },
+    {
+      "id": "ov-otto-s-bbq-pennzoil-place",
+      "name": "Otto's BBQ",
+      "category": "Food",
+      "building": "Pennzoil Place",
+      "level": "tunnel",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "06:30",
+        "close": "16:00"
+      },
+      "source": "https://pennzoilplace.com/amenities.php",
+      "hoursPosted": "Mon–Fri 6:30 AM–4 PM; Sat–Sun closed",
+      "hoursSource": "https://www.ottosbbq.com/",
+      "hoursSeen": "2026-12-21",
+      "checked": null
+    },
+    {
+      "id": "ov-perbacco-pennzoil-place",
+      "name": "Perbacco",
+      "category": "Food",
+      "building": "Pennzoil Place",
+      "level": "street",
+      "source": "https://pennzoilplace.com/amenities.php",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-711-fit-pennzoil-place",
+      "name": "711 Fit",
+      "category": "Service",
+      "building": "Pennzoil Place",
+      "suite": "200",
+      "source": "https://www.711fit.com/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-layne-s-chicken-fingers-609-main",
+      "name": "Layne's Chicken Fingers",
+      "category": "Food",
+      "building": "609 Main",
+      "level": "street",
+      "suite": "175",
+      "source": "https://realtynewsreport.com/aggie-chicken-chain-debuts-in-downtown/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-mendocino-farms-609-main",
+      "name": "Mendocino Farms",
+      "category": "Food",
+      "building": "609 Main",
+      "level": "street",
+      "source": "https://realtynewsreport.com/aggie-chicken-chain-debuts-in-downtown/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-prelude-coffee-tea-609-main",
+      "name": "Prelude Coffee & Tea",
+      "category": "Coffee",
+      "building": "609 Main",
+      "level": "street",
+      "source": "https://realtynewsreport.com/aggie-chicken-chain-debuts-in-downtown/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-salata-919-milam",
+      "name": "Salata",
+      "category": "Food",
+      "building": "919 Milam",
+      "level": "tunnel",
+      "suite": "T-925",
+      "source": "https://whatnow.com/houston/restaurants/salata-celebrates-reopening-of-its-original-houston-tunnels-location/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-jeju-korean-food-919-milam",
+      "name": "Jeju Korean Food",
+      "category": "Food",
+      "building": "919 Milam",
+      "level": "tunnel",
+      "suite": "T-800A",
+      "source": "https://www.jejukoreanfoodtx.com/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-sam-s-tailoring-alteration-919-milam",
+      "name": "Sam's Tailoring & Alteration",
+      "category": "Service",
+      "building": "919 Milam",
+      "level": "tunnel",
+      "source": "Seen in person 12/22/2026",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-which-wich-kinder-morgan-building",
+      "name": "Which Wich",
+      "category": "Food",
+      "building": "Kinder Morgan Building",
+      "level": "tunnel",
+      "source": "https://kmbuilding.kindermorgan.com/pages/building/default.aspx",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-subway-enterprise-plaza",
+      "name": "Subway",
+      "category": "Food",
+      "building": "Enterprise Plaza",
+      "level": "tunnel",
+      "suite": "86",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "07:00",
+        "close": "16:00"
+      },
+      "source": "https://restaurants.subway.com/united-states/tx/houston",
+      "hoursPosted": "Mon–Fri 7 AM–4 PM; closed weekends",
+      "hoursSource": "https://restaurants.subway.com/united-states/tx/houston",
+      "hoursSeen": "2026-12-21",
+      "checked": null
+    },
+    {
+      "id": "ov-understory-food-hall-bank-of-america-tower",
+      "name": "Understory food hall",
+      "category": "Food",
+      "building": "Bank of America Tower",
+      "level": "tunnel",
+      "source": "https://www.understoryhouston.com/tastemakers",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-bashi-bank-of-america-tower",
+      "name": "Bashi",
+      "category": "Food",
+      "building": "Bank of America Tower",
+      "level": "tunnel",
+      "suite": "T306",
+      "source": "https://www.understoryhouston.com/tastemakers",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-wisp-bank-of-america-tower",
+      "name": "Wisp",
+      "category": "Food",
+      "building": "Bank of America Tower",
+      "source": "https://www.understoryhouston.com/tastemakers",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-starbucks-2-houston-center",
+      "name": "Starbucks",
+      "category": "Coffee",
+      "building": "2 Houston Center",
+      "source": "https://www.houstoncenter.com/campus",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-corner-bakery-cafe-1000-main",
+      "name": "Corner Bakery Cafe",
+      "category": "Food",
+      "building": "1000 Main",
+      "suite": "101",
+      "source": "https://cornerbakerycafe.com/locations/all",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-murphy-s-deli-811-main",
+      "name": "Murphy's Deli",
+      "category": "Food",
+      "building": "811 Main",
+      "suite": "150",
+      "source": "https://www.murphysdeli.com/locations/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-jimmy-john-s-walker-main",
+      "name": "Jimmy John's",
+      "category": "Food",
+      "building": "Walker @ Main",
+      "source": "https://locations.jimmyjohns.com/tx/houston/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-sweetgreen-walker-main",
+      "name": "sweetgreen",
+      "category": "Food",
+      "building": "Walker @ Main",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "10:00",
+        "close": "17:00"
+      },
+      "source": "https://www.sweetgreen.com/locations",
+      "hoursPosted": "Mon–Fri 10 AM–5 PM",
+      "hoursSource": "https://www.sweetgreen.com/locations",
+      "hoursSeen": "2026-12-21",
+      "checked": null
+    },
+    {
+      "id": "ov-folk-thai-kitchen-commerce-towers",
+      "name": "Folk Thai Kitchen",
+      "category": "Food",
+      "building": "Commerce Towers",
+      "suite": "125",
+      "source": "https://www.folkthaikitchen.com/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-domino-s-mckinney-place",
+      "name": "Domino's",
+      "category": "Food",
+      "building": "McKinney Place",
+      "source": "https://pizza.dominos.com/texas/houston/975-mckinney-st",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-the-ups-store-mckinney-place",
+      "name": "The UPS Store",
+      "category": "Service",
+      "building": "McKinney Place",
+      "source": "https://locations.theupsstore.com/tx/houston/945-mckinney",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-fedex-office-801-louisiana",
+      "name": "FedEx Office",
+      "category": "Service",
+      "building": "801 Louisiana",
+      "suite": "101",
+      "source": "https://local.fedex.com/en-us/tx/houston/office-1266",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-alphagraphics-801-travis",
+      "name": "AlphaGraphics",
+      "category": "Service",
+      "building": "801 Travis",
+      "suite": "130",
+      "source": "https://www.alphagraphics.com/us-texas-houston-us790/about-us",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-starbucks-one-shell-plaza",
+      "name": "Starbucks",
+      "category": "Coffee",
+      "building": "One Shell Plaza",
+      "source": "https://docs.overturemaps.org/guides/places",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-gulf-prairie-hyatt-regency-houston",
+      "name": "Gulf & Prairie",
+      "category": "Food",
+      "building": "Hyatt Regency Houston",
+      "source": "https://downtownhouston.org/go/gulf-and-prairie",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-the-foundry-jw-marriott-houston-downtown",
+      "name": "The Foundry",
+      "category": "Food",
+      "building": "JW Marriott Houston Downtown",
+      "source": "https://www.marriott.com/en-us/hotels/houdj-jw-marriott-houston-downtown/dining",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-spa-by-jw-jw-marriott-houston-downtown",
+      "name": "Spa by JW",
+      "category": "Service",
+      "building": "JW Marriott Houston Downtown",
+      "source": "https://www.marriott.com/en-us/hotels/houdj-jw-marriott-houston-downtown/experiences",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-cellar-7-jpmorgan-chase-center",
+      "name": "Cellar 7",
+      "category": "Food",
+      "building": "JPMorgan Chase Center",
+      "suite": "A",
+      "source": "https://lgbtq.visithoustontexas.com/listings/cellar7/30245/",
+      "checked": null,
+      "hours": null
     }
   ]
 }

@@ -25,11 +25,11 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 
 - Design pass, "follow the signs" (references: Awwwards' map and transit entries). The map now draws each tunnel in its sign color and names it (it had its own palette, so the Loop was blue on the map and red on the signs). New trip box and full-screen search, a route that shows as soon as both ends are known, a route overview that leads with the steps, a walking view built around a large sign instead of an empty photo box, drawn icons instead of emoji, a bundled sign typeface, white buttons, and short transitions. Tunnels with no recorded sign color are gray until a walk records them (item 6's walks can note them).
 
-## On the `directory-and-routes` branch (12/21, not live yet)
+## Shipped 12/22
 
 - Six street addresses with no directions now have them: 930 Main, 919 Milam, 811 Louisiana, 801 Louisiana, 801 Travis and 1111 Louisiana (`outlines` in `data/signs.json`).
 - Every building pair was walked in a test (`tests/routes.test.mjs`). Fixed: "Keep straight" steps that changed nothing, last steps that named the neighbor instead of the destination, signs for McKinney Place Garage while walking away from it, and empty-looking routes between buildings that share a tunnel point.
-- A reviewed list of missing businesses (`tools/directory-picks.json`), added with `python tools/add_directory.py`. Not applied.
+- A reviewed list of missing businesses (`tools/directory-picks.json`), added with `python tools/add_directory.py`: 62 new places, two closed ones removed and Comerica renamed Fifth Third. The 45 maybes are still in the file.
 - "Which sign do you see?" (walk 12/22: lost under 919 Milam because "turn right" means nothing until you know which way you face). Tap the tunnel names on the sign in front of you and the building or a shop you can see; it says which arrow to follow, which building means you went the wrong way, and restarts the steps from there. On the first, route and walking screens.
 - Still to look at on a walk: long ways round between close neighbors, which may be tunnels missing from OpenStreetMap: Alley Theatre to Calpine Center, 801 Travis to the Chase Building Annex, 1001 McKinney to 811 Main, City Hall to One Allen Center.
 
