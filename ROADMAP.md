@@ -30,6 +30,7 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 - Six street addresses with no directions now have them: 930 Main, 919 Milam, 811 Louisiana, 801 Louisiana, 801 Travis and 1111 Louisiana (`outlines` in `data/signs.json`).
 - Every building pair was walked in a test (`tests/routes.test.mjs`). Fixed: "Keep straight" steps that changed nothing, last steps that named the neighbor instead of the destination, signs for McKinney Place Garage while walking away from it, and empty-looking routes between buildings that share a tunnel point.
 - A reviewed list of missing businesses (`tools/directory-picks.json`), added with `python tools/add_directory.py`. Not applied.
+- "Which sign do you see?" (walk 12/22: lost under 919 Milam because "turn right" means nothing until you know which way you face). Tap the tunnel names on the sign in front of you and the building or a shop you can see; it says which arrow to follow, which building means you went the wrong way, and restarts the steps from there. On the first, route and walking screens.
 - Still to look at on a walk: long ways round between close neighbors, which may be tunnels missing from OpenStreetMap: Alley Theatre to Calpine Center, 801 Travis to the Chase Building Annex, 1001 McKinney to 811 Main, City Hall to One Allen Center.
 
 ## Borrowed from other wayfinding apps (scan 12/16)

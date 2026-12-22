@@ -851,12 +851,16 @@
     const from = mode === "from";
     if (!state.searching) history.pushState({ search: true }, ""); // so the phone's Back button closes search, not the app
     state.searching = mode;
-    $("fromPane").hidden = $("nearMe").hidden = $("fromList").hidden = !from;
-    $("toPane").hidden = from;
+    $("fromPane").hidden = $("nearMe").hidden = $("signRow").hidden = $("fromList").hidden = !from;
+    $("toPane").hidden = mode !== "to";
+    $("signTitle").hidden = $("signPick").hidden = mode !== "sign";
     $("suggest").hidden = true;
     $("search").hidden = false;
     behindSearch(true);
-    if (from) {
+    if (mode === "sign") {
+      renderSignPick();
+      $("signTitle").focus();
+    } else if (from) {
       $("fromQ").value = "";
       renderFromList();
       // On a phone the whole list and Locate me stay in view (typing is optional), so no keyboard yet.
@@ -873,20 +877,173 @@
     const mode = state.searching;
     state.wantCat = null;
     if (!mode) return;
+    if (mode !== "to") signs.spot = null; // given up before saying where to: the next trip starts as usual
     state.searching = null;
     $("search").hidden = true;
     behindSearch(false);
     if (!byBack && history.state?.search) { backing = true; history.back(); } // drop the entry openSearch added
-    if (!$("planner").hidden) $(mode === "from" ? "fromBtn" : "toBtn").focus();
+    if (mode === "sign") [...document.querySelectorAll("#sheet [data-lost]")].find((b) => b.offsetParent)?.focus();
+    else if (!$("planner").hidden) $(mode === "from" ? "fromBtn" : "toBtn").focus();
   }
   // Both ends known: show the way at once (there's no "Get directions" button to find). One missing: ask for it.
   function afterPick() {
     const cat = state.wantCat; // a category chip was tapped before there was a start building
     $("toast").hidden = true; // "pick your building first" has been answered
     if (state.to && !state.from) { openSearch("from"); toast(tr("pickFirst")); return; } // the open screen switches over
+    if (state.to && signs.spot) { openSearch("sign"); return; } // told us their sign first, and now where to
     closeSearch();
     if (state.from && state.to) plan();
     else if (state.from && cat) nearbyList(cat);
+  }
+  // ---------------------------------------------------------------- "Which sign do you see?"
+  // Walk 12/22: standing under 919 Milam, a person who knew the right steps still went the wrong way, because
+  // "turn right" means nothing until you know which way you're facing. The signs do know: tap the tunnel names
+  // on the sign in front of you, and this works out where that sign hangs and whose arrow to follow.
+  const signs = { seen: new Set(), q: "", spot: null, dist: null };
+  const signNames = (way) => { const s = signOf(way); return [...new Set([...Object.values(s?.at || {}), s?.sign || way])]; };
+  const signChip = (way) => { const c = signColor(signOf(way)); return `<span class="sg${c ? ` c-${c}` : ""}"><i></i>${esc(signNames(way)[0])}</span>`; };
+  // How far every tunnel point is from each named tunnel, along the tunnels.
+  function signDistances() {
+    if (signs.dist) return signs.dist;
+    signs.dist = new Map();
+    for (const way of new Set([...state.edgeIndex.values()].map((e) => e.way.name).filter(Boolean))) {
+      const d = new Map(), queue = [];
+      for (const [k, e] of state.edgeIndex) if (e.way.name === way) d.set(k.split("|")[0], 0);
+      for (const n of d.keys()) queue.push(n);
+      while (queue.length) {
+        queue.sort((a, b) => d.get(a) - d.get(b));
+        const u = queue.shift();
+        for (const { to } of state.adj.get(u) || []) {
+          const nd = d.get(u) + state.edgeIndex.get(`${u}|${to}`).len;
+          if (nd < (d.get(to) ?? Infinity)) { d.set(to, nd); if (!queue.includes(to)) queue.push(to); }
+        }
+      }
+      signs.dist.set(way, d);
+    }
+    return signs.dist;
+  }
+  // The buildings where a sign with these tunnels most likely hangs, best first: { b, node, far }. One name tapped
+  // by mistake only costs a building some places in the list (at most 1000 m), so there is always something to pick.
+  function signSpots() {
+    const dist = signDistances(), seen = [...signs.seen];
+    return state.tunnelBuildings.map((b) => {
+      let node = null, far = Infinity;
+      for (const n of b.nodes.map(String)) {
+        const f = seen.reduce((s, w) => s + Math.min(dist.get(w)?.get(n) ?? 1000, 1000), 0);
+        if (f < far) { far = f; node = n; }
+      }
+      return { b, node, far };
+    }).filter((x) => x.node).sort((x, y) => x.far - y.far || x.b.name.localeCompare(y.b.name));
+  }
+  function renderSignPick() {
+    if (signs.spot && state.to) { renderSignAnswer(); return; }
+    const ways = [...signDistances().keys()].sort((a, b) => !!signColor(signOf(b)) - !!signColor(signOf(a)) || a.localeCompare(b));
+    $("signPick").innerHTML = `<p class="muted pick-hint">${esc(tr("signTapAll"))}</p>
+      <div class="sign-grid" role="group" aria-label="${esc(tr("whichSign"))}">${ways.map((w) => { const [name, also] = signNames(w), c = signColor(signOf(w));
+        return `<button class="sign-opt${c ? ` c-${c}` : ""}" data-way="${esc(w)}" aria-pressed="${signs.seen.has(w)}"><i></i><span>${esc(name)}${also ? `<small>${esc(tr("signAlso", also))}</small>` : ""}</span></button>`; }).join("")}</div>
+      <div id="signWhere" hidden><h3 class="eyebrow" id="signWhereHead">${esc(tr("signWhere"))}</h3><p class="muted pick-hint">${esc(tr("signWhereHint"))}</p>
+      <input id="signQ" type="search" autocomplete="off" placeholder="${esc(tr("signPh"))}" aria-label="${esc(tr("signPh"))}" aria-controls="signList" value="${esc(signs.q)}">
+      <ul id="signList" class="suggest" role="listbox" aria-labelledby="signWhereHead"></ul></div>`;
+    renderSignList();
+  }
+  function renderSignList() {
+    $("signWhere").hidden = !signs.seen.size;
+    const words = norm(signs.q).split(" ").filter(Boolean), all = signSpots();
+    const shops = (b) => placesIn(b.name).map((p) => p.name);
+    const hit = ({ b }) => matchScore(words, "", `${b.name} ${b.address || ""}`, b.name) != null || shops(b).some((s) => matchScore(words, "", s, s) != null);
+    const list = words.length ? all.filter(hit) : all.slice(0, 5);
+    // Name the shop that was typed, so it's clear why the building is there.
+    const some = (b) => { const s = shops(b), found = words.length ? s.filter((x) => matchScore(words, "", x, x) != null) : []; return [...new Set([...found, ...s])].slice(0, 3).join(", "); };
+    $("signList").innerHTML = list.map(({ b, node }) => `<li role="option" aria-selected="false" data-node="${node}" data-name="${esc(b.name)}">${esc(b.name)}<small>${esc(some(b) || b.address || "")}</small></li>`).join("")
+      || `<li class="suggest-note" role="presentation">${esc(tr("noBuilding"))}</li>`;
+  }
+  // Which of the signs to follow from a point toward the destination. An arrow is only trusted when it must
+  // point our way: the shortest way to that tunnel starts out like our route does.
+  function signAdvice(node, toB, home = underOf(node)) {
+    const res = shortestPath([node], toB.nodes.map(String));
+    if (!res) return null;
+    const { path } = res, wayAt = (k) => state.edgeIndex.get(`${path[k - 1]}|${path[k]}`).way.name;
+    const order = [];
+    let metres = 0;
+    for (let k = 1; k < path.length; k++) { const w = wayAt(k); metres += state.edgeIndex.get(`${path[k - 1]}|${path[k]}`).len; if (w && !order.includes(w)) order.push(w); }
+    const dist = signDistances(), seen = order.filter((w) => signs.seen.has(w));
+    const agrees = (w) => {
+      if (!dist.get(w).get(node)) return wayAt(1) === w;
+      const ends = [...dist.get(w)].filter(([, d]) => d === 0).map(([n]) => n);
+      return shortestPath([node], ends)?.path[1] === path[1];
+    };
+    const good = seen.filter(agrees);
+    const oneWay = (w) => (state.adj.get(node) || []).filter(({ to }) => state.edgeIndex.get(`${node}|${to}`).way.name === w).length < 2;
+    // A tunnel you're standing in runs both ways, so an arrow for one further on says more.
+    const follow = good.filter(oneWay).at(-1) || good[0] || null;
+    const names = new Set(path.map(underOf).filter(Boolean));
+    const next = path.map(underOf).find((n) => n && n !== home) || toB.name;
+    // The first buildings the other ways lead to: reaching one means turn around.
+    const wrong = [];
+    for (const { to } of state.adj.get(node) || []) {
+      if (to === path[1]) continue;
+      const been = new Set([node]), queue = [[to, state.edgeIndex.get(`${node}|${to}`).len]];
+      while (queue.length) {
+        queue.sort((a, b) => a[1] - b[1]);
+        const [u, d] = queue.shift();
+        if (been.has(u) || d > 250) continue;
+        been.add(u);
+        const n = underOf(u);
+        if (n && n !== home) { if (!names.has(n) && n !== toB.name && !wrong.includes(n)) wrong.push(n); break; }
+        for (const l of state.adj.get(u)) queue.push([l.to, d + state.edgeIndex.get(`${u}|${l.to}`).len]);
+      }
+    }
+    return { follow, both: follow && !oneWay(follow), first: order[0] || "", then: order[order.indexOf(follow || order[0]) + 1] || "", next, wrong: wrong.slice(0, 2), not: [...signs.seen].filter((w) => !order.includes(w)), total: metres };
+  }
+  function renderSignAnswer() {
+    const { node, name } = signs.spot, toB = state.tunnelBuildings.find((b) => b.name === state.to.name);
+    const a = toB && signAdvice(node, toB, name);
+    if (!a || toB.name === name) { signs.spot = null; setFrom(name); closeSearch(); plan(); return; } // already there, or no tunnel goes there: the route screen says so
+    const way = a.follow || a.first, color = signColor(signOf(way)), label = way ? signNames(way)[0] : tr("signTunnel");
+    signs.spot.way = way;
+    const eyebrow = !a.follow ? tr("signLookFor") : a.both ? tr("signBoth") : tr("signThisWay");
+    $("signPick").innerHTML = `<p class="pick-at">${esc(tr("signYoureAt"))} <b>${esc(name)}</b></p>
+      <div class="sign look${color ? ` c-${color}` : ""}"><div class="arrow" aria-hidden="true">${ICON.signpost}</div><div class="txt"><small>${esc(eyebrow)}</small><b>${esc(label)}</b></div></div>
+      <p class="big pick-do">${esc(!a.follow || a.both ? tr("signGoToward", a.next, state.to.label) : a.then ? tr("signGoUntil", label, signNames(a.then)[0]) : tr("signGo", label, state.to.label))}</p>
+      <ul class="pick-checks"><li class="yes">${esc(tr("signNext", a.next))}</li>${a.wrong.length ? `<li class="no">${esc(tr("signWrong", a.wrong))}</li>` : ""}</ul>
+      ${a.not.length ? `<div class="pick-not"><span>${esc(tr("signNot"))}</span>${a.not.map(signChip).join("")}</div>` : ""}
+      <p class="muted pick-hint">${esc(tr("signTotal", minutes(a.total), fmtFeet(a.total)))}</p>
+      <button class="btn primary" data-sign="go">${esc(tr("signSteps"))}</button>
+      <button class="btn ghost" data-sign="again">${esc(tr("signAgain"))}</button>`;
+    $("signPick").closest(".search-body").scrollTop = 0;
+  }
+  function signSteps() {
+    const { node, name, way } = signs.spot, toB = state.tunnelBuildings.find((b) => b.name === state.to.name), walking = !$("walk").hidden;
+    setFrom(name);
+    signs.spot = null;
+    closeSearch();
+    $("reroute").hidden = $("altFrom").hidden = $("routeNote").hidden = true;
+    state.routeOpts = null;
+    live.off = 0;
+    rememberDest(state.to);
+    if (!routeFromNode(node, toB, { name, text: tr("signStart", name), meta: way ? tr("signStartMeta", signNames(way)[0]) : tr("goOnMeta") })) { plan(); return; }
+    if (walking) { $("result").hidden = true; $("walk").hidden = false; renderWalk(); } else fitRoute();
+  }
+  function wireSigns() {
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-lost]")) return;
+      signs.seen.clear(); signs.q = ""; signs.spot = null; // a new sign each time: you've moved
+      openSearch("sign");
+    });
+    $("signPick").addEventListener("click", (e) => {
+      const opt = e.target.closest("[data-way]"), li = e.target.closest("li[data-node]"), act = e.target.closest("[data-sign]")?.dataset.sign;
+      if (opt) {
+        const w = opt.dataset.way, on = !signs.seen.has(w);
+        on ? signs.seen.add(w) : signs.seen.delete(w);
+        opt.setAttribute("aria-pressed", on);
+        renderSignList();
+      } else if (li) {
+        signs.spot = { node: li.dataset.node, name: li.dataset.name };
+        if (state.to) { renderSignAnswer(); $("signTitle").focus(); } else { setFrom(li.dataset.name); openSearch("to"); }
+      } else if (act === "go") signSteps();
+      else if (act === "again") { signs.seen.clear(); signs.q = ""; signs.spot = null; renderSignPick(); $("signTitle").focus(); }
+    });
+    $("signPick").addEventListener("input", (e) => { if (e.target.id === "signQ") { signs.q = e.target.value; renderSignList(); } });
   }
   function renderFromList() {
     const words = norm($("fromQ").value).split(" ").filter(Boolean);
@@ -1426,6 +1583,7 @@
     const steps = directions(res.path, { name: whereIs(node)?.name || "", here: true, ...from }, toB, state.to);
     setRoute(res.path, steps, toB, steps.reduce((s, x) => s + (x.len || 0), 0)); // no name at the start: it's a point in a tunnel
     state.route.fromNode = node;
+    state.route.fromText = from.text ? { text: from.text, meta: from.meta } : null; // so a reload says the same
     showResult(steps, state.route.total);
     return true;
   }
@@ -1658,7 +1816,7 @@
   function saveTrip() {
     if (!state.route || !state.from || !state.to) return;
     localStorage.setItem("trip", JSON.stringify({ from: state.from.name, to: state.to, step: state.step,
-      node: String(state.route.steps[state.step]?.node ?? ""), walk: !$("walk").hidden, fromNode: state.route.fromNode || null, at: Date.now() }));
+      node: String(state.route.steps[state.step]?.node ?? ""), walk: !$("walk").hidden, fromNode: state.route.fromNode || null, fromText: state.route.fromText || null, at: Date.now() }));
   }
   function clearTrip() { localStorage.removeItem("trip"); }
   function restoreTrip() {
@@ -1670,7 +1828,7 @@
     setFrom(fromB.name);
     setTo(t.to);
     if (t.fromNode && state.adj.has(String(t.fromNode))) {
-      if (routeFromNode(String(t.fromNode), toB)) fitRoute();
+      if (routeFromNode(String(t.fromNode), toB, t.fromText || {})) fitRoute();
     } else plan();
     // The route isn't the one you were walking anymore (a passage closed or reopened, or the map changed):
     // go on from the point you'd reached, not from the same step number of another route.
@@ -1843,7 +2001,7 @@
       if (!state.searching) return;
       if (e.key === "Escape") { closeSearch(); return; }
       if (!e.target.closest?.("#search input")) return;
-      const rows = [...$(state.searching === "from" ? "fromList" : "suggest").querySelectorAll('li[data-name], li[data-i]:not([aria-disabled="true"])')];
+      const rows = [...$({ from: "fromList", to: "suggest", sign: "signList" }[state.searching]).querySelectorAll('li[data-name], li[data-i]:not([aria-disabled="true"])')];
       const lit = rows.findIndex((li) => li.classList.contains("lit"));
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { // the arrow keys walk the results; the lit one is what Enter takes
         e.preventDefault();
@@ -1858,6 +2016,7 @@
         (rows[lit] || rows[0])?.click(); // with nothing lit, Enter takes the first result
       }
     });
+    wireSigns();
     $("fromQ").addEventListener("input", renderFromList);
     $("fromList").addEventListener("click", (e) => {
       const name = e.target.closest("li[data-name]")?.dataset.name;
@@ -2130,6 +2289,6 @@
   }
 
   // expose a tiny hook for automated checks
-  window.__tunnel = { state, plan, setFrom, setTo, live, loadLive, applyLive, get map() { return map; } };
+  window.__tunnel = { state, plan, setFrom, setTo, live, loadLive, applyLive, get map() { return map; }, signs: { seen: signs.seen, distances: signDistances, advice: signAdvice } };
   main();
 })();
