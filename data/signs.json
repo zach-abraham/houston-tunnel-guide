@@ -4,7 +4,8 @@
   "segments": {
     "Lamar Tunnel": { "sign": "Lamar Tunnel", "color": "blue" },
     "Tunnel Loop": { "sign": "Downtown Tunnel Loop", "color": "red" },
-    "East McKinney Tunnel": { "sign": "McKinney Place Garage", "color": "green", "leadsTo": "McKinney Place", "away": "East McKinney Tunnel", "note": "At 1000 Main the green arrow is labeled McKinney Place Garage; the overhead sign at McKinney Place says East McKinney Tunnel." },
+    "East McKinney Tunnel": { "sign": "McKinney Place Garage", "color": "green", "leadsTo": "McKinney Place", "at": { "1409290694": "E. McKinney Tunnel" }, "away": "East McKinney Tunnel", "note": "At 1000 Main the green arrow is labeled McKinney Place Garage; the overhead sign at McKinney Place says East McKinney Tunnel." },
+    "North Travis Tunnel": { "sign": "N. Travis Tunnel", "color": "orange", "note": "Read off the sign under 919 Milam, 12/22." },
     "South Louisiana Tunnel": { "sign": "S. Louisiana Tunnel", "color": "yellow" },
     "West Dallas Tunnel": { "sign": "W. Dallas Tunnel", "color": "teal" }
   },

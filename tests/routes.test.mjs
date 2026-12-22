@@ -59,6 +59,11 @@ export default async function (t) {
   t.log(there.steps); t.log(back.steps);
   t.ok(there.steps.includes(sign) && there.chips.includes(sign) && !there.steps.includes(away), `toward ${leadsTo}: ${sign}`);
   t.ok(back.steps.includes(away) && back.chips.includes(away) && !(back.steps + back.chips + back.strip).includes(sign), `away from ${leadsTo}: ${away}, in the steps, the chips and the strip`);
+  const read = await go("919 Milam", "1000 Main");
+  t.log(read.steps);
+  t.ok(read.steps.includes("green arrow signs for E. McKinney Tunnel"), "under 919 Milam: the wording on the sign there");
+  t.ok((await go("919 Milam", "Bank of America Tower")).steps.includes("orange arrow signs for N. Travis Tunnel"), "N. Travis Tunnel is orange");
+  await go(leadsTo, "1001 McKinney");
   await t.eval(`document.getElementById("startWalk").click(); document.getElementById("nextStep").click()`);
   t.ok((await t.text("#walkCard")).includes(away), "and on the big walking sign");
   await t.click("#exitWalk");

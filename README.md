@@ -107,7 +107,7 @@ Everything stays marked "not confirmed" until someone sees it in person.
 - **Segments:** each tunnel's sign text and arrow color, keyed by its OpenStreetMap name. The color is also how the map draws that tunnel, so recording a color on a walk turns a gray tunnel into its real color. The steps then read like "Turn left and follow the red arrow signs for Downtown Tunnel Loop."
 - **Building names:** renames OSM names to what the signs say (for example, McKinney Garage becomes McKinney Place).
 - **Outlines:** street addresses for buildings OpenStreetMap draws without a name (for example, 919 Milam), so businesses there get directions. The map builder reads these.
-- **Signs that name a place** (`leadsTo`, `away`): the green arrows read "McKinney Place Garage" on the way there. Walking away from it, the steps use the tunnel's own name.
+- **Signs that name a place** (`leadsTo`, `away`): the green arrows read "McKinney Place Garage" on the way there. Walking away from it, the steps use the tunnel's own name. `at` gives the exact wording seen at one junction (by tunnel point).
 - **Landmarks:** buildings you pass but don't walk under, for example CenterPoint Energy Tower.
 
 To add a single photo someone sent you, run `python tools/add_photo.py photo.jpg NODE:FACING --crop 0,0,1,0.6`. In survey mode, each step card shows its photo key.

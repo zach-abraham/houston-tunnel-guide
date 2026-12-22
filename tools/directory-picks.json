@@ -446,6 +446,24 @@
    "source": "https://whatnow.com/houston/restaurants/salata-celebrates-reopening-of-its-original-houston-tunnels-location/"
   },
   {
+   "name": "Jeju Korean Food",
+   "category": "Food",
+   "building": "919 Milam",
+   "level": "tunnel",
+   "suite": "T-800A",
+   "why": "seen in person, name and suite from a listing",
+   "source": "https://www.jejukoreanfoodtx.com/"
+  },
+  {
+   "name": "Sam's Tailoring & Alteration",
+   "category": "Service",
+   "building": "919 Milam",
+   "level": "tunnel",
+   "suite": null,
+   "why": "seen in person",
+   "source": "Seen in person 12/22/2026"
+  },
+  {
    "name": "Which Wich",
    "category": "Food",
    "building": "Kinder Morgan Building",
@@ -824,15 +842,6 @@
    "level": null,
    "suite": null,
    "why": "listing with an odd category",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Jeju Korean Food",
-   "category": "Food",
-   "building": "919 Milam",
-   "level": "tunnel",
-   "suite": null,
-   "why": "weak listing",
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {

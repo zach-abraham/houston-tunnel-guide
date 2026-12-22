@@ -391,6 +391,7 @@
   function signOnLeg(name, leg) {
     const s = signOf(name);
     if (!s) return name || "";
+    if (s.at?.[leg.start]) return s.at[leg.start]; // what the sign at this very junction says (seen on a walk)
     const away = s.leadsTo && s.away && state.tunnelShapes.has(s.leadsTo) && metersToBuilding(P(leg.end), s.leadsTo) > metersToBuilding(P(leg.start), s.leadsTo);
     return away ? s.away : s.sign;
   }
