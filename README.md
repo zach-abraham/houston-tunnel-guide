@@ -91,11 +91,12 @@ GitHub does this every Monday (`.github/workflows/map-refresh.yml`) and offers a
 
 ## Business directory
 
-`data/places.json` holds every tunnel business. Entries come from three places:
+`data/places.json` holds every tunnel business. Entries come from four places:
 
-- Downtown Houston+'s public tunnel listing: `python tools/import_directory.py` downloads it, matches each street address to a tunnel building using OSM address tags plus a short table of known addresses, and adds anything new. Addresses it can't match keep their street address and show as "not on the map yet".
+- Downtown Houston+'s public tunnel listing: `python tools/import_directory.py` downloads it, matches each street address to a tunnel building using OSM address tags plus a short table of known addresses and the linked outlines in `data/signs.json`, and adds anything new. Addresses it can't match keep their street address and show as "not on the map yet".
 - Directory signs photographed on walks.
 - Survey mode.
+- [Overture Maps](https://docs.overturemaps.org/guides/places), an open list of places. `python tools/import_overture.py` finds businesses in the tunnel buildings that the app doesn't have and writes them to `data/raw/` for review; it never changes the app. The reviewed list is `tools/directory-picks.json`, and `python tools/add_directory.py` adds it. An entry can carry a `level` ("tunnel" or "street") and a `suite`, only when a source says so; the last step of a route shows them.
 
 Everything stays marked "not confirmed" until someone sees it in person.
 
@@ -105,6 +106,8 @@ Everything stays marked "not confirmed" until someone sees it in person.
 
 - **Segments:** each tunnel's sign text and arrow color, keyed by its OpenStreetMap name. The color is also how the map draws that tunnel, so recording a color on a walk turns a gray tunnel into its real color. The steps then read like "Turn left and follow the red arrow signs for Downtown Tunnel Loop."
 - **Building names:** renames OSM names to what the signs say (for example, McKinney Garage becomes McKinney Place).
+- **Outlines:** street addresses for buildings OpenStreetMap draws without a name (for example, 919 Milam), so businesses there get directions. The map builder reads these.
+- **Signs that name a place** (`leadsTo`, `away`): the green arrows read "McKinney Place Garage" on the way there. Walking away from it, the steps use the tunnel's own name.
 - **Landmarks:** buildings you pass but don't walk under, for example CenterPoint Energy Tower.
 
 To add a single photo someone sent you, run `python tools/add_photo.py photo.jpg NODE:FACING --crop 0,0,1,0.6`. In survey mode, each step card shows its photo key.

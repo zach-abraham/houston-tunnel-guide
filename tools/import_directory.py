@@ -29,13 +29,12 @@ CACHE = ROOT / "data" / "raw" / "downtown-directory.html"
 SOURCE = "Downtown Houston+ tunnel directory"
 
 # Well-known downtown addresses that OpenStreetMap has no address tag for. Only add an address
-# here when you're sure which building it is.
+# here when you're sure which building it is. Buildings the map draws without a name are in "outlines" in signs.json.
 KNOWN_ADDRESSES = {
     "711 louisiana": "Pennzoil Place",
     "1100 louisiana": "Enterprise Plaza",
     "808 travis": "Niels Esperson Building",
     "815 walker": "Mellie Esperson Building",
-    "1001 mckinney": "McKinney Place",  # the overhead sign on walk 1 reads "McKinney Place / East McKinney Tunnel"
 }
 
 CATEGORIES = [
@@ -106,16 +105,23 @@ def main() -> None:
         for n in re.split(r"[;,-]", hn):  # "1000;1010" or ranges
             by_addr.setdefault((n.strip(), norm_street(street)), set()).add(label)
 
+    known_addresses = dict(KNOWN_ADDRESSES)
+    named = {s["id"]: s.get("name") for s in houston["buildings"]}
+    for bid, link in signs.get("outlines", {}).items():
+        for a in link["addresses"]:
+            number, street = a.split(" ", 1)
+            known_addresses[f"{number} {norm_street(street)}"] = rename.get(named.get(bid), named.get(bid))
+
     places_file = ROOT / "data" / "places.json"
     places = json.loads(places_file.read_text(encoding="utf-8"))
-    have = {(p["name"].lower(), p["building"]) for p in places["places"]}
+    have = {(n.lower(), p["building"]) for p in places["places"] for n in (p["name"], p.get("formerly")) if n}
     added, unmatched, matched = 0, [], {}
     for e in entries:
         m = re.match(r"(\d+)\s+(.*)", e["address"])
         key = (m.group(1), norm_street(m.group(2))) if m else None
         labels = by_addr.get(key, set()) if key else set()
         on_map = sorted(l for l in labels if l in tunnel_names)
-        known = KNOWN_ADDRESSES.get(f"{key[0]} {key[1]}") if key else None
+        known = known_addresses.get(f"{key[0]} {key[1]}") if key else None
         if not on_map and known in tunnel_names:
             on_map = [known]
         building = on_map[0] if on_map else e["address"]

@@ -9,7 +9,8 @@ What it does
 - joins dead ends that stop within SNAP_METERS of another piece of tunnel; those joins are
   marked "unverified" so the field walk can confirm or remove them
 - finds which buildings sit over each tunnel point, so the app can say "under Wells Fargo Plaza"
-  and offer a "start from my building" list
+  and offer a "start from my building" list; "outlines" in data/signs.json names the ones OpenStreetMap
+  leaves blank
 
 Data (c) OpenStreetMap contributors, ODbL 1.0.
 """
@@ -22,6 +23,7 @@ from collections import defaultdict
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "houston.json"
+SIGNS = ROOT / "data" / "signs.json"
 
 PED = {"footway", "corridor", "pedestrian", "path", "steps", "elevator"}
 SNAP_METERS = 25
@@ -181,6 +183,7 @@ def main():
 
     # ---- buildings ---------------------------------------------------------------------
     braw = json.loads((RAW / "buildings.json").read_text(encoding="utf-8"))["elements"]
+    outlines = json.loads(SIGNS.read_text(encoding="utf-8")).get("outlines", {})
     shapes, tunnel_buildings = [], []
     node_building = {}
     for e in braw:
@@ -196,8 +199,9 @@ def main():
         if len(poly) < 4:
             continue
         tags = e.get("tags", {})
-        label = building_label(tags)
         bid = f"{e['type'][0]}{e['id']}"
+        linked = outlines.get(bid, {})
+        label = building_label(tags) or linked.get("name")
         entries = []
         for n in adj:
             p = coords[n]
@@ -205,6 +209,7 @@ def main():
                 entries.append(n)
                 if point_in_polygon(p, poly) and label:
                     node_building.setdefault(n, bid)
+        entries += [n for n in linked.get("nodes", []) if n in adj and n not in entries]
         shape = {"id": bid, "poly": [[r5(a), r5(b)] for a, b in poly]}
         if label:
             shape["name"] = label
@@ -218,7 +223,7 @@ def main():
                 tunnel_buildings.append({
                     "id": bid,
                     "name": label,
-                    "address": " ".join(x for x in (tags.get("addr:housenumber"), tags.get("addr:street")) if x),
+                    "address": " ".join(x for x in (tags.get("addr:housenumber"), tags.get("addr:street")) if x) or linked.get("addresses", [""])[0],
                     "entry": entries[0],
                     "nodes": entries,
                 })

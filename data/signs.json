@@ -4,12 +4,23 @@
   "segments": {
     "Lamar Tunnel": { "sign": "Lamar Tunnel", "color": "blue" },
     "Tunnel Loop": { "sign": "Downtown Tunnel Loop", "color": "red" },
-    "East McKinney Tunnel": { "sign": "McKinney Place Garage", "color": "green", "note": "At 1000 Main the green arrow is labeled McKinney Place Garage; the overhead sign at McKinney Place says East McKinney Tunnel." },
+    "East McKinney Tunnel": { "sign": "McKinney Place Garage", "color": "green", "leadsTo": "McKinney Place", "away": "East McKinney Tunnel", "note": "At 1000 Main the green arrow is labeled McKinney Place Garage; the overhead sign at McKinney Place says East McKinney Tunnel." },
     "South Louisiana Tunnel": { "sign": "S. Louisiana Tunnel", "color": "yellow" },
     "West Dallas Tunnel": { "sign": "W. Dallas Tunnel", "color": "teal" }
   },
   "buildingNames": {
-    "McKinney Garage": "McKinney Place"
+    "McKinney Garage": "McKinney Place",
+    "CenterPoint Energy Plaza": "CenterPoint Energy Tower (1111 Louisiana)"
+  },
+  "outlinesNote": "Buildings OpenStreetMap draws without a name or address, linked by hand to their street address. Keys are OSM outline ids. The first address is the one shown. 'nodes' are extra tunnel points for a building whose own passage isn't mapped. tools/build_data.py reads this on every map refresh. Evidence is the number of Overture Maps places (December 2026) with that address pinned inside the outline.",
+  "outlines": {
+    "w54358597": { "addresses": ["930 Main Street", "945 McKinney Street", "955 McKinney Street", "975 McKinney Street"], "evidence": "137 places; the sign on the 12/16 walk reads McKinney Place" },
+    "w1207370160": { "name": "1001 McKinney", "addresses": ["1001 McKinney Street"], "evidence": "24 places here and 56 in the tower's other outline beside it (w1207370159); none in McKinney Place" },
+    "w510323328": { "name": "919 Milam", "addresses": ["919 Milam Street"], "evidence": "36 places" },
+    "w510322931": { "name": "811 Louisiana", "addresses": ["811 Louisiana Street", "777 Walker Street"], "evidence": "24 places" },
+    "w510322930": { "name": "801 Louisiana", "addresses": ["801 Louisiana Street"], "evidence": "27 places" },
+    "w510322329": { "name": "801 Travis", "addresses": ["801 Travis Street"], "evidence": "114 places" },
+    "w260514261": { "addresses": ["1111 Louisiana Street"], "nodes": [1409290690, 1409290737], "evidence": "The 1111 LOUISIANA wall sign was seen from the tunnel at these two points on the 12/16 walk" }
   },
   "landmarks": [
     { "id": "w260514261", "name": "CenterPoint Energy Tower (1111 Louisiana)", "nodes": [1409290690, 1409290737], "note": "Tunnel signs call it CenterPoint Energy Tower; OSM says CenterPoint Energy Plaza. Seen on the 12/16 walk at the turn onto the S. Louisiana Tunnel." }

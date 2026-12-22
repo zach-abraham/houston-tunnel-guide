@@ -36,11 +36,12 @@
       tunnelsCloseIn: (n) => `Tunnels close in ${n} min`, tunnelsOpen: (t) => `Tunnels open · close ${t}`, tunnelsClosed: (t) => `Tunnels closed · open ${t}`,
       hoursUnknown: "hours unknown", closedOpens: (t) => `closed · opens ${t}`, closesIn: (n) => `closes in ${n} min`, openCloses: (t) => `open · closes ${t}`,
       checked: (d) => `✓ checked ${d}`, notConfirmed: "not confirmed", checkedInPerson: (d) => `Checked in person ${d}`, notConfirmedInPerson: "Not confirmed in person yet",
+      levelTunnel: "Tunnel level", levelStreet: "Street level: go up from the tunnel", suite: (s) => `Suite ${s}`,
 
       // ---- directions
       stairs: "Stairs", elevator: "Elevator",
       newRouteHere: (b) => `New route from where you are${b ? ` (near ${b})` : ""}.`, newRouteMeta: "Your live location put you off the old route.",
-      goDown: (b) => `Go down to the tunnel level in ${b}.`, goDownMeta: "Use the stairs, escalator or elevator in the lobby.",
+      goDown: (b) => `Go down to the tunnel level in ${b}.`, goDownMeta: "Use the stairs, escalator or elevator in the lobby.", sameSpot: (b) => `${b} opens onto the same part of the tunnel, so there's almost no walk.`,
       turn_straight: "Keep straight", turn_right: "Turn right", turn_left: "Turn left", "turn_sharp-right": "Make a sharp right", "turn_sharp-left": "Make a sharp left",
       toward: (b) => ` toward ${b}`, follow: (sign, toward) => `Follow ${sign}${toward}.`, walkAway: (toward) => `Walk away from the lobby${toward}.`,
       takeStairs: (turn, toward) => `${turn} and take the stairs${toward}.`, takeElevator: (turn) => `${turn} and take the elevator.`,
@@ -199,10 +200,11 @@
       tunnelsCloseIn: (n) => `Los túneles cierran en ${n} min`, tunnelsOpen: (t) => `Túneles abiertos · cierran ${t}`, tunnelsClosed: (t) => `Túneles cerrados · abren ${t}`,
       hoursUnknown: "horario desconocido", closedOpens: (t) => `cerrado · abre ${t}`, closesIn: (n) => `cierra en ${n} min`, openCloses: (t) => `abierto · cierra ${t}`,
       checked: (d) => `✓ verificado ${d}`, notConfirmed: "sin verificar", checkedInPerson: (d) => `Verificado en persona el ${d}`, notConfirmedInPerson: "Aún no verificado en persona",
+      levelTunnel: "Nivel del túnel", levelStreet: "Nivel de la calle: suba desde el túnel", suite: (s) => `Local ${s}`,
 
       stairs: "Escaleras", elevator: "Elevador",
       newRouteHere: (b) => `Nueva ruta desde donde está${b ? ` (cerca de ${b})` : ""}.`, newRouteMeta: "Su ubicación en vivo indicó que salió de la ruta anterior.",
-      goDown: (b) => `Baje al nivel del túnel en ${b}.`, goDownMeta: "Use las escaleras, la escalera eléctrica o el elevador del vestíbulo.",
+      goDown: (b) => `Baje al nivel del túnel en ${b}.`, goDownMeta: "Use las escaleras, la escalera eléctrica o el elevador del vestíbulo.", sameSpot: (b) => `${b} da a la misma parte del túnel, así que casi no hay que caminar.`,
       turn_straight: "Siga derecho", turn_right: "Gire a la derecha", turn_left: "Gire a la izquierda", "turn_sharp-right": "Gire bruscamente a la derecha", "turn_sharp-left": "Gire bruscamente a la izquierda",
       toward: (b) => ` hacia ${b}`, follow: (sign, toward) => `Siga ${sign}${toward}.`, walkAway: (toward) => `Aléjese del vestíbulo${toward}.`,
       takeStairs: (turn, toward) => `${turn} y tome las escaleras${toward}.`, takeElevator: (turn) => `${turn} y tome el elevador.`,

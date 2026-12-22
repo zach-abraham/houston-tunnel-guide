@@ -33,7 +33,7 @@ export default async function (t) {
 
   // walk view and voice
   await t.click("#startWalk");
-  t.ok((await t.text("#walkCount")) === "Paso 1 de 17" && (await t.text("#nextStep")) === "Estoy aquí" && (await t.text("#walkCard .sign small")) === "Baje al" && (await t.text("#walkCard .then small")) === "Luego", "walk view in Spanish");
+  t.ok((await t.text("#walkCount")) === `Paso 1 de ${r.steps.length}` && (await t.text("#nextStep")) === "Estoy aquí" && (await t.text("#walkCard .sign small")) === "Baje al" && (await t.text("#walkCard .then small")) === "Luego", "walk view in Spanish");
   await t.click("#speakToggle");
   t.ok((await t.eval(`window.__lang`)) === "es-US" && /^Baje al nivel/.test(await t.eval(`window.__spoken[0]`)), "speaks in Spanish (es-US)");
   await t.click("#nextStep");

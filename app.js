@@ -381,10 +381,18 @@
 
   const signOf = (name) => (name && state.signs.segments?.[name]) || null;
   // "the red arrow signs for Downtown Tunnel Loop" / "the signs for North Travis Tunnel"
-  function followPhrase(name) {
+  function followPhrase(name, sign) {
     const s = signOf(name);
-    if (s) return s.color ? tr("signsColor", s.color, s.sign) : tr("signsFor", s.sign);
+    if (s) return s.color ? tr("signsColor", s.color, sign || s.sign) : tr("signsFor", sign || s.sign);
     return tr("signsFor", name);
+  }
+  // Some signs name the place at the end of a tunnel ("McKinney Place Garage"). They only help on the way
+  // there: walking away from it, go by the tunnel's own name instead (signs.json "leadsTo" and "away").
+  function signOnLeg(name, leg) {
+    const s = signOf(name);
+    if (!s) return name || "";
+    const away = s.leadsTo && s.away && state.tunnelShapes.has(s.leadsTo) && metersToBuilding(P(leg.end), s.leadsTo) > metersToBuilding(P(leg.start), s.leadsTo);
+    return away ? s.away : s.sign;
   }
   // Field test 12/16: every tunnel has its own arrow color on the signs (blue Lamar, red Loop, yellow
   // S. Louisiana, teal W. Dallas). Each step gets a chip in that color with the turn drawn as an arrow,
@@ -396,7 +404,7 @@
     const special = s.kind === "stairs" ? tr("stairs") : s.kind === "elevator" ? tr("elevator") : "";
     const sign = special ? null : signOf(s.seg);
     const color = signColor(sign);
-    const label = special || sign?.sign || s.seg;
+    const label = special || s.sign || sign?.sign || s.seg;
     if (!label && !s.turn) return "";
     const mark = s.turn ? ARROW_SVG : "";
     return `<span class="sign-chip${color ? ` c-${color}` : ""}${s.turn ? ` t-${s.turn}` : ""}"><span class="mark">${mark}</span>${label ? `<span class="label">${esc(label)}</span>` : ""}</span>`;
@@ -428,6 +436,17 @@
       legs[i + 1].len += leg.len; legs[i + 1].start = leg.start;
       return false;
     });
+    // Folding a jog can leave two legs that run straight on in the same tunnel ("Keep straight. Walk 150 ft"
+    // with nothing new to look for, 12/21 route check): make them one.
+    legs = legs.reduce((out, leg) => {
+      const cur = out[out.length - 1];
+      // The first step already names the tunnel you're about to reach when it starts with a short stretch (below).
+      const same = cur && (cur.name === leg.name || (out.length === 1 && cur.len < 60 && leg.name));
+      if (same && cur.kind === leg.kind && Math.abs(turnOf(cur.lastBrg, leg.firstBrg)) < 40) {
+        cur.name = leg.name; cur.len += leg.len; cur.end = leg.end; cur.lastBrg = leg.lastBrg; cur.verified &&= leg.verified;
+      } else out.push(leg);
+      return out;
+    }, []);
 
     const steps = [fromB.here ? {
       node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
@@ -436,7 +455,8 @@
     } : {
       node: path[0], brg: legs[0]?.firstBrg ?? 0, kind: "start",
       text: tr("goDown", fromB.name),
-      meta: tr("goDownMeta"),
+      // Some buildings share one tunnel point, so there is no walk to describe: say that, not just "go down, arrive".
+      meta: legs.length ? tr("goDownMeta") : `${tr("goDownMeta")} ${tr("sameSpot", toB.name)}`,
     }];
     // Underground, compass directions don't help (field test 12/16). Name what the person will
     // see instead: the tunnel signs (with their arrow color) and the building they're heading to.
@@ -447,19 +467,21 @@
       const t = prevLeg ? turnOf(prevLeg.lastBrg, leg.firstBrg) : 0;
       const turnKey = !prevLeg ? "" : Math.abs(t) < 40 ? "straight" : Math.abs(t) < 125 ? (t > 0 ? "right" : "left") : (t > 0 ? "sharp-right" : "sharp-left");
       const turn = tr(`turn_${turnKey || "straight"}`);
-      const here = whereIs(leg.start)?.name, ahead = whereIs(leg.end)?.name;
+      // The last stretch always leads to the destination, even where its tunnel point is shared with a neighbor.
+      const here = whereIs(leg.start)?.name, ahead = nextLeg ? whereIs(leg.end)?.name : toB.name;
       if (here) passed.add(here);
       const toward = ahead && !passed.has(ahead) ? tr("toward", ahead) : "";
-      let text, seg = leg.name; // seg: the tunnel whose signs this step follows (for the colored chip)
+      let text, sign = signOnLeg(leg.name, leg), seg = leg.name; // seg: the tunnel whose signs this step follows (for the colored chip)
       if (!prevLeg) {
         // At the bottom of the escalator the signs list where each hallway goes. If the first
         // stretch is short, point to the tunnel you're about to switch onto.
-        const target = nextLeg && nextLeg.name && nextLeg.name !== leg.name && leg.len < 60 ? nextLeg.name : leg.name;
-        seg = target;
-        text = target ? tr("follow", followPhrase(target), toward) : tr("walkAway", toward);
+        const onto = nextLeg && nextLeg.name && nextLeg.name !== leg.name && leg.len < 60 ? nextLeg : leg;
+        seg = onto.name;
+        sign = signOnLeg(onto.name, onto);
+        text = seg ? tr("follow", followPhrase(seg, sign), toward) : tr("walkAway", toward);
       } else if (leg.kind === "stairs") text = tr("takeStairs", turn, toward);
       else if (leg.kind === "elevator") text = tr("takeElevator", turn);
-      else if (leg.name && leg.name !== prevLeg.name) text = tr("turnFollow", turn, followPhrase(leg.name), toward);
+      else if (leg.name && leg.name !== prevLeg.name) text = tr("turnFollow", turn, followPhrase(leg.name, sign), toward);
       else text = tr("turnOnly", turn, toward);
       const where = landmarkOf(leg.start);
       const metaBits = [tr("walkFt", fmtFeet(leg.len))];
@@ -467,7 +489,7 @@
       const street = streetOf(leg.start);
       if (street && street !== lastStreet) metaBits.push(street); // only when the corner changes
       lastStreet = street;
-      steps.push({ node: leg.start, brg: leg.firstBrg, kind: leg.kind, text, meta: metaBits.join(" · "), verified: leg.verified, len: leg.len, seg: seg || "", turn: turnKey });
+      steps.push({ node: leg.start, brg: leg.firstBrg, kind: leg.kind, text, meta: metaBits.join(" · "), verified: leg.verified, len: leg.len, seg: seg || "", sign, turn: turnKey });
     });
     const place = dest && dest.type === "place" ? allPlaces().find((p) => p.name === dest.label && p.building === toB.name) : null;
     const stop = dest?.type === "stop" ? stopByLabel(dest.label) : null;
@@ -479,7 +501,7 @@
     steps.push({
       node: path[path.length - 1], brg: legs[legs.length - 1]?.lastBrg ?? 0, kind: "arrive",
       text: place ? (place.spot ? tr("arriveSpot", toB.name, place.name, place.spot) : tr("arriveHere", toB.name, place.name)) : tr("arrive", toB.name),
-      meta: place ? [place.note, place.checked ? tr("checkedInPerson", fmtDate(place.checked)) : tr("notConfirmedInPerson")].filter(Boolean).join(" · ")
+      meta: place ? [place.level === "tunnel" ? tr("levelTunnel") : place.level === "street" ? tr("levelStreet") : "", place.suite ? tr("suite", place.suite) : "", place.note, place.checked ? tr("checkedInPerson", fmtDate(place.checked)) : tr("notConfirmedInPerson")].filter(Boolean).join(" · ")
         : tr("arriveMeta"),
     });
     return steps;
@@ -1201,11 +1223,11 @@
   // (the way transit apps list which lines to ride), and how many turns.
   function renderStrip(steps) {
     const box = $("signStrip"), names = [];
-    for (const s of steps) if (s.seg && s.kind !== "stairs" && s.kind !== "elevator" && names[names.length - 1] !== s.seg) names.push(s.seg);
+    for (const s of steps) if (s.seg && s.kind !== "stairs" && s.kind !== "elevator" && names[names.length - 1]?.seg !== s.seg) names.push(s);
     if (!names.length) { box.hidden = true; return; }
-    box.innerHTML = `<div class="cap"><small>${esc(tr("followLabel"))}</small><span>${esc(tr("turnsCount", turnsIn(steps)))}</span></div>` + names.map((name, k) => {
-      const sign = signOf(name), color = signColor(sign);
-      return `<span class="hop"><span class="sg${color ? ` c-${color}` : ""}"><i></i>${esc(tunnelShort(sign?.sign || name))}</span>${k < names.length - 1 ? `<span class="sep" aria-hidden="true">›</span>` : ""}</span>`;
+    box.innerHTML = `<div class="cap"><small>${esc(tr("followLabel"))}</small><span>${esc(tr("turnsCount", turnsIn(steps)))}</span></div>` + names.map((s, k) => {
+      const color = signColor(signOf(s.seg));
+      return `<span class="hop"><span class="sg${color ? ` c-${color}` : ""}"><i></i>${esc(tunnelShort(s.sign || s.seg))}</span>${k < names.length - 1 ? `<span class="sep" aria-hidden="true">›</span>` : ""}</span>`;
     }).join("");
     box.hidden = false;
   }
@@ -1240,7 +1262,7 @@
     const sign = special ? null : signOf(s.seg), color = signColor(sign);
     // The first stretch has no turn yet: you're looking for the signs, so no arrow that could be read as "straight on".
     return { cls: `${color ? `c-${color}` : ""}${s.turn ? ` t-${s.turn}` : " look"}`, icon: s.turn ? ICON.arrow : ICON.signpost,
-      eyebrow: special ? tr(`turn_${s.turn || "straight"}`) : color ? tr("signArrows", color) : tr("signFollow"), title: special || sign?.sign || s.seg || tr("signTunnel") };
+      eyebrow: special ? tr(`turn_${s.turn || "straight"}`) : color ? tr("signArrows", color) : tr("signFollow"), title: special || s.sign || s.seg || tr("signTunnel") };
   }
   // The small mark in the "Then" line.
   function miniFor(s) {

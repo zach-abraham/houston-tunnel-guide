@@ -1,0 +1,1122 @@
+{
+ "note": "Businesses found on 12/21/2026 (tools/import_overture.py, then checked by hand against building and business sites). tools/add_directory.py puts them in the app.",
+ "add": [
+  {
+   "name": "Craft Burger",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "345",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Orange Taco",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "321",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Doozo's Dumplings & Noodles",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "379",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Otto's BBQ",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "333",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Leaf & Grain",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "479",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Pappas Bros. Steakhouse",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "106",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Potbelly",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "380",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Simon's Café",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "341",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Wok & Roll",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "365",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Central Mart",
+   "category": "Shop",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "389",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Gateway Corner",
+   "category": "Shop",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "406",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "GNC",
+   "category": "Shop",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "421",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Berkeley Eye Institute",
+   "category": "Service",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "411",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Immersive Gamebox",
+   "category": "Service",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "313",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Puttshack",
+   "category": "Service",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "100 and 300",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/"
+  },
+  {
+   "name": "Aloha Poke Co",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "319",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "10:30",
+    "close": "15:00"
+   },
+   "hoursPosted": "Mon–Fri 10:30 AM–3 PM; Sat–Sun closed",
+   "hoursSource": "https://downtownhouston.org/go/aloha-poke-co",
+   "hoursSeen": "2026-12-21"
+  },
+  {
+   "name": "Bullritos",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "326",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "10:00",
+    "close": "15:00"
+   },
+   "hoursPosted": "Mon–Fri 10 AM–3 PM",
+   "hoursSource": "https://downtownhouston.org/go/bullritos",
+   "hoursSeen": "2026-12-21"
+  },
+  {
+   "name": "Kelsey-Seybold Clinic",
+   "category": "Service",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": "473",
+   "why": "building owner's site",
+   "source": "https://thehighlighthouston.com/directory/",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "07:30",
+    "close": "16:30"
+   },
+   "hoursPosted": "Mon–Fri 7:30 AM–4:30 PM",
+   "hoursSource": "https://kelsey-seybold.com/find-a-location/downtown-clinic",
+   "hoursSeen": "2026-12-21"
+  },
+  {
+   "name": "Leaf & Grain",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": "tunnel",
+   "suite": "T-07",
+   "why": "building owner's site",
+   "source": "https://www.allencenterhouston.com/explore"
+  },
+  {
+   "name": "Doozo Dumplings",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": "tunnel",
+   "suite": "T26",
+   "why": "building owner's site",
+   "source": "https://www.allencenterhouston.com/explore"
+  },
+  {
+   "name": "Supercuts",
+   "category": "Service",
+   "building": "One Allen Center",
+   "level": "tunnel",
+   "suite": "T08",
+   "why": "the company's job page",
+   "source": "https://careers.regiscorp.com/stylist/job/1C833A5735F3A5DCCF889BB7ED9B353A"
+  },
+  {
+   "name": "Just Falafel",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": null,
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://www.allencenterhouston.com/explore"
+  },
+  {
+   "name": "Tikka",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": null,
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://www.allencenterhouston.com/explore"
+  },
+  {
+   "name": "Fresh Healthy Cafe",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": null,
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://www.allencenterhouston.com/explore"
+  },
+  {
+   "name": "101 Eatery Asian Kitchen",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": null,
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://www.allencenterhouston.com/explore"
+  },
+  {
+   "name": "Ono Poke",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": null,
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://www.allencenterhouston.com/explore"
+  },
+  {
+   "name": "Chase Bank",
+   "category": "Service",
+   "building": "One Allen Center",
+   "level": null,
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://www.allencenterhouston.com/explore"
+  },
+  {
+   "name": "Guard and Grace",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": null,
+   "suite": null,
+   "why": "its own site",
+   "source": "https://www.guardandgrace.com/houston"
+  },
+  {
+   "name": "Salata",
+   "category": "Food",
+   "building": "Pennzoil Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://pennzoilplace.com/amenities.php"
+  },
+  {
+   "name": "Treebeards",
+   "category": "Food",
+   "building": "Pennzoil Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://pennzoilplace.com/amenities.php"
+  },
+  {
+   "name": "Chihuahua TexMex",
+   "category": "Food",
+   "building": "Pennzoil Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://pennzoilplace.com/amenities.php"
+  },
+  {
+   "name": "Starbucks",
+   "category": "Coffee",
+   "building": "Pennzoil Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://pennzoilplace.com/amenities.php",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "06:00",
+    "close": "17:00"
+   },
+   "hoursPosted": "Mon–Fri 6 AM–5 PM",
+   "hoursSource": "https://pennzoilplace.com/amenities.php",
+   "hoursSeen": "2026-12-21"
+  },
+  {
+   "name": "Greenworks Flowers",
+   "category": "Shop",
+   "building": "Pennzoil Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://pennzoilplace.com/amenities.php",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "08:00",
+    "close": "15:00"
+   },
+   "hoursPosted": "Mon–Fri 8 AM–3 PM",
+   "hoursSource": "https://pennzoilplace.com/amenities.php",
+   "hoursSeen": "2026-12-21"
+  },
+  {
+   "name": "Otto's BBQ",
+   "category": "Food",
+   "building": "Pennzoil Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://pennzoilplace.com/amenities.php",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "06:30",
+    "close": "16:00"
+   },
+   "hoursPosted": "Mon–Fri 6:30 AM–4 PM; Sat–Sun closed",
+   "hoursSource": "https://www.ottosbbq.com/",
+   "hoursSeen": "2026-12-21"
+  },
+  {
+   "name": "Perbacco",
+   "category": "Food",
+   "building": "Pennzoil Place",
+   "level": "street",
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://pennzoilplace.com/amenities.php"
+  },
+  {
+   "name": "711 Fit",
+   "category": "Service",
+   "building": "Pennzoil Place",
+   "level": null,
+   "suite": "200",
+   "why": "its own site",
+   "source": "https://www.711fit.com/"
+  },
+  {
+   "name": "Layne's Chicken Fingers",
+   "category": "Food",
+   "building": "609 Main",
+   "level": "street",
+   "suite": "175",
+   "why": "May 2026 news",
+   "source": "https://realtynewsreport.com/aggie-chicken-chain-debuts-in-downtown/"
+  },
+  {
+   "name": "Mendocino Farms",
+   "category": "Food",
+   "building": "609 Main",
+   "level": "street",
+   "suite": null,
+   "why": "May 2026 news",
+   "source": "https://realtynewsreport.com/aggie-chicken-chain-debuts-in-downtown/"
+  },
+  {
+   "name": "Prelude Coffee & Tea",
+   "category": "Coffee",
+   "building": "609 Main",
+   "level": "street",
+   "suite": null,
+   "why": "May 2026 news",
+   "source": "https://realtynewsreport.com/aggie-chicken-chain-debuts-in-downtown/"
+  },
+  {
+   "name": "Salata",
+   "category": "Food",
+   "building": "919 Milam",
+   "level": "tunnel",
+   "suite": "T-925",
+   "why": "January 2026 news",
+   "source": "https://whatnow.com/houston/restaurants/salata-celebrates-reopening-of-its-original-houston-tunnels-location/"
+  },
+  {
+   "name": "Which Wich",
+   "category": "Food",
+   "building": "Kinder Morgan Building",
+   "level": "tunnel",
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://kmbuilding.kindermorgan.com/pages/building/default.aspx"
+  },
+  {
+   "name": "Subway",
+   "category": "Food",
+   "building": "Enterprise Plaza",
+   "level": "tunnel",
+   "suite": "86",
+   "why": "its own site",
+   "source": "https://restaurants.subway.com/united-states/tx/houston",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "07:00",
+    "close": "16:00"
+   },
+   "hoursPosted": "Mon–Fri 7 AM–4 PM; closed weekends",
+   "hoursSource": "https://restaurants.subway.com/united-states/tx/houston",
+   "hoursSeen": "2026-12-21"
+  },
+  {
+   "name": "Understory food hall",
+   "category": "Food",
+   "building": "Bank of America Tower",
+   "level": "tunnel",
+   "suite": null,
+   "why": "its own site",
+   "source": "https://www.understoryhouston.com/tastemakers"
+  },
+  {
+   "name": "Bashi",
+   "category": "Food",
+   "building": "Bank of America Tower",
+   "level": "tunnel",
+   "suite": "T306",
+   "why": "food hall site",
+   "source": "https://www.understoryhouston.com/tastemakers"
+  },
+  {
+   "name": "Wisp",
+   "category": "Food",
+   "building": "Bank of America Tower",
+   "level": null,
+   "suite": null,
+   "why": "food hall site",
+   "source": "https://www.understoryhouston.com/tastemakers"
+  },
+  {
+   "name": "Starbucks",
+   "category": "Coffee",
+   "building": "2 Houston Center",
+   "level": null,
+   "suite": null,
+   "why": "building owner's site",
+   "source": "https://www.houstoncenter.com/campus"
+  },
+  {
+   "name": "Corner Bakery Cafe",
+   "category": "Food",
+   "building": "1000 Main",
+   "level": null,
+   "suite": "101",
+   "why": "its own site",
+   "source": "https://cornerbakerycafe.com/locations/all"
+  },
+  {
+   "name": "Murphy's Deli",
+   "category": "Food",
+   "building": "811 Main",
+   "level": null,
+   "suite": "150",
+   "why": "its own site",
+   "source": "https://www.murphysdeli.com/locations/"
+  },
+  {
+   "name": "Jimmy John's",
+   "category": "Food",
+   "building": "Walker @ Main",
+   "level": null,
+   "suite": null,
+   "why": "its own site",
+   "source": "https://locations.jimmyjohns.com/tx/houston/"
+  },
+  {
+   "name": "sweetgreen",
+   "category": "Food",
+   "building": "Walker @ Main",
+   "level": null,
+   "suite": null,
+   "why": "its own site",
+   "source": "https://www.sweetgreen.com/locations",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "10:00",
+    "close": "17:00"
+   },
+   "hoursPosted": "Mon–Fri 10 AM–5 PM",
+   "hoursSource": "https://www.sweetgreen.com/locations",
+   "hoursSeen": "2026-12-21"
+  },
+  {
+   "name": "Folk Thai Kitchen",
+   "category": "Food",
+   "building": "Commerce Towers",
+   "level": null,
+   "suite": "125",
+   "why": "its own site",
+   "source": "https://www.folkthaikitchen.com/"
+  },
+  {
+   "name": "Domino's",
+   "category": "Food",
+   "building": "McKinney Place",
+   "level": null,
+   "suite": null,
+   "why": "its own site",
+   "source": "https://pizza.dominos.com/texas/houston/975-mckinney-st"
+  },
+  {
+   "name": "The UPS Store",
+   "category": "Service",
+   "building": "McKinney Place",
+   "level": null,
+   "suite": null,
+   "why": "its own site",
+   "source": "https://locations.theupsstore.com/tx/houston/945-mckinney"
+  },
+  {
+   "name": "FedEx Office",
+   "category": "Service",
+   "building": "801 Louisiana",
+   "level": null,
+   "suite": "101",
+   "why": "its own site",
+   "source": "https://local.fedex.com/en-us/tx/houston/office-1266"
+  },
+  {
+   "name": "AlphaGraphics",
+   "category": "Service",
+   "building": "801 Travis",
+   "level": null,
+   "suite": "130",
+   "why": "its own site",
+   "source": "https://www.alphagraphics.com/us-texas-houston-us790/about-us"
+  },
+  {
+   "name": "Starbucks",
+   "category": "Coffee",
+   "building": "One Shell Plaza",
+   "level": null,
+   "suite": null,
+   "why": "the company's own listing feed",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Gulf & Prairie",
+   "category": "Food",
+   "building": "Hyatt Regency Houston",
+   "level": null,
+   "suite": null,
+   "why": "Downtown Houston+",
+   "source": "https://downtownhouston.org/go/gulf-and-prairie"
+  },
+  {
+   "name": "The Foundry",
+   "category": "Food",
+   "building": "JW Marriott Houston Downtown",
+   "level": null,
+   "suite": null,
+   "why": "its own site",
+   "source": "https://www.marriott.com/en-us/hotels/houdj-jw-marriott-houston-downtown/dining"
+  },
+  {
+   "name": "Spa by JW",
+   "category": "Service",
+   "building": "JW Marriott Houston Downtown",
+   "level": null,
+   "suite": null,
+   "why": "its own site",
+   "source": "https://www.marriott.com/en-us/hotels/houdj-jw-marriott-houston-downtown/experiences"
+  },
+  {
+   "name": "Cellar 7",
+   "category": "Food",
+   "building": "JPMorgan Chase Center",
+   "level": null,
+   "suite": "A",
+   "why": "Visit Houston, 2026",
+   "source": "https://lgbtq.visithoustontexas.com/listings/cellar7/30245/"
+  }
+ ],
+ "maybe": [
+  {
+   "name": "Pokeworks",
+   "category": "Food",
+   "building": "919 Milam",
+   "level": "tunnel",
+   "suite": null,
+   "why": "on its own site, but its page link says coming soon; couldn't confirm it has opened",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Bank of America",
+   "category": "Service",
+   "building": "2 Houston Center",
+   "level": null,
+   "suite": null,
+   "why": "one site says this branch closed",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Pita Express",
+   "category": "Food",
+   "building": "CenterPoint Energy Tower (1111 Louisiana)",
+   "level": "tunnel",
+   "suite": null,
+   "why": "no solid second source",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Post Oak Grill",
+   "category": "Food",
+   "building": "CenterPoint Energy Tower (1111 Louisiana)",
+   "level": null,
+   "suite": null,
+   "why": "no solid second source; may be closed",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Prosperity Bank",
+   "category": "Service",
+   "building": "811 Louisiana",
+   "level": null,
+   "suite": null,
+   "why": "couldn't open its own page",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Smoothie Factory + Kitchen",
+   "category": "Coffee",
+   "building": "McKinney Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "only undated order pages (T-210)",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Arabella Mediterranean Kitchen + Grill",
+   "category": "Food",
+   "building": "Commerce Towers",
+   "level": null,
+   "suite": null,
+   "why": "only an undated Google page",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Real Agave Tequila Lounge",
+   "category": "Food",
+   "building": "Enterprise Plaza",
+   "level": "street",
+   "suite": null,
+   "why": "last news is from 2024",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "LobbiBar",
+   "category": "Food",
+   "building": "Hyatt Regency Houston",
+   "level": null,
+   "suite": null,
+   "why": "no second source",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "District 7 Market",
+   "category": "Food",
+   "building": "JPMorgan Chase Center",
+   "level": null,
+   "suite": null,
+   "why": "last seen in a 2025 event listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Morton's The Steakhouse",
+   "category": "Food",
+   "building": "1001 McKinney",
+   "level": null,
+   "suite": null,
+   "why": "its own page for this location is gone",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Executive Eye Care",
+   "category": "Service",
+   "building": "One Shell Plaza",
+   "level": "tunnel",
+   "suite": null,
+   "why": "only undated listings (M175)",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Strato 550",
+   "category": "Food",
+   "building": "Wedge International Tower",
+   "level": null,
+   "suite": null,
+   "why": "43rd floor, and one site says closed",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Trudy's Hallmark",
+   "category": "Shop",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": null,
+   "why": "not in the mall's directory; one site says closed",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Dunkin'",
+   "category": "Coffee",
+   "building": "1000 Main",
+   "level": null,
+   "suite": null,
+   "why": "weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Local Cuban",
+   "category": "Food",
+   "building": "1000 Main",
+   "level": null,
+   "suite": null,
+   "why": "leasing flyer only",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Adorn Boutique",
+   "category": "Shop",
+   "building": "811 Louisiana",
+   "level": "tunnel",
+   "suite": null,
+   "why": "business registration only",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Paradise Gifts",
+   "category": "Shop",
+   "building": "811 Louisiana",
+   "level": null,
+   "suite": null,
+   "why": "one weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Bombo Chiya",
+   "category": "Shop",
+   "building": "811 Louisiana",
+   "level": null,
+   "suite": null,
+   "why": "listing with an odd category",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Jeju Korean Food",
+   "category": "Food",
+   "building": "919 Milam",
+   "level": "tunnel",
+   "suite": null,
+   "why": "weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "TDECU",
+   "category": "Service",
+   "building": "McKinney Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "2023 record",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Brooklyn Meatball Company",
+   "category": "Food",
+   "building": "McKinney Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "one weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Today's Vision",
+   "category": "Service",
+   "building": "McKinney Place",
+   "level": null,
+   "suite": null,
+   "why": "business registration only",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "INKED Tacos",
+   "category": "Food",
+   "building": "McKinney Place",
+   "level": null,
+   "suite": null,
+   "why": "so-so listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Priority Trust Credit Union",
+   "category": "Service",
+   "building": "Bob Lanier Public Works Building",
+   "level": "street",
+   "suite": null,
+   "why": "2025 record",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Chubby Dips",
+   "category": "Food",
+   "building": "Enterprise Plaza",
+   "level": null,
+   "suite": null,
+   "why": "so-so listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "DGN Factory",
+   "category": "Food",
+   "building": "First City Tower",
+   "level": "tunnel",
+   "suite": null,
+   "why": "one weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Amille's Coffee",
+   "category": "Coffee",
+   "building": "First City Tower",
+   "level": null,
+   "suite": null,
+   "why": "so-so listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Leaf & Grain",
+   "category": "Food",
+   "building": "JPMorgan Chase Tower",
+   "level": null,
+   "suite": null,
+   "why": "one weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "La Madeleine",
+   "category": "Food",
+   "building": "JPMorgan Chase Tower",
+   "level": null,
+   "suite": null,
+   "why": "so-so listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Ninfa's Express",
+   "category": "Food",
+   "building": "JPMorgan Chase Tower",
+   "level": null,
+   "suite": null,
+   "why": "so-so listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "First Service Credit Union",
+   "category": "Service",
+   "building": "Kinder Morgan Building",
+   "level": "tunnel",
+   "suite": null,
+   "why": "one weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Starbucks",
+   "category": "Coffee",
+   "building": "Kinder Morgan Building",
+   "level": null,
+   "suite": null,
+   "why": "so-so listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Subway",
+   "category": "Food",
+   "building": "1001 McKinney",
+   "level": "tunnel",
+   "suite": null,
+   "why": "one weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "IBC Bank",
+   "category": "Service",
+   "building": "1001 McKinney",
+   "level": null,
+   "suite": null,
+   "why": "2025 record",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Amegy Bank",
+   "category": "Service",
+   "building": "Mellie Esperson Building",
+   "level": null,
+   "suite": null,
+   "why": "so-so listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "MyEyeDr.",
+   "category": "Service",
+   "building": "Mellie Esperson Building",
+   "level": null,
+   "suite": null,
+   "why": "2025 record",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Established Bespoke",
+   "category": "Shop",
+   "building": "Mellie Esperson Building",
+   "level": null,
+   "suite": null,
+   "why": "may be upstairs",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "DHL Express Service Point",
+   "category": "Service",
+   "building": "Niels Esperson Building",
+   "level": null,
+   "suite": null,
+   "why": "DHL's store list",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Taco Cabana",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": "tunnel",
+   "suite": null,
+   "why": "one weak listing",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Philly Connection",
+   "category": "Food",
+   "building": "One Allen Center",
+   "level": "tunnel",
+   "suite": null,
+   "why": "business registration only",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Poco Mexico",
+   "category": "Food",
+   "building": "Pennzoil Place",
+   "level": "tunnel",
+   "suite": null,
+   "why": "business registration only; not on the landlord's list",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Luisa's Pasta",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": null,
+   "why": "not in the mall's directory",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Pita Express",
+   "category": "Food",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": null,
+   "why": "not in the mall's directory",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Designs By Dorli",
+   "category": "Shop",
+   "building": "The Shops at Houston Center",
+   "level": null,
+   "suite": null,
+   "why": "not in the mall's directory",
+   "source": "https://docs.overturemaps.org/guides/places"
+  },
+  {
+   "name": "Wells Fargo Bank",
+   "category": "Service",
+   "building": "Wells Fargo Plaza",
+   "level": "tunnel",
+   "suite": null,
+   "why": "2025 record",
+   "source": "https://docs.overturemaps.org/guides/places"
+  }
+ ],
+ "fix": [
+  {
+   "id": "dir-b5",
+   "do": "remove",
+   "name": "Shula's Steak House",
+   "building": "Hyatt Regency Houston",
+   "why": "Marked permanently closed in Overture and on OpenTable. No closing date found.",
+   "source": "https://www.opentable.com/shulas-steak-house-hyatt-regency"
+  },
+  {
+   "id": "dir-d5",
+   "do": "remove",
+   "name": "Murphy's Deli",
+   "building": "One Allen Center",
+   "why": "On neither Murphy's own location list nor the building owner's dining list. Our only source is the printed sign.",
+   "source": "https://www.murphysdeli.com/locations/"
+  },
+  {
+   "id": "dh-comerica-bank-811-louisiana-st",
+   "do": "change",
+   "name": "Comerica Bank",
+   "building": "811 Louisiana",
+   "why": "Comerica branches became Fifth Third in September 2026. Fifth Third's own site lists this suite.",
+   "source": "https://locations.53.com/tx/houston.html",
+   "set": {
+    "name": "Fifth Third Bank",
+    "formerly": "Comerica Bank",
+    "level": "tunnel",
+    "suite": "M220"
+   }
+  }
+ ],
+ "leftOutLate": [
+  [
+   "801 Travis",
+   "Hibachi Grill",
+   "no trace of it at this address"
+  ],
+  [
+   "Commerce Towers",
+   "Mango Tree Thai Bistro",
+   "no sign it is still open"
+  ],
+  [
+   "JW Marriott Houston Downtown",
+   "Main Kitchen and 806 Lounge",
+   "now called The Foundry, which is on the list"
+  ]
+ ]
+}

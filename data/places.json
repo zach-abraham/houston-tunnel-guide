@@ -349,7 +349,7 @@
       "id": "dh-airrosti-811-louisiana-st",
       "name": "Airrosti",
       "category": "Service",
-      "building": "811 Louisiana St",
+      "building": "811 Louisiana",
       "address": "811 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
       "hours": {
@@ -394,7 +394,7 @@
       "id": "dh-bullritos-919-milam-st",
       "name": "Bullritos",
       "category": "Food",
-      "building": "919 Milam St",
+      "building": "919 Milam",
       "address": "919 Milam St",
       "tunnel": "Downtown Tunnel Loop",
       "hours": {
@@ -418,7 +418,7 @@
       "id": "dh-comerica-bank-811-louisiana-st",
       "name": "Comerica Bank",
       "category": "Service",
-      "building": "811 Louisiana St",
+      "building": "811 Louisiana",
       "address": "811 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
       "hours": {
@@ -609,7 +609,7 @@
       "id": "dh-kolache-factory-811-louisiana-st",
       "name": "Kolache Factory",
       "category": "Food",
-      "building": "811 Louisiana St",
+      "building": "811 Louisiana",
       "address": "811 Louisiana St",
       "tunnel": "Downtown Tunnel Loop",
       "hours": {
@@ -727,7 +727,7 @@
       "id": "dh-r-rose-clothier-919-milam-st",
       "name": "R.Rose Clothier",
       "category": "Shop",
-      "building": "919 Milam St",
+      "building": "919 Milam",
       "address": "919 Milam St",
       "tunnel": "Downtown Tunnel Loop",
       "hours": {
@@ -1852,7 +1852,7 @@
       "id": "dh-behold-the-beauty-930-main-st",
       "name": "Behold The Beauty",
       "category": "Service",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -1876,7 +1876,7 @@
       "id": "dh-cassidy-mesquite-chicken-930-main-st",
       "name": "Cassidy Mesquite Chicken",
       "category": "Food",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -1900,7 +1900,7 @@
       "id": "dh-crest-printing-1001-mckinney-st",
       "name": "Crest Printing",
       "category": "Service",
-      "building": "McKinney Place",
+      "building": "1001 McKinney",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -1924,7 +1924,7 @@
       "id": "dh-deli-deluxe-1001-mckinney-st",
       "name": "Deli Deluxe",
       "category": "Food",
-      "building": "McKinney Place",
+      "building": "1001 McKinney",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -1948,7 +1948,7 @@
       "id": "dh-dr-brian-clemons-chiropractor-930-main-st",
       "name": "Dr. Brian Clemons Chiropractor",
       "category": "Service",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -1971,7 +1971,7 @@
       "id": "dh-mayuri-express-930-main-st",
       "name": "Mayuri Express",
       "category": "Food",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -1995,7 +1995,7 @@
       "id": "dh-platinum-parking-930-main-st",
       "name": "Platinum Parking",
       "category": "Service",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -2019,7 +2019,7 @@
       "id": "dh-renato-jewelers-1001-mckinney-st",
       "name": "Renato Jewelers",
       "category": "Shop",
-      "building": "McKinney Place",
+      "building": "1001 McKinney",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -2043,7 +2043,7 @@
       "id": "dh-saul-hair-studio-1001-mckinney-st",
       "name": "Saul Hair Studio",
       "category": "Service",
-      "building": "McKinney Place",
+      "building": "1001 McKinney",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -2067,7 +2067,7 @@
       "id": "dh-shipleys-do-nuts-1001-mckinney-st",
       "name": "Shipleys Do-nuts",
       "category": "Food",
-      "building": "McKinney Place",
+      "building": "1001 McKinney",
       "address": "1001 McKinney St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -2115,7 +2115,7 @@
       "id": "dh-sparkle-dry-cleaners-930-main-st",
       "name": "Sparkle Dry Cleaners",
       "category": "Service",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -2138,7 +2138,7 @@
       "id": "dh-star-chef-930-main-st",
       "name": "Star Chef",
       "category": "Food",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -2162,7 +2162,7 @@
       "id": "dh-taka-sushi-930-main-st",
       "name": "Taka Sushi",
       "category": "Food",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {
@@ -2186,7 +2186,7 @@
       "id": "dh-top-taste-asian-930-main-st",
       "name": "Top Taste Asian",
       "category": "Food",
-      "building": "930 Main St",
+      "building": "McKinney Place",
       "address": "930 Main St",
       "tunnel": "E. McKinney Tunnel",
       "hours": {

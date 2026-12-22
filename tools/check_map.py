@@ -57,6 +57,11 @@ def main():
         if seg not in ways:
             problems.append(f"Sign color for **{seg}** no longer matches any tunnel name.")
 
+    built = {b["id"]: b for b in new["buildings"]}
+    for bid, link in signs.get("outlines", {}).items():
+        if not built.get(bid, {}).get("tunnel"):
+            problems.append(f"The outline linked to **{link['addresses'][0]}** (`{bid}`) is gone or no longer over a tunnel.")
+
     stops = lambda d: {s["name"] for s in (d or {}).get("rail", [])}
     if len(stops(new)) < len(stops(old)):
         problems.append(f"METRORail stops went missing: {', '.join(sorted(stops(old) - stops(new)))}.")
