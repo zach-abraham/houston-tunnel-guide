@@ -133,7 +133,7 @@ export default async function (t) {
 
     // bad or old data is ignored
     db.closures = [{ id: 9 }];
-    close(5, leg, { expires_at: new Date(Date.now() - 1000).toISOString() });
+    close(5, leg, { expires_at: new Date(Date.now() - 2 * 864e5).toISOString() }); // two days: the page clock can be hours behind
     close(6, [1, 2]); close(7, "x"); close(8, [leg[0], null]);
     db.place_live = [{ place_id: "dir-a1", hours: { days: "all", open: 7 }, checked: "<img>", gone: "yes" }];
     await refresh();
