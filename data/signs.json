@@ -9,6 +9,7 @@
     "South Louisiana Tunnel": { "sign": "S. Louisiana Tunnel", "color": "yellow" },
     "West Dallas Tunnel": { "sign": "W. Dallas Tunnel", "color": "teal" }
   },
+  "streetDoors": { "buildings": ["Wells Fargo Plaza", "McKinney Place"], "note": "The only two ways down straight from the street; everywhere else goes through a building. Widely published (Wikipedia, Downtown Houston guides call the second one McKinney Garage on Main), not checked on a walk yet." },
   "buildingNames": {
     "McKinney Garage": "McKinney Place",
     "CenterPoint Energy Plaza": "CenterPoint Energy Tower (1111 Louisiana)"

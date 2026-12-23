@@ -158,6 +158,11 @@ textarea { resize: vertical; }
 .search-title { flex: 1; margin: 0; font: 800 20px/1.2 var(--display); outline: none; }
 .lost { margin: 12px 0 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; }
 .lost-now { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 10px 0; font-size: 15px; }
+.lost-row { display: flex; gap: 8px; }
+.lost-row .lost-now { padding-left: 10px; padding-right: 10px; }
+.lost-row .lost-now:last-child { flex: 0 0 auto; width: auto; white-space: nowrap; }
+.out-row { margin-bottom: 8px; padding: 12px 10px; }
+.out-row small.open { color: var(--ok); }
 .pick-hint { margin: 4px 0 12px; font-size: 14px; }
 .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sign-opt { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 10px; text-align: left; border: 2px solid var(--line); border-radius: 12px; background: var(--panel-2); color: var(--ink); font: 700 15px/1.2 var(--display); touch-action: manipulation; }

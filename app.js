@@ -78,6 +78,7 @@
     speaker: svg(`<path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>`),
     stairs: svg(`<path d="M4 19h4v-4h4v-4h4V7h4"/>`),
     signpost: svg(`<path d="M12 3v18M12 5.5h6l2.5 2.5-2.5 2.5h-6M12 13H6l-2.5 2.5L6 18h6"/>`),
+    exit: svg(`<path d="M13 4H5v16h8M10 12h10M20 12l-3.5-3.5M20 12l-3.5 3.5"/>`),
     camera: svg(`<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3"/>`),
   };
   function applyIcons(root = document) { for (const el of root.querySelectorAll("[data-icon]")) el.innerHTML = ICON[el.dataset.icon] || ""; }
@@ -413,6 +414,8 @@
     return `<span class="sign-chip${color ? ` c-${color}` : ""}${s.turn ? ` t-${s.turn}` : ""}"><span class="mark">${mark}</span>${label ? `<span class="label">${esc(label)}</span>` : ""}</span>`;
   }
 
+  // "Go up to the street": the last step of a way out.
+  const exitStep = (b) => ({ text: tr("arriveOut", b.name), meta: [isStreetDoor(b.name) ? tr("outDirect") : tr("outLobby"), outWhere(b), tr("notConfirmedInPerson")].filter(Boolean).join(" · ") });
   // Turn a list of tunnel points into human steps: one per real turn, name change or stairs.
   function directions(path, fromB, toB, dest) {
     const segs = [];
@@ -506,6 +509,7 @@
       text: place ? (place.spot ? tr("arriveSpot", toB.name, place.name, place.spot) : tr("arriveHere", toB.name, place.name)) : tr("arrive", toB.name),
       meta: place ? [place.level === "tunnel" ? tr("levelTunnel") : place.level === "street" ? tr("levelStreet") : "", place.suite ? tr("suite", place.suite) : "", (LANG === "es" && place.noteEs) || place.note, place.checked ? tr("checkedInPerson", fmtDate(place.checked)) : tr("notConfirmedInPerson")].filter(Boolean).join(" · ")
         : tr("arriveMeta"),
+      ...(dest?.type === "exit" && exitStep(toB)),
     });
     return steps;
   }
@@ -857,12 +861,16 @@
     $("fromPane").hidden = $("nearMe").hidden = $("signRow").hidden = $("fromList").hidden = !from;
     $("toPane").hidden = mode !== "to";
     $("signTitle").hidden = $("signPick").hidden = mode !== "sign";
+    $("outTitle").hidden = $("outPick").hidden = mode !== "out";
     $("suggest").hidden = true;
     $("search").hidden = false;
     behindSearch(true);
     if (mode === "sign") {
       renderSignPick();
       $("signTitle").focus();
+    } else if (mode === "out") {
+      renderOut();
+      $("outTitle").focus();
     } else if (from) {
       $("fromQ").value = "";
       renderFromList();
@@ -879,19 +887,21 @@
   function closeSearch(byBack = false) {
     const mode = state.searching;
     state.wantCat = null;
+    state.wantOut = false;
     if (!mode) return;
     if (mode !== "to") signs.spot = null; // given up before saying where to: the next trip starts as usual
     state.searching = null;
     $("search").hidden = true;
     behindSearch(false);
     if (!byBack && history.state?.search) { backing = true; history.back(); } // drop the entry openSearch added
-    if (mode === "sign") [...document.querySelectorAll("#sheet [data-lost]")].find((b) => b.offsetParent)?.focus();
+    if (mode === "sign" || mode === "out") [...document.querySelectorAll(`#sheet [data-${mode === "sign" ? "lost" : "outside"}]`)].find((b) => b.offsetParent)?.focus();
     else if (!$("planner").hidden) $(mode === "from" ? "fromBtn" : "toBtn").focus();
   }
   // Both ends known: show the way at once (there's no "Get directions" button to find). One missing: ask for it.
   function afterPick() {
     const cat = state.wantCat; // a category chip was tapped before there was a start building
     $("toast").hidden = true; // "pick your building first" has been answered
+    if (state.wantOut && state.from) { state.wantOut = false; openSearch("out"); return; } // asked for the way out before saying where they are
     if (state.to && !state.from) { openSearch("from"); toast(tr("pickFirst")); return; } // the open screen switches over
     if (state.to && signs.spot) { openSearch("sign"); return; } // told us their sign first, and now where to
     closeSearch();
@@ -1047,6 +1057,58 @@
       else if (act === "again") { signs.seen.clear(); signs.q = ""; signs.spot = null; renderSignPick(); $("signTitle").focus(); }
     });
     $("signPick").addEventListener("input", (e) => { if (e.target.id === "signQ") { signs.q = e.target.value; renderSignList(); } });
+  }
+  // ---------------------------------------------------------------- "Get me outside" (ROADMAP 20)
+  // The closest ways up to the street. Every connected building is one, but only two open straight onto the
+  // street (signs.json "streetDoors"); the rest go through a lobby, so those two are always in the list.
+  const isStreetDoor = (name) => (state.signs.streetDoors?.buildings || []).includes(name);
+  // Where the person is: a good live position, else the step they're on, else the building they picked.
+  function outStart() {
+    if (state.route && $("planner").hidden) {
+      const near = live.watch !== null && live.fix?.acc <= GOOD_ACC ? nearestNode(live.fix.p, true) : null;
+      const node = near && near.d <= 60 ? near.node : String(state.route.steps[state.step]?.node ?? state.route.path[0]);
+      return { node, nodes: [node], name: whereIs(node)?.name || "", under: underOf(node) };
+    }
+    return state.from ? { node: null, nodes: state.from.nodes, name: state.from.name, under: state.from.name } : null;
+  }
+  // Where you come out: the street address. The corner over the tunnel point can be on the other side of the block.
+  const outWhere = (b) => b.address || streetOf(String(b.entry));
+  function exitsFrom(start, n = 4) {
+    const all = state.tunnelBuildings.map((b) => ({ b, cost: b.name === start.under ? 0 : shortestPath(start.nodes, b.nodes)?.cost ?? null }))
+      .filter((x) => x.cost != null)
+      .sort((x, y) => x.cost - y.cost || (y.b.name === start.under) - (x.b.name === start.under) || x.b.name.localeCompare(y.b.name));
+    return all.filter((x, i) => i < n || isStreetDoor(x.b.name));
+  }
+  function renderOut() {
+    const start = outStart(), list = start ? exitsFrom(start) : [];
+    $("outPick").innerHTML = `<p class="pick-at">${esc(tr("outFrom"))} <b>${esc(start?.name || tr("signTunnel"))}</b></p>` +
+      (list.length ? list.map(({ b, cost }) => `<button class="locate-row out-row" data-exit="${esc(b.name)}"><span data-icon="exit">${ICON.exit}</span><span><b>${esc(b.name)}</b><small>${esc([cost < 1 ? tr("outHere") : tr("outWalk", minutes(cost)), outWhere(b)].filter(Boolean).join(" · "))}</small>${isStreetDoor(b.name) ? `<small class="open">${esc(tr("outDirect"))}</small>` : ""}</span></button>`).join("")
+        : `<p class="big">${esc(tr("outNone"))}</p>`) +
+      `<p class="muted pick-hint">${esc(isOpen(CFG.hours) ? tr("outNote") : `${tr("outLate")} ${tr("outNote")}`)}</p>`;
+  }
+  function goOutside(name) {
+    const start = outStart(), b = state.tunnelBuildings.find((x) => x.name === name), walking = !$("walk").hidden;
+    if (!start || !b) return;
+    const here = b.name === start.under || b.nodes.includes(start.node);
+    if (start.node && here) setFrom(b.name); // right above: just "go up", no walk to describe
+    closeSearch();
+    setTo({ type: "exit", name: b.name, label: b.name });
+    $("reroute").hidden = $("altFrom").hidden = $("routeNote").hidden = true;
+    if (!start.node || here) { plan(); return; }
+    state.routeOpts = null;
+    live.off = 0;
+    if (!routeFromNode(start.node, b, { name: start.name, text: tr("outStart", start.name), meta: tr("goOnMeta") })) { plan(); return; }
+    if (walking) { $("result").hidden = true; $("walk").hidden = false; renderWalk(); } else fitRoute();
+  }
+  function wireOut() {
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-outside]")) return;
+      if (outStart()) { openSearch("out"); return; }
+      openSearch("from");
+      state.wantOut = true; // afterPick goes on to the list
+      toast(tr("pickFirst"));
+    });
+    $("outPick").addEventListener("click", (e) => { const n = e.target.closest("[data-exit]")?.dataset.exit; if (n) goOutside(n); });
   }
   function renderFromList() {
     const words = norm($("fromQ").value).split(" ").filter(Boolean);
@@ -1205,7 +1267,7 @@
   // Recent destinations, newest first (shown when the To box is empty).
   const recents = () => { try { return JSON.parse(localStorage.getItem("recent") || "[]"); } catch { return []; } };
   function rememberDest(to) {
-    if (!to) return;
+    if (!to || to.type === "exit") return; // a way out isn't somewhere you go back to
     const same = (r) => r.type === to.type && r.name === to.name && r.label === to.label;
     localStorage.setItem("recent", JSON.stringify([{ type: to.type, name: to.name, label: to.label }, ...recents().filter((r) => !same(r))].slice(0, 5)));
   }
@@ -1242,7 +1304,7 @@
     let steps, path, total;
     if (state.from.name === toB.name) {
       state.routeOpts = null;
-      steps = [{ node: startNodes[0], brg: 0, kind: "arrive", text: tr("alreadyIn", toB.name), meta: tr("alreadyInMeta") }];
+      steps = [{ node: startNodes[0], brg: 0, kind: "arrive", text: tr("alreadyIn", toB.name), meta: tr("alreadyInMeta"), ...(state.to.type === "exit" && exitStep(toB)) }];
       path = [startNodes[0]];
       total = 0;
     } else {
@@ -1728,7 +1790,7 @@
   function renderOutside() {
     const el = $("outside"), r = state.route;
     el.className = "outside";
-    if (!r || !state.from || state.from.name === r.toB.name) { el.textContent = ""; return; }
+    if (!r || !state.from || state.from.name === r.toB.name || state.to?.type === "exit") { el.textContent = ""; return; }
     const outMin = minutes(meters(P(String(state.from.entry)), P(String(r.toB.entry))) * 1.25);
     if (!isOpen(CFG.hours)) {
       el.innerHTML = tr("outsideClosed", outMin);
@@ -1759,7 +1821,7 @@
     $("sumDist").textContent = `${fmtFeet(r.total)} · ${tr("arriveAt", clockIn(walk))}`;
     renderDestHours(walk);
     // A re-route starts from where you stood, not from your building, so a round trip doesn't apply.
-    if (r.fromNode || !state.from) { box.hidden = true; return; }
+    if (r.fromNode || !state.from || state.to?.type === "exit") { box.hidden = true; return; }
     const back = walk * 2 + stay;
     const chip = `<button class="chip stay" data-stay aria-label="${esc(tr("stayAria", stay))}">${esc(tr("min", stay))}</button>`;
     box.classList.toggle("urgent", shut(walk) || shut(back)); // a closing-time warning goes above the steps
@@ -2028,6 +2090,7 @@
       }
     });
     wireSigns();
+    wireOut();
     $("fromQ").addEventListener("input", renderFromList);
     $("fromList").addEventListener("click", (e) => {
       const name = e.target.closest("li[data-name]")?.dataset.name;
@@ -2300,6 +2363,6 @@
   }
 
   // expose a tiny hook for automated checks
-  window.__tunnel = { state, plan, setFrom, setTo, live, loadLive, applyLive, get map() { return map; }, signs: { seen: signs.seen, distances: signDistances, advice: signAdvice } };
+  window.__tunnel = { state, exits: exitsFrom, plan, setFrom, setTo, live, loadLive, applyLive, get map() { return map; }, signs: { seen: signs.seen, distances: signDistances, advice: signAdvice } };
   main();
 })();

@@ -70,6 +70,7 @@
         <button class="chip cat" data-cat="Hotel" aria-pressed="false"><span data-icon="bed"></span><span data-i18n="chipHotel">Hotels</span></button>
       </div>
       <button class="locate-row lost" data-lost><span data-icon="signpost"></span><span><b data-i18n="whichSign">Which sign do you see?</b><small data-i18n="whichSignWhere">Not sure where you are? Tap the signs in front of you.</small></span></button>
+      <button class="locate-row lost" data-outside><span data-icon="exit"></span><span><b data-i18n="getOut">Get me outside</b><small data-i18n="getOutHint">The closest ways up to the street</small></span></button>
       <div id="nearby" class="nearby" hidden></div>
       <div id="checkHere"></div>
       <div id="surveyWalk"></div>
@@ -119,7 +120,10 @@
         <span id="walkCount"></span>
         <span id="walkLeft" class="muted"></span>
       </div>
-      <button class="btn ghost lost-now" data-lost><span data-icon="signpost"></span><span data-i18n="lostNow">Lost? Which sign do you see?</span></button>
+      <div class="lost-row">
+        <button class="btn ghost lost-now" data-lost><span data-icon="signpost"></span><span data-i18n="whichSign">Which sign do you see?</span></button>
+        <button class="btn ghost lost-now" data-outside><span data-icon="exit"></span><span data-i18n="outNow">Go outside</span></button>
+      </div>
       <div id="walkCard"></div>
       <div class="walk-nav">
         <button id="prevStep" class="round" aria-label="Back" data-i18n-aria="back"><span data-icon="back"></span></button>
@@ -140,6 +144,7 @@
         <input id="fromQ" type="search" placeholder="Search buildings" data-i18n-ph="fromPh" autocomplete="off" aria-controls="fromList" aria-label="Start building" data-i18n-aria="startBuilding">
       </div>
       <h2 id="signTitle" class="search-title" tabindex="-1" data-i18n="whichSign" hidden>Which sign do you see?</h2>
+      <h2 id="outTitle" class="search-title" tabindex="-1" data-i18n="getOut" hidden>Get me outside</h2>
       <div id="toPane" class="search-wrap" hidden>
         <input id="to" type="search" placeholder="Building or business (e.g. Chick-fil-A)" data-i18n-ph="toPh" autocomplete="off" aria-autocomplete="list" aria-controls="suggest" aria-label="Destination" data-i18n-aria="destination">
       </div>
@@ -148,6 +153,7 @@
       <button id="nearMe" class="locate-row" hidden><span data-icon="locate"></span><span><b data-i18n="locateMe">Locate me</b><small data-i18n="locateTitle">Find which tunnel building you're in using your phone's location</small></span></button>
       <button class="locate-row" id="signRow" data-lost hidden><span data-icon="signpost"></span><span><b data-i18n="whichSign">Which sign do you see?</b><small data-i18n="whichSignFrom">Find where you are from the tunnel signs</small></span></button>
       <div id="signPick" hidden></div>
+      <div id="outPick" hidden></div>
       <ul id="fromList" class="suggest" role="listbox" aria-label="Start building" data-i18n-aria="startBuilding" hidden></ul>
       <ul id="suggest" class="suggest" role="listbox" aria-label="Destination" data-i18n-aria="destination" hidden></ul>
     </div>

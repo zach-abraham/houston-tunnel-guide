@@ -35,6 +35,8 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 - The link preview picture and the sign-in email match the new look.
 - Still to look at on a walk: long ways round between close neighbors, which may be tunnels missing from OpenStreetMap: Alley Theatre to Calpine Center, 801 Travis to the Chase Building Annex, 1001 McKinney to 811 Main, City Hall to One Allen Center.
 
+- (12/23) "Get me outside" (item 20): the closest ways up to the street from your building, or from where you are in the middle of a walk, with the street address you come out at. The two doors that open straight onto the street are always listed. No exit has been checked in person yet.
+
 ## Borrowed from other wayfinding apps (scan 12/16)
 
 Feature ideas from rival tunnel, skyway and indoor-map apps and their reviews. Ideas only: never copy their data, maps or branding.
@@ -51,7 +53,7 @@ Feature ideas from rival tunnel, skyway and indoor-map apps and their reviews. I
 **Needs walk data**
 
 19. **Restrooms, ATMs and elevators chips** in the category row (Apple Maps indoor Browse, SkyMap, WalkUnderMTL). Washrooms were among the things Calgary respondents most often said were missing.
-20. **"Get me outside".** The nearest way up to the street, naming the street. HTX Tunnels claims it. Houston has only two direct street entrances, so the rest go through a lobby.
+20. **"Get me outside".** *(shipped 12/23; exits still need checking on walks)* The nearest way up to the street, naming the street. HTX Tunnels claims it. Houston has only two direct street entrances, so the rest go through a lobby.
 21. **Closure and detour alerts.** *(shipped 12/17, from shared reports instead of a file)* A small `closures.json` fetched when online, shown as a banner, with closed parts left out of routes. HallWiz pushes out closed sections without an app update. This is separate from regular hours (item 6).
 22. **Level cues.** Which elevator button to press, and whether it's stairs or an escalator (Minneapolis tells people to press "SK"). Pairs with item 7.
 23. **Nearest METRORail stop** *(shipped 12/17)*, **and garages and hotels connected to the tunnels** *(shipped 12/22)*, for visitors and drivers.

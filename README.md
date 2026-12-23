@@ -25,6 +25,7 @@ Walking directions through Houston's downtown tunnels that work **without GPS**.
 - In survey mode, **Still here** and **Gone** buttons confirm each listing with one tap, and each building's tunnel-door hours can be typed in or photographed.
 - **Plan a survey walk** picks the round trip from your building that checks the most in the time you have, as a checklist with directions between stops.
 - A shared link shows a picture and a short description in Messages and other apps.
+- **Get me outside** lists the closest ways up to the street from your building or from the middle of a walk, with steps to each.
 - Installable to the home screen (PWA) and cached for offline use.
 
 ## Run it on your computer
