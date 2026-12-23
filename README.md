@@ -1,10 +1,59 @@
 # Tunnel Guide (pilot)
 
-Walking directions through Houston's downtown tunnels that work **without GPS**. You pick the building you're in, the app finds the route over the tunnel network, and you follow step cards ("Turn left onto the Tunnel Loop · near Commerce Towers"), tapping **I'm here** at each turn. Everything is stored on the phone, so it works underground with no signal.
+**Walking directions through downtown Houston's pedestrian tunnels, where GPS doesn't reach.** You pick the building you're in, follow steps that name the real signs overhead, and tap **I'm here** at each turn. Everything is stored on the phone, so it works with no signal, in English and Spanish.
+
+**[Open the app](https://houston-tunnel-guide.htxautomations.workers.dev/)**
+
+<img src="docs/walking.png" alt="The walking screen: a large arrow in the tunnel's sign color, the sign to look for, and the route on a map" width="300">
+
+## Why
+
+The tunnels link dozens of downtown buildings, and it's easy to get lost in them. The app is tested by walking it. On one walk the steps were right and I still went the wrong way, because "turn right" means nothing when you don't know which way you're facing. So now there's a screen where you tap the tunnel names on the sign in front of you, and it tells you which one to follow.
+
+## Who can do what
+
+Anyone who signs in can report a locked door or a closed shop. A confirmed report changes the directions on everyone's phone, so a false one could send people the wrong way. That makes access control matter.
+
+| Role | Can do | Can't do |
+|---|---|---|
+| User | Send reports and read their own | Read anyone else's |
+| Business | Send new hours for its own listing | Publish them |
+| Moderator | Review reports, close a passage | Rewrite what was reported, see email addresses |
+| Admin | Change roles, read the audit log | Change their own role, edit the log |
+
+The app runs on people's phones, so it's treated as untrusted. The database enforces every rule:
+
+- **Least privilege:** all default access is removed, then given back one action at a time, down to single columns.
+- **Row-level security:** the database decides which rows each person can touch.
+- **Step-up sign-in:** an emailed code is enough to send a report. Changing roles or reading the log also needs an authenticator app code from the last 12 hours.
+- **No self-promotion:** roles change through one function, which checks that the caller is an admin and refuses to change their own role.
+- **Audit log:** the database records reviews, closures and role changes itself, and nobody using the app can edit it.
+
+One problem to design around: the sign-in service lets an older session add a new authenticator app, so someone with a stolen inbox could have added their own and passed the second step. The database now remembers each person's first authenticator app and accepts no other.
+
+The full rules are in [supabase/README.md](supabase/README.md).
+
+## How it's tested
+
+Every push runs more than 500 browser checks at phone and desktop size. A separate test acts as each role on a real Postgres database, and checks what must be refused as well as what must work.
+
+## How it was built
+
+I built it with Claude Code, an AI coding tool. I chose the problem, walked the tunnels, decided what to build and tested it on site. The AI wrote most of the code.
+
+**Built with:** JavaScript (no framework), Postgres and Supabase, Cloudflare Workers, GitHub Actions, OpenStreetMap data.
+
+## What isn't done
+
+Most shop listings and building exits haven't been checked in person, and the app says so. Door hours and step-free routes need more walks. [ROADMAP.md](ROADMAP.md) has the rest.
+
+---
+
+The rest of this page is the detail: every feature, how to run it, and how the data is kept up to date.
 
 ## What's in the pilot
 
-- Offline map of about 4.5 miles of mapped tunnels and 50 tunnel-connected buildings (from OpenStreetMap).
+- Offline map of about 4.5 miles of mapped tunnels and 56 tunnel-connected buildings (from OpenStreetMap).
 - A trip box with two lines, **From** and **To**. Tapping either opens a search screen with its box at the top, so the phone's keyboard never covers the results. **Locate me** (first in the From list, and a button on the map) uses the phone's location (GPS outside, Wi-Fi underground) to pick the building you're in. The route shows as soon as both ends are known; there is no "Get directions" button.
 - Category chips (Food, Coffee, Shops, Services) list places closest first by tunnel walking time from your building.
 - Search for a building or business. Routing finds the shortest tunnel path, prefers flat paths over stairs, and avoids unconfirmed links when it can.
