@@ -104,7 +104,8 @@ async function runFile(file) {
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
       return r.result.value;
     },
-    async goto(path = "") { await send("Page.navigate", { url: base + path }); await sleep(1500); await t.ready(); },
+    // the pause lets Chrome store what the page just saved: on a busy PC a reload could read the old copy (12/22)
+    async goto(path = "") { await sleep(400); await send("Page.navigate", { url: base + path }); await sleep(1500); await t.ready(); },
     // wait until the map data is loaded and main() has finished (trip restore, etc.)
     ready: () => t.eval(`new Promise((res) => { const w = () => window.__tunnel?.state.tunnelBuildings.length && document.readyState === "complete" ? setTimeout(res, 300) : setTimeout(w, 100); w(); })`),
     async size(width, height, mobile = false) {

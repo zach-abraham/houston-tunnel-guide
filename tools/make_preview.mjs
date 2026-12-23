@@ -1,7 +1,8 @@
 // Draw icons/preview.png (1200 × 630): the picture Messages, Slack and others show for a shared link.
 // Run: node tools/make_preview.mjs   (needs Node 22+ and Chrome or Edge; set CHROME_PATH if it isn't found)
 //
-// The map is drawn from data/houston.json with an example route on it, so run it again if the map changes a lot.
+// The map is drawn from data/houston.json with an example route on it, each tunnel in its sign color like in the
+// app, so run it again if the map or the recorded colors change a lot.
 // Keep the file under 300 KB: WhatsApp skips bigger ones.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -15,10 +16,15 @@ const [FROM, TO] = ["Wells Fargo Plaza", "The Shops at Houston Center"];
 const W = 1200, H = 630;
 
 const map = JSON.parse(readFileSync(join(ROOT, "data", "houston.json"), "utf8"));
+const signs = JSON.parse(readFileSync(join(ROOT, "data", "signs.json"), "utf8")).segments;
+const css = readFileSync(join(ROOT, "style.css"), "utf8");
+const cssVar = (name) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]+)`))?.[1] ?? (() => { throw new Error(`no --${name} in style.css`); })();
+const colorOf = (way) => { const c = signs[map.ways[way].name]?.color; return cssVar(c ? `sign-${c}` : "no-sign"); };
 const building = (name) => map.tunnelBuildings.find((b) => b.name === name) ?? (() => { throw new Error(`no building called ${name}`); })();
 
 // ---- the example route: shortest path between the two entrances
 const links = new Map();
+const wayOf = new Map(map.edges.flatMap(([a, b, , way]) => [[`${a}-${b}`, way], [`${b}-${a}`, way]]));
 for (const [a, b, len] of map.edges) for (const [x, y] of [[a, b], [b, a]]) { if (!links.has(x)) links.set(x, []); links.get(x).push([y, len]); }
 const start = building(FROM).entry, end = building(TO).entry, dist = new Map([[start, 0]]), came = new Map(), done = new Set();
 while (!done.has(end)) {
@@ -39,25 +45,29 @@ const k = Math.min(area.w / (Math.max(...xs) - Math.min(...xs)), area.h / (Math.
 const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
 const xy = (ll) => { const [x, y] = flat(ll); return `${(area.x + area.w / 2 + (x - cx) * k).toFixed(1)},${(area.y + area.h / 2 + (y - cy) * k).toFixed(1)}`; };
 const line = (pts) => pts.map(xy).join(" ");
-const dot = (ll, color) => { const [x, y] = xy(ll).split(","); return `<circle cx="${x}" cy="${y}" r="17" fill="${color}" stroke="#14181f" stroke-width="7"/>`; };
+const dot = (ll, color) => { const [x, y] = xy(ll).split(","); return `<circle cx="${x}" cy="${y}" r="17" fill="${color}" stroke="${BG}" stroke-width="7"/>`; };
+
+const [BG, PANEL, INK, MUTED] = ["bg", "panel-2", "ink", "muted"].map(cssVar);
+const stroke = (pts, color, width, more = "") => `<polyline points="${line(pts)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const legs = route.slice(1).map((n, i) => [[at(route[i]), at(n)], colorOf(wayOf.get(`${route[i]}-${n}`))]);
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0.44" stop-color="#14181f"/><stop offset="0.6" stop-color="#14181f" stop-opacity="0"/></linearGradient></defs>
-  <rect width="${W}" height="${H}" fill="#0f1319"/>
-  ${map.streets.map((s) => `<polyline points="${line(s.line)}" fill="none" stroke="#1d242e" stroke-width="7"/>`).join("")}
-  ${map.buildings.filter((b) => b.tunnel).map((b) => `<polygon points="${line(b.poly)}" fill="#2a3445" stroke="#53637a" stroke-width="1.5"/>`).join("")}
-  ${map.edges.map(([a, b]) => `<polyline points="${line([at(a), at(b)])}" stroke="#7a5a24" stroke-width="7" stroke-linecap="round"/>`).join("")}
+  <defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0.46" stop-color="${BG}"/><stop offset="0.6" stop-color="${BG}" stop-opacity="0"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="${BG}"/>
+  ${map.streets.map((s) => stroke(s.line, "#1b2029", 7)).join("")}
+  ${map.buildings.filter((b) => b.tunnel).map((b) => `<polygon points="${line(b.poly)}" fill="${PANEL}" stroke="#3a4350" stroke-width="1.5"/>`).join("")}
+  <g opacity="0.5">${map.edges.map(([a, b, , way]) => stroke([at(a), at(b)], colorOf(way), 6)).join("")}</g>
   <rect width="${W}" height="${H}" fill="url(#fade)"/>
-  <polyline points="${line(route.map(at))}" fill="none" stroke="#14181f" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="${line(route.map(at))}" fill="none" stroke="#ffb547" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-  ${dot(at(start), "#5fd39a")}${dot(at(end), "#ffffff")}
-  <g font-family="'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" fill="#f2f4f7">
-    <image href="${pathToFileURL(join(ROOT, "icons", "icon-512.png"))}" x="64" y="92" width="112" height="112" clip-path="inset(0 round 24px)"/>
-    <text x="64" y="300" font-size="76" font-weight="700">Tunnel Guide</text>
-    <text x="64" y="360" font-size="34" fill="#ffb547" font-weight="600">Downtown Houston, underground</text>
-    <text x="64" y="436" font-size="31" fill="#c9d1dc">Step-by-step walking directions.</text>
-    <text x="64" y="480" font-size="31" fill="#c9d1dc">No GPS or signal needed.</text>
-    <text x="${W - 24}" y="${H - 20}" font-size="17" fill="#8b96a5" text-anchor="end">Map data © OpenStreetMap contributors</text>
+  ${stroke(route.map(at), BG, 28)}${stroke(route.map(at), INK, 20)}
+  ${legs.map(([pts, color]) => stroke(pts, color, 13)).join("")}
+  ${dot(at(start), INK)}${dot(at(end), INK)}
+  <g font-family="Overpass, sans-serif" fill="${INK}">
+    <image href="${pathToFileURL(join(ROOT, "icons", "icon-512.png"))}" x="64" y="88" width="112" height="112" clip-path="inset(0 round 24px)"/>
+    <text x="64" y="300" font-size="80" font-weight="800" letter-spacing="-1">Tunnel Guide</text>
+    <text x="64" y="356" font-size="34" font-weight="700">Downtown Houston, underground</text>
+    <text x="64" y="432" font-size="30" fill="${MUTED}">Walking directions that follow</text>
+    <text x="64" y="474" font-size="30" fill="${MUTED}">the signs. No signal needed.</text>
+    <text x="${W - 24}" y="${H - 20}" font-size="17" fill="${MUTED}" text-anchor="end">Map data © OpenStreetMap contributors</text>
   </g></svg>`;
 
 const chrome = [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
@@ -65,7 +75,7 @@ const chrome = [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome/Applica
 if (!chrome) throw new Error("No Chrome found. Set CHROME_PATH.");
 const dir = mkdtempSync(join(tmpdir(), "tunnel-preview-"));
 try {
-  writeFileSync(join(dir, "page.html"), `<!doctype html><meta charset="utf-8"><style>body{margin:0}svg{display:block}</style>${svg}`);
+  writeFileSync(join(dir, "page.html"), `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Overpass;font-weight:400 900;src:url("${pathToFileURL(join(ROOT, "vendor", "overpass", "overpass-latin.woff2"))}")}body{margin:0}svg{display:block}</style>${svg}`);
   execFileSync(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--allow-file-access-from-files", `--user-data-dir=${join(dir, "profile")}`,
     `--window-size=${W},${H}`, `--screenshot=${OUT}`, pathToFileURL(join(dir, "page.html")).href], { stdio: "ignore" });
   console.log(`icons/preview.png, ${Math.round(statSync(OUT).size / 1024)} KB, ${FROM} → ${TO}`);

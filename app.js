@@ -71,6 +71,8 @@
     coffee: svg(`<path d="M4.5 9h11v5.5a4.5 4.5 0 0 1-4.5 4.5h-2a4.5 4.5 0 0 1-4.5-4.5zM15.5 10.5h1.7a2.3 2.3 0 0 1 0 4.6h-1.7M8 3.2v2.6M11.5 3.2v2.6"/>`),
     bag: svg(`<path d="M5 8h14l-1 12.5H6zM9 8V6.5a3 3 0 0 1 6 0V8"/>`),
     scissors: svg(`<circle cx="6" cy="6.5" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><path d="M8.2 8.2L20 19M8.2 15.8L20 5"/>`),
+    parking: svg(`<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M9.8 16.5v-9h3a2.7 2.7 0 0 1 0 5.4h-3"/>`),
+    bed: svg(`<path d="M3.5 19V6M3.5 16h17M20.5 19v-5a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="12" r="1.8"/>`),
     share: svg(`<path d="M12 15V3.5M12 3.5L8 7.5M12 3.5l4 4M5.5 12v7.5h13V12"/>`),
     tram: svg(`<rect x="6" y="4" width="12" height="13" rx="3"/><path d="M6 11.5h12M9 20.5l1.5-3.5M15 20.5L13.5 17M9.3 14.3h.01M14.7 14.3h.01"/>`),
     speaker: svg(`<path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>`),
@@ -502,7 +504,7 @@
     steps.push({
       node: path[path.length - 1], brg: legs[legs.length - 1]?.lastBrg ?? 0, kind: "arrive",
       text: place ? (place.spot ? tr("arriveSpot", toB.name, place.name, place.spot) : tr("arriveHere", toB.name, place.name)) : tr("arrive", toB.name),
-      meta: place ? [place.level === "tunnel" ? tr("levelTunnel") : place.level === "street" ? tr("levelStreet") : "", place.suite ? tr("suite", place.suite) : "", place.note, place.checked ? tr("checkedInPerson", fmtDate(place.checked)) : tr("notConfirmedInPerson")].filter(Boolean).join(" · ")
+      meta: place ? [place.level === "tunnel" ? tr("levelTunnel") : place.level === "street" ? tr("levelStreet") : "", place.suite ? tr("suite", place.suite) : "", (LANG === "es" && place.noteEs) || place.note, place.checked ? tr("checkedInPerson", fmtDate(place.checked)) : tr("notConfirmedInPerson")].filter(Boolean).join(" · ")
         : tr("arriveMeta"),
     });
     return steps;
@@ -790,6 +792,7 @@
   }
   // Posted hours (data/places.json, from each business's page or Downtown Houston+), Central time.
   function placeStatus(p) {
+    if (p.category === "Hotel") return { cls: "muted", text: "", open: true }; // a front desk doesn't close
     if (!p.hours) return { cls: "muted", text: tr("hoursUnknown"), open: null };
     if (!isOpen(p.hours)) return { cls: "closed", text: tr("closedOpens", nextOpen(p.hours)), open: false };
     const left = toMin(p.hours.close) - nowParts().min;
@@ -1092,6 +1095,7 @@
     haircut: ["hair", "barber", "salon"], barber: ["barber"], salon: ["salon", "hair", "beauty"],
     shoes: ["shoe"], shine: ["shoeshine"], print: ["print", "copy"], printing: ["print", "copy"], copies: ["copy", "print"],
     dentist: ["dental", "dentistry"], doctor: ["clinic", "chiropractor", "airrosti"], eye: ["eye", "vision"], glasses: ["eye", "vision"],
+    garage: ["parking"], park: ["parking"], valet: ["parking"], stay: ["hotel"], motel: ["hotel"],
     gym: ["fitness"], workout: ["fitness"], laundry: ["cleaners"], gifts: ["gift"], card: ["cards"], jewelry: ["jewel"],
     newspaper: ["news"], magazine: ["news"], snacks: ["sundries", "newsstand", "newstand"],
     bbq: ["bbq", "barbeque"], barbecue: ["bbq", "barbeque"], burger: ["burger", "patties"], burgers: ["burger", "patties"],
@@ -1106,7 +1110,7 @@
     corte: ["hair", "barber", "salon"], barberia: ["barber"], peluqueria: ["hair", "salon", "beauty"], zapatos: ["shoe"],
     imprenta: ["print", "copy"], copias: ["copy", "print"], dentista: ["dental", "dentistry"], medico: ["clinic", "chiropractor"], clinica: ["clinic"],
     lentes: ["eye", "vision"], gimnasio: ["fitness"], tintoreria: ["cleaners"], lavanderia: ["cleaners"], regalos: ["gift"], tarjetas: ["cards"],
-    joyeria: ["jewel"], periodico: ["news"], revistas: ["news"], estacionamiento: ["parking"], hamburguesa: ["burger", "patties"],
+    joyeria: ["jewel"], periodico: ["news"], revistas: ["news"], estacionamiento: ["parking"], garaje: ["parking"], estacionar: ["parking"], hospedaje: ["hotel"], hamburguesa: ["burger", "patties"],
     mexicana: ["mexican", "taco", "tex mex", "bullritos", "taquiza"], china: ["china", "wok", "asian"], ensalada: ["salata", "salad", "farro"],
     postre: ["cookie", "cupcake"], pollo: ["chicken", "chick fil a"],
   };
@@ -1158,8 +1162,9 @@
   function placeItem(p) {
     const onMap = state.tunnelBuildings.some((b) => b.name === p.building);
     const cost = onMap ? walkCost(p.building) : null;
-    const st = p.hours ? placeStatus(p) : null, head = `${walkLabel(cost)}${tr(`cat_${p.category}`)} · ${p.building}${p.spot ? " " + p.spot : ""}${onMap ? "" : tr("notOnMapYet")}`;
-    return { type: "place", name: p.building, label: p.name, cost, ok: onMap,
+    const st = p.hours ? placeStatus(p) : null, head = `${walkLabel(cost)}${tr(`cat_${p.category}`)}${p.name === p.building ? "" : ` · ${p.building}`}${p.spot ? " " + p.spot : ""}${onMap ? "" : tr("notOnMapYet")}`;
+    // A garage or hotel can be the building itself, so go to the building.
+    return { type: p.name === p.building ? "building" : "place", name: p.building, label: p.name, cost, ok: onMap,
       sub: `${head}${st ? ` · ${st.text}` : ""} · ${checkedText(p)}`,
       subHtml: `${esc(head)}${st ? ` · <span class="${st.cls}">${esc(st.text)}</span>` : ""} · ${esc(checkedText(p))}` };
   }
@@ -1178,10 +1183,13 @@
     if (!words.length) return [];
     const rank = (x) => [x.score, x.cost == null ? Infinity : x.cost];
     const byRank = (a, b) => { const [s1, c1] = rank(a), [s2, c2] = rank(b); return s1 - s2 || c1 - c2; };
-    const places = allPlaces().map((p) => ({ p, score: matchScore(words, `${p.name} ${p.category}`, `${p.building} ${p.spot || ""}`, p.name) }))
+    const found = allPlaces().map((p) => ({ p, score: matchScore(words, `${p.name} ${p.category}`, `${p.building} ${p.spot || ""}`, p.name) }))
       .filter((x) => x.score != null).map((x) => ({ ...placeItem(x.p), score: x.score })).sort(byRank);
+    // A garage or hotel that is a whole building is listed once, in the building's place in the order.
+    const own = new Map(found.filter((x) => x.type === "building").map((x) => [x.name, x]));
     const blds = state.tunnelBuildings.map((b) => ({ b, score: matchScore(words, "", `${b.name} ${b.address || ""}`, b.name) }))
-      .filter((x) => x.score != null).map((x) => ({ ...buildingItem(x.b), score: x.score })).sort(byRank);
+      .filter((x) => x.score != null).map((x) => ({ ...(own.get(x.b.name) || buildingItem(x.b)), score: x.score })).sort(byRank);
+    const places = found.filter((x) => x.type !== "building" || !blds.some((b) => b.name === x.name));
     const stops = state.rail.map((st) => ({ st, score: matchScore(words, `${st.name} ${RAIL_WORDS}`, st.lines.map((l) => `${l} line linea`).join(" "), st.name) }))
       .filter((x) => x.score === 0).map((x) => ({ ...stopItem(x.st), score: 0 })).sort(byRank);
     // A building you're naming ("1000 main") comes first, then exact matches (places, then buildings),
@@ -1877,7 +1885,7 @@
     const head = `<h3>${esc(tr("nearbyHead", tr(`plural_${cat}`), state.from.name, state.openNow, !isOpen(CFG.hours)))}</h3>` +
       (state.openNow && hidden ? `<p class="muted small">${esc(tr("hiddenCount", hidden))}</p>` : "");
     box.innerHTML = head + (items.length
-      ? `<ul class="list">${items.map((x, i) => `<li data-i="${i}"${x.st.open === false ? ' class="is-closed"' : ""}><span>${esc(x.p.name)}<small>${esc(walkLabel(x.cost))}${esc(x.p.building)}${x.p.spot ? " " + esc(x.p.spot) : ""} · ${checkedSpan(x.p)}</small></span><span class="status ${x.st.cls}">${esc(x.st.text)}</span></li>`).join("")}</ul>` +
+      ? `<ul class="list">${items.map((x, i) => `<li data-i="${i}"${x.st.open === false ? ' class="is-closed"' : ""}><span>${esc(x.p.name)}<small>${esc(walkLabel(x.cost))}${esc(x.p.name === x.p.building ? tr("wholeBuilding") : x.p.building)}${x.p.spot ? " " + esc(x.p.spot) : ""} · ${checkedSpan(x.p)}</small></span><span class="status ${x.st.cls}">${esc(x.st.text)}</span></li>`).join("")}</ul>` +
         (found.length > items.length ? `<button class="link more" data-all>${esc(tr("showAll", found.length))}</button>` : "")
       : `<p class="muted small">${esc(state.openNow ? tr("nothingOpen") : tr("nothingListed"))}</p>`);
     box.hidden = false;
@@ -2143,7 +2151,7 @@
       const li = e.target.closest("li");
       if (!li) return;
       const x = state.nearby[+li.dataset.i];
-      setTo({ type: "place", name: x.p.building, label: x.p.name });
+      setTo({ type: x.p.name === x.p.building ? "building" : "place", name: x.p.building, label: x.p.name });
       closeNearby();
       plan();
     });

@@ -1,5 +1,5 @@
 {
-  "note": "Businesses in the tunnels. 'building' must match a building name in houston.json (after signs.json renames). 'checked' is the date someone confirmed it in person; null means not confirmed yet. 'spot' is the number on the tunnel directory sign. 'hours' are posted hours from the business's own page or its Downtown Houston+ listing ('hoursSource', seen on 'hoursSeen'); 'hoursPosted' is the text as posted. Posted hours that look wrong are kept in 'hoursPosted' with a 'hoursNote' but not used.",
+  "note": "Businesses in the tunnels. 'building' must match a building name in houston.json (after signs.json renames). 'checked' is the date someone confirmed it in person; null means not confirmed yet. 'spot' is the number on the tunnel directory sign. 'hours' are posted hours from the business's own page or its Downtown Houston+ listing ('hoursSource', seen on 'hoursSeen'); 'hoursPosted' is the text as posted. Posted hours that look wrong are kept in 'hoursPosted' with a 'hoursNote' but not used. 'noteEs' is the note in Spanish. Parking lists only garages the public can use that a source says connect to the tunnels; Hotel only connected hotels.",
   "places": [
     {
       "id": "cfa-one-allen-center",
@@ -2903,6 +2903,360 @@
       "source": "https://lgbtq.visithoustontexas.com/listings/cellar7/30245/",
       "checked": null,
       "hours": null
+    },
+    {
+      "id": "park-theater-district-parking",
+      "name": "Theater District Parking",
+      "category": "Parking",
+      "building": "Jones Hall",
+      "hours": null,
+      "source": "https://houstonsymphony.org/?p=4943",
+      "checked": null,
+      "note": "The Green, Yellow and Blue garages under the theaters.",
+      "noteEs": "Los garajes Green, Yellow y Blue, debajo de los teatros."
+    },
+    {
+      "id": "park-mckinney-place-garage",
+      "name": "McKinney Place Garage",
+      "category": "Parking",
+      "building": "McKinney Place",
+      "hours": null,
+      "source": "https://parkchirp.com/facilities/mckinney-place/",
+      "checked": null,
+      "note": "Drive in at 930 Main.",
+      "noteEs": "Entrada para autos: 930 Main."
+    },
+    {
+      "id": "park-regency-garage",
+      "name": "Regency Garage",
+      "category": "Parking",
+      "building": "Hyatt Regency Hotel Parking Garage",
+      "hours": null,
+      "source": "https://parkchirp.com/facilities/regency-garage",
+      "checked": null,
+      "note": "Drive in at 611 Clay.",
+      "noteEs": "Entrada para autos: 611 Clay."
+    },
+    {
+      "id": "park-esperson-garage",
+      "name": "Esperson Garage",
+      "category": "Parking",
+      "building": "Niels Esperson Building",
+      "hours": null,
+      "source": "https://parkchirp.com/facilities/esperson-garage",
+      "checked": null,
+      "note": "Drive in at 806 Rusk. Visitors on weekdays only.",
+      "noteEs": "Entrada para autos: 806 Rusk. Visitantes solo entre semana."
+    },
+    {
+      "id": "park-1001-mckinney-garage",
+      "name": "1001 McKinney Garage",
+      "category": "Parking",
+      "building": "1001 McKinney",
+      "hours": null,
+      "source": "https://www.propark.com/facilities/parking-for-1001-mckinney/",
+      "checked": null,
+      "note": "Drive in at 900 Fannin. Tunnel door open in business hours.",
+      "noteEs": "Entrada para autos: 900 Fannin. Puerta al túnel en horario de oficina."
+    },
+    {
+      "id": "park-alley-theatre-garage",
+      "name": "Alley Theatre Garage",
+      "category": "Parking",
+      "building": "Alley Theatre",
+      "hours": null,
+      "source": "https://www.propark.com/facilities/parking-for-alley-theatre",
+      "checked": null,
+      "note": "Drive in at 513 Smith. Tunnel door open in business hours.",
+      "noteEs": "Entrada para autos: 513 Smith. Puerta al túnel en horario de oficina."
+    },
+    {
+      "id": "park-walker-main-garage",
+      "name": "Walker @ Main Garage",
+      "category": "Parking",
+      "building": "Walker @ Main",
+      "hours": null,
+      "source": "https://pennzoilplace.com/parking.php",
+      "checked": null,
+      "note": "Drive in at 925 Walker.",
+      "noteEs": "Entrada para autos: 925 Walker."
+    },
+    {
+      "id": "park-bank-of-america-tower-garage",
+      "name": "Bank of America Tower Garage",
+      "category": "Parking",
+      "building": "Bank of America Tower Garage",
+      "hours": null,
+      "source": "https://www.walterpmoore.com/news/houstons-bank-of-america-tower-garage-is-an-urban-oasis",
+      "checked": null
+    },
+    {
+      "id": "hotel-jw-marriott-houston-downtown",
+      "name": "JW Marriott Houston Downtown",
+      "category": "Hotel",
+      "building": "JW Marriott Houston Downtown",
+      "hours": null,
+      "source": "https://www.marriott.com/en-us/hotels/houdj-jw-marriott-houston-downtown/experiences/",
+      "checked": null
+    },
+    {
+      "id": "hotel-hyatt-regency-houston",
+      "name": "Hyatt Regency Houston",
+      "category": "Hotel",
+      "building": "Hyatt Regency Houston",
+      "hours": null,
+      "source": "https://assets.hyatt.com/content/dam/hyatt/hyattdam/documents/2022/03/08/1121/Hyatt-Regency-Houston-Fact-Sheet-English.pdf",
+      "checked": null
+    },
+    {
+      "id": "hotel-c-baldwin-hotel",
+      "name": "C. Baldwin Hotel (by skybridge)",
+      "category": "Hotel",
+      "building": "One Allen Center",
+      "hours": null,
+      "source": "https://lgbtq.visithoustontexas.com/listings/c-baldwin-hotel/22163/",
+      "checked": null,
+      "note": "At 400 Dallas. Skybridges link the hotel to the Allen Center buildings, so go up from here.",
+      "noteEs": "En 400 Dallas. Puentes peatonales unen el hotel con los edificios Allen Center; suba desde aquí."
+    },
+    {
+      "id": "ov-post-oak-grill-centerpoint-energy-tower-1111-louisiana",
+      "name": "Post Oak Grill",
+      "category": "Food",
+      "building": "CenterPoint Energy Tower (1111 Louisiana)",
+      "suite": "B",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "11:00",
+        "close": "14:00"
+      },
+      "source": "https://www.postoakgrill.com/",
+      "hoursPosted": "Mon-Fri 11:00 AM-2:00 PM",
+      "hoursSource": "https://www.postoakgrill.com/",
+      "hoursSeen": "2026-12-22",
+      "checked": null
+    },
+    {
+      "id": "ov-prosperity-bank-811-louisiana",
+      "name": "Prosperity Bank",
+      "category": "Service",
+      "building": "811 Louisiana",
+      "source": "https://banks.data.fdic.gov/bankfind-suite/bankfind",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-smoothie-factory-mckinney-place",
+      "name": "Smoothie Factory",
+      "category": "Coffee",
+      "building": "McKinney Place",
+      "source": "https://ritual.co/order/smoothie-factory-mckinney-place-930-main-street-houston/2baa",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-arabella-mediterranean-kitchen-grill-commerce-towers",
+      "name": "Arabella Mediterranean Kitchen + Grill",
+      "category": "Food",
+      "building": "Commerce Towers",
+      "suite": "M",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "11:00",
+        "close": "15:00"
+      },
+      "source": "https://business.google.com/v/arabella/011714751731906622208/fa1f/_",
+      "hoursPosted": "Mon-Fri 11:00 AM-3:00 PM",
+      "hoursSource": "https://business.google.com/v/arabella/011714751731906622208/fa1f/_",
+      "hoursSeen": "2026-12-22",
+      "checked": null
+    },
+    {
+      "id": "ov-real-agave-enterprise-plaza",
+      "name": "Real Agave",
+      "category": "Food",
+      "building": "Enterprise Plaza",
+      "level": "street",
+      "source": "https://houstonrestaurantweeks.com/restaurants/hrw-2026-august/real-agave/",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-morton-s-the-steakhouse-1001-mckinney",
+      "name": "Morton's The Steakhouse",
+      "category": "Food",
+      "building": "1001 McKinney",
+      "suite": "A4",
+      "source": "https://www.mortons.com/location/mortons-the-steakhouse-houston-tx-downtown/",
+      "hoursPosted": "Sun 4-9 PM; Mon-Thu 11 AM-9 PM; Fri 11 AM-10 PM; Sat 4-10 PM",
+      "hoursSource": "https://www.mortons.com/location/mortons-the-steakhouse-houston-tx-downtown/",
+      "hoursSeen": "2026-12-22",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-executive-eye-care-one-shell-plaza",
+      "name": "Executive Eye Care",
+      "category": "Service",
+      "building": "One Shell Plaza",
+      "level": "tunnel",
+      "suite": "M175",
+      "source": "https://my.imatrix.com/0008000/",
+      "hoursPosted": "Mon-Thu 8:30 AM-4:00 PM; Fri 8:30 AM-3:00 PM",
+      "hoursSource": "https://my.imatrix.com/0008000/",
+      "hoursSeen": "2026-12-22",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-strato-550-wedge-international-tower",
+      "name": "Strato 550",
+      "category": "Food",
+      "building": "Wedge International Tower",
+      "source": "https://www.strato550.com/",
+      "hoursPosted": "Lunch Mon-Fri 11 AM-2 PM; Lounge Tue-Fri 3-6 PM (the page footer says lunch to 3 PM, lounge 4-8 PM)",
+      "hoursSource": "https://www.strato550.com/",
+      "hoursSeen": "2026-12-22",
+      "note": "On the 43rd floor.",
+      "noteEs": "En el piso 43.",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-today-s-vision-mckinney-place",
+      "name": "Today's Vision",
+      "category": "Service",
+      "building": "McKinney Place",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:30",
+        "close": "17:00"
+      },
+      "source": "https://www.todaysvisiondowntown.com/",
+      "hoursPosted": "Mon-Fri 9:30 AM-5:00 PM; Sat by appointment",
+      "hoursSource": "https://www.todaysvisiondowntown.com/",
+      "hoursSeen": "2026-12-22",
+      "checked": null
+    },
+    {
+      "id": "ov-priority-trust-credit-union-bob-lanier-public-works-building",
+      "name": "Priority Trust Credit Union",
+      "category": "Service",
+      "building": "Bob Lanier Public Works Building",
+      "level": "street",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "16:30"
+      },
+      "source": "https://prioritytrustcu.org/about-us/locations/",
+      "hoursPosted": "Mon-Fri 9 AM-4:30 PM",
+      "hoursSource": "https://prioritytrustcu.org/about-us/locations/",
+      "hoursSeen": "2026-12-22",
+      "checked": null
+    },
+    {
+      "id": "ov-leaf-grain-jpmorgan-chase-tower",
+      "name": "Leaf & Grain",
+      "category": "Food",
+      "building": "JPMorgan Chase Tower",
+      "level": "tunnel",
+      "suite": "B 1005",
+      "source": "https://eatlg.com/locations",
+      "hoursPosted": "Mon-Thu 11 AM-3 PM; Fri 11 AM-2 PM",
+      "hoursSource": "https://eatlg.com/locations",
+      "hoursSeen": "2026-12-22",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-ibc-bank-1001-mckinney",
+      "name": "IBC Bank",
+      "category": "Service",
+      "building": "1001 McKinney",
+      "suite": "150",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "17:00"
+      },
+      "source": "https://www.ibc.com/locations",
+      "hoursPosted": "Mon-Fri 9 AM-5 PM",
+      "hoursSource": "https://www.ibc.com/locations",
+      "hoursSeen": "2026-12-22",
+      "checked": null
+    },
+    {
+      "id": "ov-amegy-bank-mellie-esperson-building",
+      "name": "Amegy Bank",
+      "category": "Service",
+      "building": "Mellie Esperson Building",
+      "source": "https://banks.data.fdic.gov/bankfind-suite/bankfind",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-dhl-express-service-point-niels-esperson-building",
+      "name": "DHL Express Service Point",
+      "category": "Service",
+      "building": "Niels Esperson Building",
+      "suite": "150",
+      "source": "https://locations.us.express.dhl.com/tx/houston/808-travis-street",
+      "checked": null,
+      "hours": null
+    },
+    {
+      "id": "ov-wells-fargo-bank-wells-fargo-plaza",
+      "name": "Wells Fargo Bank",
+      "category": "Service",
+      "building": "Wells Fargo Plaza",
+      "level": "tunnel",
+      "hours": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "open": "09:00",
+        "close": "17:00"
+      },
+      "source": "https://locations.wellsfargo.com/tx/houston/1000-louisiana-st-tunnel-level",
+      "hoursPosted": "Mon-Fri 9 AM-5 PM",
+      "hoursSource": "https://locations.wellsfargo.com/tx/houston/1000-louisiana-st-tunnel-level",
+      "hoursSeen": "2026-12-22",
+      "checked": null
     }
   ]
 }

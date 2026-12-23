@@ -16,7 +16,7 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 - Live closures (item 21): a moderator accepts a "door is blocked" report, taps the closed hallway on a small map, and every phone routes around it until it expires or is reopened. Your own report counts on your phone at once, with no signal or account.
 - Admin screen (rest of item 10): people, roles, which business runs which listing, and the activity log, behind a second sign-in step with an authenticator app.
 - Businesses can send new hours for their own listing; a moderator publishes them with one tap.
-- METRORail stops (first half of item 23): on the map, in search, and the closest one on each route. Garages and hotels are still to do.
+- METRORail stops (first half of item 23): on the map, in search, and the closest one on each route. Garages and hotels followed on 12/22.
 - One-tap "Still here" and "Gone" checks in survey mode. A moderator's checks go live for everyone.
 - Survey walk planner, and tunnel-door hours in survey mode (the recording half of item 6; warnings and routing need the data first). Checking all 43 connected buildings takes about 200 minutes, so plan on four or five walks.
 - Backups an admin can download and the owner can restore, a check-in job that watches the site and the database, and a picture for shared links.
@@ -29,8 +29,10 @@ Ideas ranked by value against effort. Sources: walk 1 (12/16), comparable apps (
 
 - Six street addresses with no directions now have them: 930 Main, 919 Milam, 811 Louisiana, 801 Louisiana, 801 Travis and 1111 Louisiana (`outlines` in `data/signs.json`).
 - Every building pair was walked in a test (`tests/routes.test.mjs`). Fixed: "Keep straight" steps that changed nothing, last steps that named the neighbor instead of the destination, signs for McKinney Place Garage while walking away from it, and empty-looking routes between buildings that share a tunnel point.
-- A reviewed list of missing businesses (`tools/directory-picks.json`), added with `python tools/add_directory.py`: 62 new places, two closed ones removed and Comerica renamed Fifth Third. The 45 maybes are still in the file.
+- A reviewed list of missing businesses (`tools/directory-picks.json`), added with `python tools/add_directory.py`: 62 new places, two closed ones removed and Comerica renamed Fifth Third. Of the 45 maybes, a second look the same day added 15, dropped 7 that closed or are in another building, and left 23 in the file.
 - "Which sign do you see?" (walk 12/22: lost under 919 Milam because "turn right" means nothing until you know which way you face). Tap the tunnel names on the sign in front of you and the building or a shop you can see; it says which arrow to follow, which building means you went the wrong way, and restarts the steps from there. On the first, route and walking screens.
+- Parking and Hotels chips (rest of item 23): eight public garages and three hotels that a source says connect to the tunnels. Left out until someone checks on foot: the Hobby Center, One Market Square, 2 Houston Center, Highlight and Allen Center garages, 1311 Louisiana (tunnel yes, public parking unclear), and the Four Seasons.
+- The link preview picture and the sign-in email match the new look.
 - Still to look at on a walk: long ways round between close neighbors, which may be tunnels missing from OpenStreetMap: Alley Theatre to Calpine Center, 801 Travis to the Chase Building Annex, 1001 McKinney to 811 Main, City Hall to One Allen Center.
 
 ## Borrowed from other wayfinding apps (scan 12/16)
@@ -52,7 +54,7 @@ Feature ideas from rival tunnel, skyway and indoor-map apps and their reviews. I
 20. **"Get me outside".** The nearest way up to the street, naming the street. HTX Tunnels claims it. Houston has only two direct street entrances, so the rest go through a lobby.
 21. **Closure and detour alerts.** *(shipped 12/17, from shared reports instead of a file)* A small `closures.json` fetched when online, shown as a banner, with closed parts left out of routes. HallWiz pushes out closed sections without an app update. This is separate from regular hours (item 6).
 22. **Level cues.** Which elevator button to press, and whether it's stairs or an escalator (Minneapolis tells people to press "SK"). Pairs with item 7.
-23. **Nearest METRORail stop** *(shipped 12/17)*, **and garages and hotels connected to the tunnels,** for visitors and drivers.
+23. **Nearest METRORail stop** *(shipped 12/17)*, **and garages and hotels connected to the tunnels** *(shipped 12/22)*, for visitors and drivers.
 24. **"You may walk through" note.** Tell first-timers that lobbies are open to tunnel walkers on weekdays. A Calgary respondent thought the +15 was private for months. Confirm the wording with Downtown Houston+ first.
 
 **Avoid** (from rival reviews): surprise charges and pop-up ads, a dot that jumps backward (ours already never moves back), drawing unverified links as real (ours are dashed), slow or crashing screens, hidden controls, and color-only cues (our chips keep text).

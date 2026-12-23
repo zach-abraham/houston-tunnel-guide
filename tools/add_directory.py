@@ -16,7 +16,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-KEEP = ("name", "category", "building", "level", "suite", "hours", "source", "hoursPosted", "hoursSource", "hoursSeen")
+KEEP = ("name", "category", "building", "level", "suite", "hours", "source", "hoursPosted", "hoursSource", "hoursSeen", "note", "noteEs")
 
 
 def main() -> int:

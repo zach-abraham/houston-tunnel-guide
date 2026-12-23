@@ -670,6 +670,239 @@
    "suite": "A",
    "why": "Visit Houston, 2026",
    "source": "https://lgbtq.visithoustontexas.com/listings/cellar7/30245/"
+  },
+  {
+   "name": "Post Oak Grill",
+   "category": "Food",
+   "building": "CenterPoint Energy Tower (1111 Louisiana)",
+   "level": null,
+   "suite": "B",
+   "source": "https://www.postoakgrill.com/",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "11:00",
+    "close": "14:00"
+   },
+   "hoursPosted": "Mon-Fri 11:00 AM-2:00 PM",
+   "hoursSource": "https://www.postoakgrill.com/",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; The restaurant's own site (footer 2025) lists the Downtown location in the CenterPoint Energy Building with weekday lunch hours; no closing report found."
+  },
+  {
+   "name": "Prosperity Bank",
+   "category": "Service",
+   "building": "811 Louisiana",
+   "level": null,
+   "suite": null,
+   "source": "https://banks.data.fdic.gov/bankfind-suite/bankfind",
+   "why": "was a maybe; The FDIC branch list dated 12/18/2026 shows its Downtown Branch at 811 Louisiana as full service."
+  },
+  {
+   "name": "Smoothie Factory",
+   "category": "Coffee",
+   "building": "McKinney Place",
+   "level": null,
+   "suite": null,
+   "source": "https://ritual.co/order/smoothie-factory-mckinney-place-930-main-street-houston/2baa",
+   "why": "was a maybe; The live Ritual order page for the McKinney Place store showed the next opening as 7:00 AM Wednesday when checked on Tuesday 12/22/2026; the chain's own locator could not be read."
+  },
+  {
+   "name": "Arabella Mediterranean Kitchen + Grill",
+   "category": "Food",
+   "building": "Commerce Towers",
+   "level": null,
+   "suite": "M",
+   "source": "https://business.google.com/v/arabella/011714751731906622208/fa1f/_",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "11:00",
+    "close": "15:00"
+   },
+   "hoursPosted": "Mon-Fri 11:00 AM-3:00 PM",
+   "hoursSource": "https://business.google.com/v/arabella/011714751731906622208/fa1f/_",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; Its live Google business page lists 914 Main, Suite M with weekday lunch hours and a customer review from 5 months ago (about July 2026)."
+  },
+  {
+   "name": "Real Agave",
+   "category": "Food",
+   "building": "Enterprise Plaza",
+   "level": "street",
+   "suite": null,
+   "source": "https://houstonrestaurantweeks.com/restaurants/hrw-2026-august/real-agave/",
+   "why": "was a maybe; Houston Restaurant Weeks' August 2026 page lists it at 1100 Louisiana with a $25 menu, and it was in the February 2026 Eat Drink HTX lineup."
+  },
+  {
+   "name": "Morton's The Steakhouse",
+   "category": "Food",
+   "building": "1001 McKinney",
+   "level": null,
+   "suite": "A4",
+   "source": "https://www.mortons.com/location/mortons-the-steakhouse-houston-tx-downtown/",
+   "hoursPosted": "Sun 4-9 PM; Mon-Thu 11 AM-9 PM; Fri 11 AM-10 PM; Sat 4-10 PM",
+   "hoursSource": "https://www.mortons.com/location/mortons-the-steakhouse-houston-tx-downtown/",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; Morton's own page for this location (at a new web address) gives regular hours and holiday hours for Dec 24, 2026 to Jan 1, 2027."
+  },
+  {
+   "name": "Executive Eye Care",
+   "category": "Service",
+   "building": "One Shell Plaza",
+   "level": "tunnel",
+   "suite": "M175",
+   "source": "https://my.imatrix.com/0008000/",
+   "hoursPosted": "Mon-Thu 8:30 AM-4:00 PM; Fri 8:30 AM-3:00 PM",
+   "hoursSource": "https://my.imatrix.com/0008000/",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; The practice's own site gives office hours and says it is in the tunnel system beneath 910 Louisiana; the page is undated."
+  },
+  {
+   "name": "Strato 550",
+   "category": "Food",
+   "building": "Wedge International Tower",
+   "level": null,
+   "suite": null,
+   "source": "https://www.strato550.com/",
+   "hoursPosted": "Lunch Mon-Fri 11 AM-2 PM; Lounge Tue-Fri 3-6 PM (the page footer says lunch to 3 PM, lounge 4-8 PM)",
+   "hoursSource": "https://www.strato550.com/",
+   "hoursSeen": "2026-12-22",
+   "note": "On the 43rd floor.",
+   "noteEs": "En el piso 43.",
+   "why": "was a maybe; Its own site lists the 43rd floor with weekday lunch hours and links a food menu PDF created June 4, 2026."
+  },
+  {
+   "name": "Today's Vision",
+   "category": "Service",
+   "building": "McKinney Place",
+   "level": null,
+   "suite": null,
+   "source": "https://www.todaysvisiondowntown.com/",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "09:30",
+    "close": "17:00"
+   },
+   "hoursPosted": "Mon-Fri 9:30 AM-5:00 PM; Sat by appointment",
+   "hoursSource": "https://www.todaysvisiondowntown.com/",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; The practice's own site lists Today's Vision Downtown at 955 McKinney with weekday hours and free parking in the McKinney Place Garage; the chain's location list agrees."
+  },
+  {
+   "name": "Priority Trust Credit Union",
+   "category": "Service",
+   "building": "Bob Lanier Public Works Building",
+   "level": "street",
+   "suite": null,
+   "source": "https://prioritytrustcu.org/about-us/locations/",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "09:00",
+    "close": "16:30"
+   },
+   "hoursPosted": "Mon-Fri 9 AM-4:30 PM",
+   "hoursSource": "https://prioritytrustcu.org/about-us/locations/",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; Its own locations page lists the Downtown Branch at 611 Walker, 1st floor, and its LinkedIn posts from about 1 and 3 weeks ago mention the branch."
+  },
+  {
+   "name": "Leaf & Grain",
+   "category": "Food",
+   "building": "JPMorgan Chase Tower",
+   "level": "tunnel",
+   "suite": "B 1005",
+   "source": "https://eatlg.com/locations",
+   "hoursPosted": "Mon-Thu 11 AM-3 PM; Fri 11 AM-2 PM",
+   "hoursSource": "https://eatlg.com/locations",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; Its own locations page lists Chase Tower, 600 Travis (Tunnels), with an order link and hours."
+  },
+  {
+   "name": "IBC Bank",
+   "category": "Service",
+   "building": "1001 McKinney",
+   "level": null,
+   "suite": "150",
+   "source": "https://www.ibc.com/locations",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "09:00",
+    "close": "17:00"
+   },
+   "hoursPosted": "Mon-Fri 9 AM-5 PM",
+   "hoursSource": "https://www.ibc.com/locations",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; The FDIC list dated 12/18/2026 shows its Downtown Branch here, and IBC's own page gives lobby hours."
+  },
+  {
+   "name": "Amegy Bank",
+   "category": "Service",
+   "building": "Mellie Esperson Building",
+   "level": null,
+   "suite": null,
+   "source": "https://banks.data.fdic.gov/bankfind-suite/bankfind",
+   "why": "was a maybe; The FDIC list dated 12/18/2026 shows the full-service Esperson Branch at 815 Walker under Zions Bancorporation, Amegy's parent."
+  },
+  {
+   "name": "DHL Express Service Point",
+   "category": "Service",
+   "building": "Niels Esperson Building",
+   "level": null,
+   "suite": "150",
+   "source": "https://locations.us.express.dhl.com/tx/houston/808-travis-street",
+   "why": "was a maybe; DHL's own page lists 808 Travis, Suite 150 with hours, and a January 20, 2026 Click2Houston story reported the store as new (giving it as 800 Travis)."
+  },
+  {
+   "name": "Wells Fargo Bank",
+   "category": "Service",
+   "building": "Wells Fargo Plaza",
+   "level": "tunnel",
+   "suite": null,
+   "source": "https://locations.wellsfargo.com/tx/houston/1000-louisiana-st-tunnel-level",
+   "hours": {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": "09:00",
+    "close": "17:00"
+   },
+   "hoursPosted": "Mon-Fri 9 AM-5 PM",
+   "hoursSource": "https://locations.wellsfargo.com/tx/houston/1000-louisiana-st-tunnel-level",
+   "hoursSeen": "2026-12-22",
+   "why": "was a maybe; The FDIC list dated 12/18/2026 shows the full-service Houston Central Branch at 1000 Louisiana, and the bank's locator labels it 'Tunnel Level'."
   }
  ],
  "maybe": [
@@ -679,16 +912,7 @@
    "building": "919 Milam",
    "level": "tunnel",
    "suite": null,
-   "why": "on its own site, but its page link says coming soon; couldn't confirm it has opened",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Bank of America",
-   "category": "Service",
-   "building": "2 Houston Center",
-   "level": null,
-   "suite": null,
-   "why": "one site says this branch closed",
+   "why": "checked 12/22, not solid yet: Pokeworks' own store page gives weekday hours, a phone number, an order link and holiday hours for Dec 24-Jan 1, though its web address still says 'coming soon' and no opening notice was found.",
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
@@ -701,57 +925,12 @@
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
-   "name": "Post Oak Grill",
-   "category": "Food",
-   "building": "CenterPoint Energy Tower (1111 Louisiana)",
-   "level": null,
-   "suite": null,
-   "why": "no solid second source; may be closed",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Prosperity Bank",
-   "category": "Service",
-   "building": "811 Louisiana",
-   "level": null,
-   "suite": null,
-   "why": "couldn't open its own page",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Smoothie Factory + Kitchen",
-   "category": "Coffee",
-   "building": "McKinney Place",
-   "level": "tunnel",
-   "suite": null,
-   "why": "only undated order pages (T-210)",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Arabella Mediterranean Kitchen + Grill",
-   "category": "Food",
-   "building": "Commerce Towers",
-   "level": null,
-   "suite": null,
-   "why": "only an undated Google page",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Real Agave Tequila Lounge",
-   "category": "Food",
-   "building": "Enterprise Plaza",
-   "level": "street",
-   "suite": null,
-   "why": "last news is from 2024",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
    "name": "LobbiBar",
    "category": "Food",
    "building": "Hyatt Regency Houston",
    "level": null,
    "suite": null,
-   "why": "no second source",
+   "why": "checked 12/22, not solid yet: The Downtown Houston directory's hotel entry and ResortPass's hotel page (3-11 PM) both list it; both are undated and Hyatt's own dining page refused to load, so this is the weakest of the open verdicts.",
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
@@ -760,34 +939,7 @@
    "building": "JPMorgan Chase Center",
    "level": null,
    "suite": null,
-   "why": "last seen in a 2025 event listing",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Morton's The Steakhouse",
-   "category": "Food",
-   "building": "1001 McKinney",
-   "level": null,
-   "suite": null,
-   "why": "its own page for this location is gone",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Executive Eye Care",
-   "category": "Service",
-   "building": "One Shell Plaza",
-   "level": "tunnel",
-   "suite": null,
-   "why": "only undated listings (M175)",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Strato 550",
-   "category": "Food",
-   "building": "Wedge International Tower",
-   "level": null,
-   "suite": null,
-   "why": "43rd floor, and one site says closed",
+   "why": "checked 12/22, not solid yet: Downtown Houston's directory lists DistrictMarket at 610 Main with hours and events there on Dec 24 and 31, 2026; map coordinates put 610 Main beside 601 Travis, but no source names the building.",
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
@@ -845,15 +997,6 @@
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
-   "name": "TDECU",
-   "category": "Service",
-   "building": "McKinney Place",
-   "level": "tunnel",
-   "suite": null,
-   "why": "2023 record",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
    "name": "Brooklyn Meatball Company",
    "category": "Food",
    "building": "McKinney Place",
@@ -863,30 +1006,12 @@
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
-   "name": "Today's Vision",
-   "category": "Service",
-   "building": "McKinney Place",
-   "level": null,
-   "suite": null,
-   "why": "business registration only",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
    "name": "INKED Tacos",
    "category": "Food",
    "building": "McKinney Place",
    "level": null,
    "suite": null,
    "why": "so-so listing",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Priority Trust Credit Union",
-   "category": "Service",
-   "building": "Bob Lanier Public Works Building",
-   "level": "street",
-   "suite": null,
-   "why": "2025 record",
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
@@ -917,39 +1042,12 @@
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
-   "name": "Leaf & Grain",
-   "category": "Food",
-   "building": "JPMorgan Chase Tower",
-   "level": null,
-   "suite": null,
-   "why": "one weak listing",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "La Madeleine",
-   "category": "Food",
-   "building": "JPMorgan Chase Tower",
-   "level": null,
-   "suite": null,
-   "why": "so-so listing",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
    "name": "Ninfa's Express",
    "category": "Food",
    "building": "JPMorgan Chase Tower",
    "level": null,
    "suite": null,
    "why": "so-so listing",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "First Service Credit Union",
-   "category": "Service",
-   "building": "Kinder Morgan Building",
-   "level": "tunnel",
-   "suite": null,
-   "why": "one weak listing",
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
@@ -962,39 +1060,12 @@
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
-   "name": "Subway",
-   "category": "Food",
-   "building": "1001 McKinney",
-   "level": "tunnel",
-   "suite": null,
-   "why": "one weak listing",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "IBC Bank",
-   "category": "Service",
-   "building": "1001 McKinney",
-   "level": null,
-   "suite": null,
-   "why": "2025 record",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Amegy Bank",
-   "category": "Service",
-   "building": "Mellie Esperson Building",
-   "level": null,
-   "suite": null,
-   "why": "so-so listing",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
    "name": "MyEyeDr.",
    "category": "Service",
    "building": "Mellie Esperson Building",
    "level": null,
    "suite": null,
-   "why": "2025 record",
+   "why": "checked 12/22, not solid yet: MyEyeDr's own Houston-Downtown page offers appointments from Dec 28, 2026 at 805 Walker; that this is part of the Esperson block is inferred from the address.",
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
@@ -1004,24 +1075,6 @@
    "level": null,
    "suite": null,
    "why": "may be upstairs",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "DHL Express Service Point",
-   "category": "Service",
-   "building": "Niels Esperson Building",
-   "level": null,
-   "suite": null,
-   "why": "DHL's store list",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Taco Cabana",
-   "category": "Food",
-   "building": "One Allen Center",
-   "level": "tunnel",
-   "suite": null,
-   "why": "one weak listing",
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
@@ -1043,15 +1096,6 @@
    "source": "https://docs.overturemaps.org/guides/places"
   },
   {
-   "name": "Luisa's Pasta",
-   "category": "Food",
-   "building": "The Shops at Houston Center",
-   "level": null,
-   "suite": null,
-   "why": "not in the mall's directory",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
    "name": "Pita Express",
    "category": "Food",
    "building": "The Shops at Houston Center",
@@ -1067,15 +1111,6 @@
    "level": null,
    "suite": null,
    "why": "not in the mall's directory",
-   "source": "https://docs.overturemaps.org/guides/places"
-  },
-  {
-   "name": "Wells Fargo Bank",
-   "category": "Service",
-   "building": "Wells Fargo Plaza",
-   "level": "tunnel",
-   "suite": null,
-   "why": "2025 record",
    "source": "https://docs.overturemaps.org/guides/places"
   }
  ],
@@ -1127,5 +1162,42 @@
    "Main Kitchen and 806 Lounge",
    "now called The Foundry, which is on the list"
   ]
+ ],
+ "closedOrElsewhere": [
+  {
+   "name": "Bank of America",
+   "building": "2 Houston Center",
+   "why": "The FDIC branch list dated 12/18/2026 has no Bank of America at 909 Fannin; the only downtown branch on it is 800 Capitol."
+  },
+  {
+   "name": "TDECU",
+   "building": "McKinney Place",
+   "why": "TDECU's own Houston member center list shows six locations, none downtown or at 930 Main."
+  },
+  {
+   "name": "La Madeleine",
+   "building": "JPMorgan Chase Tower",
+   "why": "Gayot's page for the 600 Travis tunnel location says 'This restaurant is closed' (undated); the chain's own locator refused to load."
+  },
+  {
+   "name": "First Service Credit Union",
+   "building": "Kinder Morgan Building",
+   "why": "It is not in this building: Downtown Houston's directory lists the tunnel branch at 910 Louisiana, Suite M100, with weekday hours."
+  },
+  {
+   "name": "Subway",
+   "building": "1001 McKinney",
+   "why": "Subway's own Houston store list has no 1001 McKinney store; its downtown entries are 1100 Louisiana (tunnel) and 1201 Louisiana."
+  },
+  {
+   "name": "Taco Cabana",
+   "building": "One Allen Center",
+   "why": "Taco Cabana's own location page lists 13 Houston addresses, none downtown."
+  },
+  {
+   "name": "Luisa's Pasta",
+   "building": "The Shops at Houston Center",
+   "why": "A mall directory page updated June 24, 2023 says the store closed, and the landlord's current dining list omits it."
+  }
  ]
 }
